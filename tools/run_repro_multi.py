@@ -42,6 +42,7 @@ DATASET_CFG = {
     "avazu":   ("FCNv2_Avazu",           "Avazu_x4_h5",     "Avazu_x4"),
     "ipinyou": ("FCNv2_iPinYou_x1_csv",  "iPinYou_h5",      "iPinYou_x1_csv"),
     "kkbox":   ("FCNv2_KKBox_csv",       "KKBox_x1_h5",     "KKBox_csv"),
+    "ml1m":    ("FCNv2_ML_1M",           "ML_1M_7_x1_h5",   "ML_1M_7_x1"),
 }
 
 
