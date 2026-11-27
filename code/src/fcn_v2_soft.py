@@ -7,8 +7,8 @@
 原仓库 `code/FCN/src/FCNv2.py` 的训练目标里有一处"硬截断"，我们把它换成平滑版本；
 另外把 LCA 里写死的"维度砍半"参数化，用来画参数量-AUC 曲线。
 
-**本文件不改动原仓库任何字节。** 原版在这里被"重新实现一遍"，并靠开关保证
-`tri_bce_mode="hard"` + `lca_compress_ratio=0.5` 与原版**逐位相同**
+本文件不改动原仓库任何字节。 原版在这里被"重新实现一遍"，并靠开关保证
+`tri_bce_mode="hard"` + `lca_compress_ratio=0.5` 与原版逐位相同
 （见 code/src/tests/test_bit_exact.py，用 torch.equal 而非 allclose 断言）。
 
 为什么不用"继承 + 覆盖"的写法：
@@ -27,7 +27,7 @@ FCNv2 包含两条单支路预测（E2L、L2E）与一条融合预测。
 原版对每条单支路施加与其和融合预测之间差距成正比的辅助惩罚。
 
 问题出在那个 max(0, ·)：
-    差值为正时力度线性增长，差值为负时力度**瞬间归零**。
+    差值为正时力度线性增长，差值为负时力度瞬间归零。
     在"差值恰为 0"处这条曲线有个尖角（不可导）：梯度从 0 跳到约 1。
     训练上表现为损失曲线出现小毛刺；更麻烦的是"死区"——
     权重一旦归零，即使那个单塔后来变好了，梯度仍是 0，它再也拿不到额外监督。
@@ -48,12 +48,12 @@ FCNv2 包含两条单支路预测（E2L、L2E）与一条融合预测。
   (3) `smoothmax` —— w = alpha · Δ · sigmoid(β·Δ)，也就是"把 relu 换成软 relu 但去掉常数项"
       为什么必须有这一档（这是实测出来的，不是纸上推的）：
           softplus 展开是 softplus(βΔ)/β = relu(Δ) + log(2)/β + O(Δ²)。
-          中间那个 log(2)/β 是个**与 Δ 无关的常数偏置**。
+          中间那个 log(2)/β 是个与 Δ 无关的常数偏置。
           Criteo 上损失约 0.436，Δ = L_aux - L_main 的典型量级只有 1e-4 ~ 1e-3。
           若取 β=1，则 log(2)/β = 0.693 ——比 Δ 本身大三个数量级，
           软权重会恒等于 0.69 左右，等于"不管单塔好坏都狠狠加权"，训练必然崩。
           所以 softplus 必须把 β 调到与 Δ 尺度匹配（β≈1e3~1e4），
-          或者直接用本档：Δ·sigmoid(βΔ) 在 Δ→0 时 ≈ Δ/2 - βΔ²/4，**没有常数项**，
+          或者直接用本档：Δ·sigmoid(βΔ) 在 Δ→0 时 ≈ Δ/2 - βΔ²/4，没有常数项，
           量纲天然正确，β 只需 ~1 量级就能用。
       softplus 引入与 Δ 无关的常数项 log(2)/β，相当于整体抬高权重；
            smoothmax 不含该常数项，仅平滑零点拐角。
@@ -62,7 +62,7 @@ FCNv2 包含两条单支路预测（E2L、L2E）与一条融合预测。
     辅助项在训练早期强度较高，随 epoch 增大逐步衰减至 floor。
     理由是辅助项的主要价值在训练早期（帮两个单塔尽快成形），后期合体与单塔已差不多好，
     再使劲加权只会拖累收敛。
-    实现上直接读 BaseModel 已有的 `self._epoch_index`，**不改框架任何代码**；
+    实现上直接读 BaseModel 已有的 `self._epoch_index`，不改框架任何代码；
     取不到时（比如单测直接调 add_loss）按 k=0 处理，λ=0 时该分支对数值零影响。
 
 ===============================================================================
@@ -72,17 +72,17 @@ FCNv2 包含两条单支路预测（E2L、L2E）与一条融合预测。
     w[i] = nn.Linear(D, D // 2, bias=False)      # D = input_dim = 字段数 × embedding_dim
     H1 = w[i](x)                                 # 宽度 d = D/2
     H2 = γ ⊙ H1 + β                              # 宽度 d（或 LayerNorm）
-    H  = concat([H1, H2])                        # 宽度 d + d = D，**正好**接得上残差
+    H  = concat([H1, H2])                        # 宽度 d + d = D，正好接得上残差
     x  = x_anchor ⊙ (H + b) + x                  # b 宽度 D，残差流宽度始终是 D
 
-关键观察：那个 `//2` 不是随手写的——**只有砍半，拼起来的宽度才正好等于 D**。
+关键观察：那个 `//2` 不是随手写的——只有砍半，拼起来的宽度才正好等于 D。
 所以把 r 参数化之后，宽度必须再调回 D，否则 `H + b` 直接形状报错。
 
-我们的做法：**加一个"零参数"的宽度适配器**，把宽度 2rD 映射回 D：
-    r = 1/2  → 2rD = D，恒等（**一个算子都不做**，这是逐位一致的关键）
+我们的做法：加一个"零参数"的宽度适配器，把宽度 2rD 映射回 D：
+    r = 1/2  → 2rD = D，恒等（一个算子都不做，这是逐位一致的关键）
     r < 1/2  → 沿最后一维平铺（tile）后截到 D：把压缩后的交互信号"广播"回 D 个坐标
     r > 1/2  → 零填充到整数倍再按组求和（fold）折回 D：把过完备信号聚合回 D 维
-为什么坚持"零参数"：这样参数量严格正比于 r，**参数量-AUC 曲线才是干净的**，
+为什么坚持"零参数"：这样参数量严格正比于 r，参数量-AUC 曲线才是干净的，
     唯一在变的自变量就是"可学习投影的宽度"。适配器若带参数，r 与参数量之间就混进了
     第二个变量，曲线无法解释。
 
@@ -93,7 +93,7 @@ FCNv2 包含两条单支路预测（E2L、L2E）与一条融合预测。
     （3D 那一项不翻倍），例如 D=624 时是 1.994。
     ⚠️ 会影响报告写法的事实（实测，见 test_B1）：在 Criteo_x4_10_h5 上，
     总参数的 88.1% 是 39 个特征的词表 embedding（14,571,952），交叉网络合计 1,960,610。
-    所以 r 从 1/2 变到 1，**模型总参数只涨约 11.8%**，不是 2 倍。
+    所以 r 从 1/2 变到 1，模型总参数只涨约 11.8%，不是 2 倍。
 
     ===== r=1 走独立的「全秩」路径（不带 γ/β）=====
     这一点不是偏好，是对齐论文 Table 5 的必然结论。论文 Criteo 四个变体反解：
@@ -101,7 +101,7 @@ FCNv2 包含两条单支路预测（E2L、L2E）与一条融合预测。
                         带  γ/β = 4×391,248+625 = 1,565,617 → 1.57M     ← 论文写 1.56M ✗
         FCNp-full（9 层）：不带 γ/β = 9×390,000+625 = 3,510,625 → 3.51M ← 论文写 3.51M ✓
                          带  γ/β = 9×391,248+625 = 3,521,857 → 3.52M    ← 论文写 3.51M ✗
-    按两位小数四舍五入，**两处都只与「不带 γ/β」吻合**，带 γ/β 会多出 0.01M 对不上。
+    按两位小数四舍五入，两处都只与「不带 γ/β」吻合，带 γ/β 会多出 0.01M 对不上。
     语义上也自洽：γ/β 是 LCA 为了"砍半后补偿表达能力"加的配套仿射
     （论文原话 "introduce a low-cost affine transformation to maintain consistency"），
     全秩时根本不存在维度不一致，自然不需要它。
@@ -109,7 +109,7 @@ FCNv2 包含两条单支路预测（E2L、L2E）与一条融合预测。
     所以 r=1 的结构等同于 ECN_full.py 里的 ExponentialCrossNetwork：
         H = w(x)                # w: D→D，无 γ/β，也不做 concat
         x = x_anchor ⊙ (H + b) + x
-    这带来一个**结构上的不连续**：r∈{1/4,1/2,3/4} 是 LCA 结构（带 γ/β + concat + 宽度适配），
+    这带来一个结构上的不连续：r∈{1/4,1/2,3/4} 是 LCA 结构（带 γ/β + concat + 宽度适配），
     r=1 是全秩结构（无 γ/β、无 concat）。报告必须如实声明这个不连续，
     否则"参数量随 r 单调变化"会被质疑。
 
@@ -118,7 +118,7 @@ FCNv2 包含两条单支路预测（E2L、L2E）与一条融合预测。
     9 层：r=1/2 = 1,764,049，r=1 = 3,510,625，比值 1.9901
     原因：r=1 少了 γ/β 那一份，所以比值从 2.000 掉到约 1.99。
     这与论文自己的表述一致：ECN 0.78→1.56 是 2.00×，FCN𝑝 1.76→3.51 是 1.99×。
-    **不要硬凑 2.00**；1.99 才是对的。
+    不要硬凑 2.00；1.99 才是对的。
 
 ===============================================================================
 配置项（全部有默认值，默认值 = 原版行为）
@@ -162,7 +162,7 @@ __all__ = [
 #   softplus  : alpha·softplus(βΔ)/β，β→∞ 时即原版；但含 log(2)/β 常数偏置
 #   smoothmax : alpha·Δ·sigmoid(βΔ)，软 relu 但无常数偏置（推荐作为主改进）
 #   ratio     : alpha·Δ/(L_aux + L_main)，量纲无关，可能为负
-#   bsw       : alpha·tanh(beta·Δ/L_main)，**有界**，处处可导，量纲无关（本文方案B）
+#   bsw       : alpha·tanh(beta·Δ/L_main)，有界，处处可导，量纲无关（本文方案B）
 #   plain     : 去掉两个辅助项，退化成普通二元交叉熵（论文消融里的 w/o Tri-BCE）
 TRI_BCE_MODES = ("hard", "softplus", "smoothmax", "ratio", "bsw", "plain")
 
@@ -178,7 +178,7 @@ def resolve_projection_dim(input_dim, ratio):
         但对奇数 D 是向下取整，而 `round()` 遇到 .5 走"四舍六入五成双"，会差 1 维。
         为了"开关默认时逐位一致"这条硬验收，这里必须原样照抄整除。
 
-    注意：原版对奇数 input_dim 其实**跑不起来**（cat 后宽度 D-1，加 b（宽度 D）会报形状错），
+    注意：原版对奇数 input_dim 其实跑不起来（cat 后宽度 D-1，加 b（宽度 D）会报形状错），
         所以真实配置里 D 必为偶数（Criteo：39×16=624）。我们的 tile 分支顺带让奇数 D 也能跑，
         属于超集，不影响偶数情形的一致性。
     """
@@ -192,11 +192,11 @@ def resolve_projection_dim(input_dim, ratio):
 
 
 def resize_last_dim(x, dst_dim):
-    """把张量最后一维调到 dst_dim，**零参数、零可学习量**。
+    """把张量最后一维调到 dst_dim，零参数、零可学习量。
 
     src < dst → 平铺（tile）后截断：把压缩后的信号周期性铺到 dst 个坐标
     src > dst → 零填充到整数倍后按组求和（fold）：把过完备信号聚合回 dst 维
-    src = dst → 原样返回（恒等，**不执行任何算子**，这是逐位一致的关键）
+    src = dst → 原样返回（恒等，不执行任何算子，这是逐位一致的关键）
     """
     src_dim = x.shape[-1]
     if src_dim == dst_dim:
@@ -212,7 +212,7 @@ def resize_last_dim(x, dst_dim):
 
 
 def cross_net_param_count(input_dim, exp_num_layers, lin_num_layers, ratio):
-    """一条交叉网络的**解析**参数量，用来和实测值对账（也是 r 扫描的自检）。
+    """一条交叉网络的解析参数量，用来和实测值对账（也是 r 扫描的自检）。
 
     LCA 结构（r < 1，带 γ/β + concat + 宽度适配）：
         每层: D·d + 2d + D   （w 权重 + γ/β + b；b 宽度 D）
@@ -303,7 +303,7 @@ class _ParametricCrossNetwork(nn.Module):
         self.lin_num_layers = lin_num_layers
         self.input_dim = input_dim
         self.compress_ratio = float(compress_ratio)
-        # r == 1 走全秩路径：只建 w(D→D) 与 b(D)，**不建 γ/β**（对齐论文 -full 口径）
+        # r == 1 走全秩路径：只建 w(D→D) 与 b(D)，不建 γ/β（对齐论文 -full 口径）
         self.full_rank = is_full_rank(compress_ratio)
         # d = r·D：可学习投影的宽度。非全秩且 r=0.5 时 d = D//2，即原版 LCA。
         self.proj_dim = input_dim if self.full_rank else \
@@ -352,7 +352,7 @@ class _ParametricCrossNetwork(nn.Module):
             else:
                 H_2 = self.gamma[i] * H_1 + self.beta[i]
             H = torch.cat([H_1, H_2], dim=-1)
-            # 零参数宽度适配。r=1/2 时 need_resize=False，**这个分支根本不进**，
+            # 零参数宽度适配。r=1/2 时 need_resize=False，这个分支根本不进，
             # 数值路径与原版完全一致（这是逐位一致的第二个关键点）。
             if self.need_resize:
                 H = resize_last_dim(H, self.input_dim)
@@ -573,7 +573,7 @@ class FCNv2Soft(BaseModel):
                 raise ValueError("tri_bce_beta 必须 > 0（它是有量纲的锐度），收到 %r" % beta)
             w = self.tri_bce_alpha * F.softplus(beta * delta) / beta
         elif self.tri_bce_mode == "smoothmax":
-            # Δ · sigmoid(βΔ)：把 relu 的拐角磨圆，且**去掉 softplus 的常数偏置**
+            # Δ · sigmoid(βΔ)：把 relu 的拐角磨圆，且去掉 softplus 的常数偏置
             #   Δ→0 时 ≈ Δ/2，Δ→+∞ 时 → Δ（与 relu 同斜率），Δ→-∞ 时 → 0
             beta = self.tri_bce_beta
             if beta <= 0:
@@ -584,7 +584,7 @@ class FCNv2Soft(BaseModel):
             #
             # 设计取舍（完整证明见 docs/BSW-Tri设计分析.md）：
             #   作者 w = max(0, Δ) 有两个毛病：无上界、单点不可导。
-            #   但「Δ≤0 时严格为 0」与「处处可导」在数学上**互不相容**
+            #   但「Δ≤0 时严格为 0」与「处处可导」在数学上互不相容
             #   （0 处左导数为 0，右导数若 >0 则不连续）。
             #   故本方案保留前者（与作者语义一致），只补上「有界」与「尺度归一」：
             #     ① relu(Δ)      → Δ≤0 时权重恒为 0，与作者完全一致
@@ -618,7 +618,7 @@ class FCNv2Soft(BaseModel):
         """退火系数：floor + (1-floor)·exp(-λ·k)，k = 已完成的 epoch 数。
 
         k 从 BaseModel 已有的 `_epoch_index` 读（fit() 每轮更新它），
-        **不修改框架任何代码**。取不到时（例如单测直接调 add_loss）按 k=0。
+        不修改框架任何代码。取不到时（例如单测直接调 add_loss）按 k=0。
         λ=0 且 floor=0 时精确返回 1.0，故"不退火"对数值零影响。
         """
         lam = self.tri_bce_anneal_lambda
