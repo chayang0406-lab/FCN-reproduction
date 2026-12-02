@@ -1,7 +1,8 @@
 """事后校准对比：温度缩放 vs 等渗回归（isotonic）。
 
-等渗回归是分段常数的单调映射；但样本少的分箱会过拟合。
-在同一拟合集上训练两种校准器，在测试集上比较 ECE / Brier / AUC。
+等渗回归是分段常数的单调映射，数据充足时通常优于单参数的温度缩放；
+但它在样本少的分箱会过拟合。本脚本在同一拟合集上训练两种校准器，
+在测试集上比较 ECE / Brier / AUC。
 """
 import argparse, json, os, sys
 import numpy as np, torch
