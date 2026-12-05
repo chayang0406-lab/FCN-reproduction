@@ -525,13 +525,7 @@ FCN 复现实验按照以下顺序执行：
 
 \begin{figure}[htbp]
   \centering
-  \fbox{%
-    \parbox[c][5cm][c]{0.9\textwidth}{%
-      \centering
-      FCN 模型复现实验流程图\\[0.5em]
-      （图片待补）
-    }%
-  }
+  \includegraphics[width=0.82\textwidth]{figures/fig_reproduction_flow.png}
   \caption{FCN 模型复现实验流程}
   \label{fig:fcn-reproduction-flow}
 \end{figure}
@@ -626,13 +620,7 @@ P_{\mathrm{full}}=L(D^2+D)+(D+1).
 
 \begin{figure}[htbp]
   \centering
-  \fbox{%
-    \parbox[c][5cm][c]{0.9\textwidth}{%
-      \centering
-      LCA 压缩率参数化结构图\\[0.5em]
-      （图片待补）
-    }%
-  }
+  \includegraphics[width=0.95\textwidth]{figures/fig_lca_ratio.png}
   \caption{不同压缩率下的 LCA 投影与宽度恢复过程}
   \label{fig:lca-ratio-design}
 \end{figure}
@@ -982,6 +970,42 @@ Avazu 单次运行的验证 AUC 与 LogLoss 为 0.796968 与 0.369531，测试�
   \caption{跨层数对照：同为 r=0.25 时 9 层相对 5 层的成本与收益。总参数 15.56$\rightarrow$16.34 百万（+5.05\%），峰值显存 858.91$\rightarrow$1,267.93 MiB（+47.62\%），单轮耗时 258.5$\rightarrow$313.5 秒（+21.28\%），对应验证 AUC 提高 0.0299 个百分点。数据来源为表~\ref{tab:5-4} 的 5/0.25 与 9/0.25 两行。}
   \label{fig:5-2}
 \end{figure}
+
+\subsection{补充验证：在 ML-1M 上复验压缩率结论}
+
+为检验压缩率的影响是否依赖特定数据集，本文在 ML-1M 上用同一套实现复验四档压缩率。
+该数据集包含 7 个字段，交叉层输入维度 $D=112$，采用 4 层指数交叉与 4 层线性交叉，
+其余超参数与该数据集的主实验一致，$r=0.50$ 档与原始实现参数完全相同（212,434），可作为等价性校验。
+
+\begin{table}[htbp]
+  \centering
+  \caption{ML-1M 上的压缩率复验结果（2 个随机种子）}
+  \label{tab:lca-ml1m}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.0cm}}
+    \toprule
+    \textbf{压缩率 $r$} & \textbf{总参数} & \textbf{测试 AUC（均值）} & \textbf{相对 $r=0.50$} \\
+    \midrule
+    0.25 & 186,898 & 0.821722 & $-3.1\times10^{-5}$ \\
+    0.50 & 212,434 & 0.821753 & 基准 \\
+    0.75 & 237,970 & 0.822116 & $+3.6\times10^{-4}$ \\
+    1.00 & 261,714 & 0.822790 & $+1.04\times10^{-3}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+{\zihao{5}\noindent 注：$r=0.25$ 与 $r=0.75$ 为单种子结果，$r=0.50$ 与 $r=1.00$ 为两个种子均值（分别为 0.821749/0.821756 与 0.823200/0.822380）。\par}
+
+在该数据集上，测试 AUC 随压缩率提高而单调上升，$r=1.00$ 相对 $r=0.50$ 提高 $1.04\times10^{-3}$，
+两个种子方向一致（$+1.45\times10^{-3}$ 与 $+0.62\times10^{-3}$）。这与 Criteo 上
+$r=1.00$ 取得最高测试 AUC（0.816326 对 0.816158）的方向一致，说明
+\textbf{完整投影对排序能力的贡献并非单一数据集的特例}。
+同时 $r=0.25$ 与 $r=0.50$ 的差距仅 $3.1\times10^{-5}$，表明在本数据上进一步压缩投影宽度
+几乎不损失精度，可用于换取 12.3\% 的参数下降。
+
+需要说明的是，两组实验的层数配置（4+1/4+5 与 4+4）和数据集不同，
+因此上表仅用于验证趋势方向，其数值不与表~\ref{tab:5-4} 合并比较。
 
 \subsection{改进方案 B：Tri-BCE 权重实验}
 
