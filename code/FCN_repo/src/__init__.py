@@ -11,3 +11,4 @@ from .FCNv1_notb import *
 from .baselines import *
 from .FCNv1_fusion import *
 from .FCNv1_enh import *
+from .FCNv1_lca import *
