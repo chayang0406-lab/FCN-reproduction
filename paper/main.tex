@@ -144,7 +144,7 @@ CTR 输入包含多个特征字段，通常采用独热编码（One-Hot Encoding
   \qquad D=\sum_{i=1}^{f}d,
   \label{eq:concat}
 \end{equation}
-其中，$f$ 为特征字段数量，$\Vert$ 表示向量拼接，$\mathbf{x}_{1}$ 表示原始一阶特征。
+其中，$f$ 为特征字段数量，$\Vert$ 表示向量拼接，$\mathbf{x}_{1}$ 表示原始一阶特征。嵌入与拼接过程如图~\ref{fig:embedding} 所示。
 
 \begin{figure}[htbp]
   \centering
@@ -292,7 +292,7 @@ LCN 延续 CrossNetv2 的交互方式，将聚合后的特征与原始一阶特�
     \label{eq:ecn}
 \end{equation}
 
-其中，$\mathbf{x}_{2^l}\in\mathbb{R}^{D}$ 表示第 $2^l$ 阶特征。通过使用当前层特征作为交互锚点，ECN 使特征交互阶数随网络深度呈指数增长，从而在有限层数内捕获更高阶的特征交互。
+其中，$\mathbf{x}_{2^l}\in\mathbb{R}^{D}$ 表示第 $2^l$ 阶特征。通过使用当前层特征作为交互锚点，ECN 使特征交互阶数随网络深度呈指数增长，从而在有限层数内捕获更高阶的特征交互。两种交叉网络的交互方式差异如图~\ref{fig:2-5} 所示。
 
 \begin{figure}[htbp]
   \centering
@@ -435,7 +435,7 @@ w_{\mathrm{lin}}&=\max\!\left(0,\mathcal{L}_{\mathrm{lin}}-\mathcal{L}\right).
   \label{fig:2-7}
 \end{figure}
 
-通过引入动态权重，Tri-BCE 为两个子网络提供自适应的辅助监督信号，使其能够学习不同类型的特征交互。辅助损失仅在训练阶段参与计算，不会增加模型的推理开销。
+Tri-BCE 的损失计算流程如图~\ref{fig:2-7} 所示。通过引入动态权重，Tri-BCE 为两个子网络提供自适应的辅助监督信号，使其能够学习不同类型的特征交互。辅助损失仅在训练阶段参与计算，不会增加模型的推理开销。
 
 
 \chapter{实验方案设计}
@@ -521,7 +521,7 @@ w_{\mathrm{lin}}&=\max\!\left(0,\mathcal{L}_{\mathrm{lin}}-\mathcal{L}\right).
 
 \subsection{复现执行流程}
 
-FCN 复现实验按照以下顺序执行：
+FCN 复现实验按照以下顺序执行，整体流程如图~\ref{fig:fcn-reproduction-flow} 所示。
 
 \begin{figure}[htbp]
   \centering
@@ -616,7 +616,7 @@ P_{\mathrm{LCA}}=L(Dd+2d+D)+(D+1),
 \begin{equation}
 P_{\mathrm{full}}=L(D^2+D)+(D+1).
 \end{equation}
-压缩率参数化用于分析投影宽度对预测精度、参数量、显存和训练时间的影响。
+压缩率参数化用于分析投影宽度对预测精度、参数量、显存和训练时间的影响，结构如图~\ref{fig:lca-ratio-design} 所示。
 
 \begin{figure}[htbp]
   \centering
@@ -637,7 +637,7 @@ w=\alpha\tanh\left(\frac{\beta\operatorname{ReLU}(\Delta)}{\mathcal{L}}\right),
 
 \subsection{改进方案 A 的参数实验}
 
-方案 A 设置 $r\in\{0.25,0.50,0.75,1.00\}$ 四档压缩率。5 层结构采用 4 层指数交叉和 1 层线性交叉，用于比较不同压缩率；9 层结构采用 4 层指数交叉和 5 层线性交叉，用于同时观察网络深度与压缩率的影响。除层数和压缩率外，两组实验的数据、优化器、学习率、批大小和随机种子保持一致。
+方案 A 设置 $r\in\{0.25,0.50,0.75,1.00\}$ 四档压缩率。5 层结构采用 4 层指数交叉和 1 层线性交叉，用于比较不同压缩率；9 层结构采用 4 层指数交叉和 5 层线性交叉，用于同时观察网络深度与压缩率的影响。除层数和压缩率外，两组实验的数据、优化器、学习率、批大小和随机种子保持一致，实验设置见表~\ref{tab:scheme-a-design}。
 
 \begin{table}[htbp]
   \centering
@@ -659,7 +659,7 @@ w=\alpha\tanh\left(\frac{\beta\operatorname{ReLU}(\Delta)}{\mathcal{L}}\right),
 
 \subsection{FCN 组件消融实验}
 
-组件消融采用总交叉层数固定为 5 的配置。完整模型使用 4 层指数交叉和 1 层线性交叉；指数层数设为 0、线性层数设为 5 时考察线性交互；指数层数设为 5、线性层数设为 0 时考察指数交互；将损失模式设为普通 BCE 时移除 Tri-BCE 的两个辅助项。四组配置的压缩率均为 0.5，并使用相同训练设置。
+组件消融采用总交叉层数固定为 5 的配置。完整模型使用 4 层指数交叉和 1 层线性交叉；指数层数设为 0、线性层数设为 5 时考察线性交互；指数层数设为 5、线性层数设为 0 时考察指数交互；将损失模式设为普通 BCE 时移除 Tri-BCE 的两个辅助项。四组配置的压缩率均为 0.5，并使用相同训练设置，具体配置见表~\ref{tab:component-ablation-design}。
 
 \begin{table}[htbp]
   \centering
@@ -808,7 +808,7 @@ AUC 的含义是随机抽取一个正样本与一个负样本，模型给正样�
 
 \subsection{Criteo 复现结果}
 
-Criteo 的复现采用 2025--2028 四个随机种子，结果见表~\ref{tab:5-2}，四次运行的模型总参数均为 16,532,562。验证 AUC 均值为 0.815652，样本标准差为 $9.76\times10^{-5}$；测试 AUC 均值为 0.816189，样本标准差为 $6.21\times10^{-5}$。作者同配置日志的验证 AUC 和测试 AUC 分别为 0.815627 和 0.816145，本文均值与其相差 $2.5\times10^{-5}$ 和 $4.4\times10^{-5}$。
+Criteo 的复现采用 2025--2028 四个随机种子，结果见表~\ref{tab:5-2}，四次运行的模型总参数均为 16,532,562。验证 AUC 均值为 0.815652，样本标准差为 $9.76\times10^{-5}$；测试 AUC 均值为 0.816189，样本标准差为 $6.21\times10^{-5}$。作者同配置日志的验证 AUC 和测试 AUC 分别为 0.815627 和 0.816145，本文均值与其相差 $2.5\times10^{-5}$ 和 $4.4\times10^{-5}$，逐项对照见表~\ref{tab:criteo-author-comparison}。
 
 \begin{table}[htbp]
   \centering
@@ -859,7 +859,7 @@ Avazu 单次运行的验证 AUC 与 LogLoss 为 0.796968 与 0.369531，测试�
 
 \section{FCN 与基线模型性能对比}
 
-本节使用第 3.4 节确定的基线模型，与 FCN 在相同数据划分下比较测试集 AUC、LogLoss 和总参数量。当前尚未完成的基线保留结果位置，后续只填入实际运行结果；FINAL、RFM 和 DLF 的数值单独标注为原论文报告值。
+本节使用第 3.4 节确定的基线模型，与 FCN 在相同数据划分下比较测试集 AUC、LogLoss 和总参数量。对比结果见表~\ref{tab:fcn-baseline-results}，当前尚未完成的基线保留结果位置，后续只填入实际运行结果；FINAL、RFM 和 DLF 的数值单独标注为原论文报告值。
 
 \begin{table}[htbp]
   \centering
@@ -927,7 +927,7 @@ Avazu 单次运行的验证 AUC 与 LogLoss 为 0.796968 与 0.369531，测试�
 
 压缩率从 0.50 降至 0.25 后，参数量减少 5.91\%，峰值显存减少 61.09 MiB，验证 AUC 下降 $3.51\times10^{-4}$。在 $r=0.25$ 下将网络从 5 层增加到 9 层，参数量增加 5.05\%，峰值显存增加 47.62\%，验证 AUC 提高 $2.99\times10^{-4}$。两种调整带来的 AUC 变化接近，但资源变化方向相反。
 
-训练吞吐取各轮进度条读数的中位数，与单轮实际耗时的排序一致：9 层 r=0.25 的中位单轮耗时 313.5 秒，5 层为 258.5 秒。
+训练吞吐取各轮进度条读数的中位数，与单轮实际耗时的排序一致：9 层 r=0.25 的中位单轮耗时 313.5 秒，5 层为 258.5 秒。跨层数对照见图~\ref{fig:5-2}。
 
 \begin{table}[htbp]
   \centering
@@ -975,7 +975,7 @@ Avazu 单次运行的验证 AUC 与 LogLoss 为 0.796968 与 0.369531，测试�
 
 为检验压缩率的影响是否依赖特定数据集，本文在 ML-1M 上用同一套实现复验四档压缩率。
 该数据集包含 7 个字段，交叉层输入维度 $D=112$，采用 4 层指数交叉与 4 层线性交叉，
-其余超参数与该数据集的主实验一致，$r=0.50$ 档与原始实现参数完全相同（212,434），可作为等价性校验。
+其余超参数与该数据集的主实验一致，$r=0.50$ 档与原始实现参数完全相同（212,434），可作为等价性校验。四档结果见表~\ref{tab:lca-ml1m}。
 
 \begin{table}[htbp]
   \centering
@@ -1138,7 +1138,7 @@ BSW-Tri 的验证和测试 AUC 均高于硬权重配置，验证和测试 LogLos
   \end{tabular}
 \end{table}
 
-$r=0.25$、0.50 和 0.75 使用 LCA 路径，投影维度随 $r$ 线性增加；$r=1.00$ 使用完整投影路径，不包含 $\gamma$、$\beta$、拼接和宽度恢复操作。因此参数量继续增加，而中间张量和算子数量发生变化，峰值显存在 $r=1.00$ 处下降。四档验证 AUC 的最高值出现在 $r=1.00$，最低值出现在 $r=0.25$。
+$r=0.25$、0.50 和 0.75 使用 LCA 路径，投影维度随 $r$ 线性增加；$r=1.00$ 使用完整投影路径，不包含 $\gamma$、$\beta$、拼接和宽度恢复操作。因此参数量继续增加，而中间张量和算子数量发生变化，峰值显存在 $r=1.00$ 处下降。四档验证 AUC 的最高值出现在 $r=1.00$，最低值出现在 $r=0.25$。参数量、峰值显存与验证 AUC 三者的关系见图~\ref{fig:5-5}。
 
 \begin{figure}[htbp]
   \centering
@@ -1176,7 +1176,31 @@ $r=0.25$、0.50 和 0.75 使用 LCA 路径，投影维度随 $r$ 线性增加；
 
 \subsection{方案 B 的参数敏感性}
 
-方案 B 的参数实验包括 $\beta=0.45$、$\beta=1.00$、取消尺度归一和调整权重上界四组配置。已完成配置的结果见第 5.4.2 节，其余配置在结果表中保留位置，待对应训练结果落盘后补充。
+方案 B 的参数实验包括 $\beta=0.45$、$\beta=1.00$、取消尺度归一和调整权重上界四组配置。
+四组均保持模型结构、压缩率与随机种子不变，仅调整损失权重相关参数。
+默认配置（BSW-Tri）的四项指标已在 5.5 节给出，其余四组的结果见表~\ref{tab:scheme-b-sensitivity}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{方案 B 的参数敏感性实验}
+  \label{tab:scheme-b-sensitivity}
+  \zihao{5}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{4.2cm}>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.2cm}}
+    \toprule
+    \textbf{配置} & \textbf{验证 AUC} & \textbf{测试 AUC} & \textbf{$\Delta$测试 AUC} \\
+    \midrule
+    硬权重（参照） & 0.815598 & 0.816158 & 基准 \\
+    BSW-Tri（默认） & 0.815747 & 0.816226 & $+6.7\times10^{-5}$ \\
+    $\beta=0.45$ & 待补 & 待补 & 待补 \\
+    $\beta=1.00$ & 待补 & 待补 & 待补 \\
+    取消尺度归一 & 待补 & 待补 & 待补 \\
+    调整权重上界 & 待补 & 待补 & 待补 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+{\zihao{5}\noindent 注：四组待补配置与 BSW-Tri 使用同一种子（2025）与同一数据划分；$\Delta$测试 AUC 相对硬权重参照行。\par}
 
 \section{训练时间与计算资源开销分析}
 
