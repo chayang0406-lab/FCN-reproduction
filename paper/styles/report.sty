@@ -1,0 +1,141 @@
+%%% ============================================================
+%%%  课程报告格式定义
+%%%  排版参数参考《中国研究生数学建模竞赛》gmcmthesis.cls
+%%%  编译：xelatex main.tex（跑两遍）
+%%% ============================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{report}[2024/01/01 Course report style]
+
+%% ---------- 页面（沿用数模模板：上 30 下 25 左右 31.7 mm） ----------
+%% SimSun/SimHei 无真粗体，用伪粗体保证加粗效果
+\setCJKfamilyfont{zhsong}[AutoFakeBold=2.5]{SimSun}
+\setCJKfamilyfont{zhhei}[AutoFakeBold=2.5]{SimHei}
+
+\RequirePackage[a4paper,top=30mm,bottom=25mm,left=31.7mm,right=31.7mm,
+                headsep=8mm,headheight=15pt]{geometry}
+
+%% ---------- 数学 / 图 / 表 ----------
+\RequirePackage{amsmath,amssymb,amsthm}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs,longtable,array,multirow,tabularx,makecell,bigstrut}
+\RequirePackage{float}
+\RequirePackage{chngcntr}
+
+%% ---------- 浮动体参数（同数模模板，避免图表单占一页） ----------
+\renewcommand*{\textfraction}{0.05}
+\renewcommand*{\topfraction}{0.9}
+\renewcommand*{\bottomfraction}{0.8}
+\renewcommand*{\floatpagefraction}{0.85}
+
+%% ---------- 图表题注：宋体小四加粗、hang 对齐 ----------
+\RequirePackage{caption}
+\DeclareCaptionFont{song}{\songti}
+\DeclareCaptionFont{minusfour}{\zihao{-4}}
+\captionsetup[figure]{%
+  format=hang,
+  labelsep=quad,
+  font={song,minusfour,bf},
+  skip=6pt,
+  position=bottom
+}
+\captionsetup[table]{%
+  format=hang,
+  labelsep=quad,
+  font={song,minusfour,bf},
+  skip=6pt,
+  position=top
+}
+
+%% ---------- 表格行高（同数模模板 1.38） ----------
+\renewcommand{\arraystretch}{1.38}
+
+%% ---------- 代码 ----------
+\RequirePackage{listings}
+\RequirePackage{xcolor}
+\definecolor{codegray}{gray}{0.95}
+\definecolor{codecomment}{rgb}{0.35,0.45,0.55}
+\lstset{
+  basicstyle=\ttfamily\fontsize{9}{12}\selectfont,
+  commentstyle=\color{codecomment},
+  keywordstyle=\bfseries,
+  numbers=left, numberstyle=\tiny\color{codecomment}, numbersep=6pt,
+  frame=none, backgroundcolor=\color{codegray},
+  breaklines=true, breakatwhitespace=false,
+  showstringspaces=false, tabsize=4,
+  xleftmargin=1.2em, aboveskip=4pt, belowskip=4pt
+}
+
+%% ---------- 页眉页脚 ----------
+\RequirePackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\zihao{-5}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+%% ---------- 标题：黑体加粗、章居中 ----------
+\ctexset{
+  chapter = {
+    name        = {第,章},
+    number      = \arabic{chapter},
+    format      = \centering\heiti\bfseries\zihao{3},
+    aftername   = \hspace{1em},
+    beforeskip  = 18pt,
+    afterskip   = 12pt,
+    pagestyle   = plain,
+  },
+  section = {
+    format      = \heiti\bfseries\zihao{4},
+    aftername   = \hspace{1em},
+    beforeskip  = 12pt,
+    afterskip   = 6pt,
+  },
+  subsection = {
+    format      = \heiti\bfseries\zihao{-4},
+    aftername   = \hspace{1em},
+    beforeskip  = 10pt,
+    afterskip   = 4pt,
+  },
+}
+
+%% ---------- 目录（一级加粗黑体，二级宋体） ----------
+\RequirePackage[titles]{tocloft}
+\renewcommand{\cftchapfont}{\heiti\bfseries\zihao{-4}}
+\renewcommand{\cftchappagefont}{\heiti\bfseries\zihao{-4}}
+\renewcommand{\cftsecfont}{\songti\zihao{-4}}
+\renewcommand{\cftsecpagefont}{\songti\zihao{-4}}
+\renewcommand{\cftsubsecfont}{\songti\zihao{-4}}
+\renewcommand{\cftsubsecpagefont}{\songti\zihao{-4}}
+\renewcommand{\cftdotsep}{0.6}
+\setlength{\cftbeforechapskip}{6pt}
+\setlength{\cftbeforesecskip}{2pt}
+\setlength{\cftbeforesubsecskip}{1pt}
+
+%% ---------- 图表按章编号：图 2-1 ----------
+\counterwithin{figure}{chapter}
+\counterwithin{table}{chapter}
+\counterwithin{equation}{chapter}
+\AtBeginDocument{%
+  \renewcommand{\thefigure}{\thechapter-\arabic{figure}}%
+  \renewcommand{\thetable}{\thechapter-\arabic{table}}%
+  \renewcommand{\theequation}{\thechapter-\arabic{equation}}%
+}
+
+%% ---------- 其它 ----------
+\RequirePackage[hidelinks,bookmarksnumbered]{hyperref}
+
+%% ---------- 参考文献：GB/T 7714-2015 顺序编码制，上标引用 ----------
+\RequirePackage[backend=biber,style=gb7714-2015]{biblatex}
+\RequirePackage{xurl}   % 让长 URL 可在任意处折行
+\RequirePackage{rotating}   % 横排大图
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\setlength{\parindent}{2em}          % 首行缩进 2 字符
+\linespread{1.5}                     % 行距（改成 1 即与数模模板一致的单倍行距）
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}   % 避免个别长串溢出边界
+
+%% 摘要/关键词（标签黑体小四，同数模模板）
+\newcommand{\keywords}[1]{%
+  \par\vspace{6pt}\noindent{\heiti\zihao{-4}关键词：}#1\par}
+\newcommand{\keywordsEN}[1]{%
+  \par\vspace{6pt}\noindent{\bfseries Keywords: }#1\par}

@@ -5,6 +5,10 @@
 
 > 本文档是项目索引。课程报告见 [`report/课程设计报告.md`](report/课程设计报告.md)。
 
+## 论文
+
+与本仓库代码和实验结果对应的 LaTeX 论文源码位于 [`paper/`](paper/)，最新编译版为 [`paper/main.pdf`](paper/main.pdf)。论文中的实验配置、模型参数量和结果表应与仓库内实际运行记录同步更新。
+
 **仓库**：https://github.com/buzhimingLF/FCN-Fusing-Exponential-and-Linear-Cross-Network-for-Click-Through-Rate-Prediction
 
 ---
