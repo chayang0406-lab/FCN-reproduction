@@ -1,0 +1,7 @@
+ipinyou_noip:
+    data_format: h5
+    data_root: /tmp/ipy/
+    train_data: /tmp/ipy/ipinyou_noip/train.h5
+    valid_data: /tmp/ipy/ipinyou_noip/valid.h5
+    test_data: /tmp/ipy/ipinyou_noip/test.h5
+    min_categr_count: 2
