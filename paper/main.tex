@@ -1355,6 +1355,44 @@ $\mathrm{SE}\propto n^{-1/2}$ 外推达到 80\% 检验功效所需的样本量
 这在多数业务中不可行。因此\textbf{以 0.001 量级的 AUC 为优化目标并不现实}：
 要么追求更大的效应（如重训带来的 0.04），要么改用方差更小的决策层指标。
 
+\section{训练时字段丢弃：针对上游故障的模型改进}
+
+第 6.3 节表明，字段缺失会让模型显著退化。本节针对该问题修改训练过程：
+\textbf{训练阶段以概率 $p$ 对每个字段独立地整列置为 OOV}，使 OOV 嵌入被真正训练成"缺失默认值"，
+并迫使模型学会用其他字段兜底；推理阶段不做任何改动。
+
+实现见 \texttt{code/FCN\_repo/src/FCNv1\_fielddrop.py} 的 \texttt{FCNv1FieldDrop}，不改动原 \texttt{FCNv1}。
+实验在 iPinYou 上进行，$p\in\{0,0.1,0.2\}$，每档 3 个随机种子，评估在完整测试集（410 万条）上完成。
+
+\begin{table}[htbp]
+  \centering
+  \caption{字段丢弃训练的权衡（iPinYou，3 种子均值）}
+  \label{tab:field-drop}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.4cm}>{\centering\arraybackslash}p{3.4cm}}
+    \toprule
+    \textbf{丢弃概率 $p$} & \textbf{完整特征 AUC} & \textbf{缺 slotid 的降幅} & \textbf{缺 useragent 的降幅} \\
+    \midrule
+    0（基线） & 0.783955 & 0.0647 & 0.0302 \\
+    \textbf{0.1} & \textbf{0.783235}（$-0.0007$） & \textbf{0.0307}（$-53\%$） & \textbf{0.0198}（$-34\%$） \\
+    0.2 & 0.780396（$-0.0036$） & 0.0239（$-63\%$） & 0.0184（$-39\%$） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{结论}：
+
+1. $p=0.1$ 时，完整特征 AUC 仅下降 $7\times10^{-4}$，三个种子配对差为 $-0.0019$、$-0.0005$、$+0.0002$，
+   $t=-1.19$（$df=2$），\textbf{统计上不显著}；而缺 \texttt{slotid} 时的降幅从 0.0647 降到 0.0307，
+   缺 \texttt{useragent} 时从 0.0302 降到 0.0198，\textbf{三个种子方向一致}。
+2. $p=0.2$ 进一步改善鲁棒性（0.0239 / 0.0184），但完整特征下降 $3.6\times10^{-3}$，
+   边际收益明显递减，\textbf{不建议}。
+3. 因此推荐 \textbf{$p=0.1$}：用一个统计上不显著的精度代价，换取缺失场景下降幅减半。
+
+这一改进直接对应 6.3 节识别出的工程风险：在不更换模型结构、不改变推理逻辑的前提下，
+使模型在上游字段故障时的退化幅度从"灾难性"（AUC 掉 0.06）降到"可接受"（掉 0.03）。
+
 \section{本章小结}
 
 \begin{table}[htbp]
