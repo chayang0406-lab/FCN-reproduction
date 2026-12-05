@@ -1250,6 +1250,131 @@ $r=0.25$ 的单轮中位耗时最低，为 258.24 秒；$r=0.75$ 的单轮中位
   \end{tabular}
 \end{table}
 
+\chapter{面向真实部署的补充评估}
+
+\section{为什么需要补充评估}
+
+前文按论文口径报告 AUC、LogLoss 与参数量。但在真实广告系统中，pCTR 的用途是排序、出价与计费，
+模型改动的价值最终体现在流量分配是否正确、上游特征缺失时是否可用、以及需要多久重训一次。
+本章补充四项面向部署的评估，所用数据为 iPinYou 与 ML-1M（不含 Criteo），方法完全可复现。
+
+\section{流量分配：校准不改变分配，模型替换才改变}
+
+按 eCPM 排序分配流量时，若将 pCTR 替换为其单调校准结果，排序完全不变。
+在 iPinYou 上实测：对 Top-1\%、5\%、10\%、20\% 四档，原始 pCTR 与校准后 pCTR 选出的集合
+重叠率为 0.92--1.00，期望点击捕获率均为 1.000。这与单调变换不改变排序的性质一致。
+
+因此 \textbf{校准的价值不在流量分配，而在出价的数值本身}（以及据此计算的成本与 ROI）；
+只有当模型本身被替换、排序发生变化时，分配效率才会改变。
+
+\section{上游特征缺失的鲁棒性}
+
+真实系统中特征由上游服务提供，任一字段可能因故障而不可用。实验在推理时把单个字段整体置为 OOV，
+模拟该字段缺失，结果见表~\ref{tab:missing-feature}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{iPinYou 上单字段缺失对 AUC 的影响（30 万条测试样本，完整特征 AUC = 0.799005）}
+  \label{tab:missing-feature}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{4.0cm}}
+    \toprule
+    \textbf{缺失字段} & \textbf{AUC} & \textbf{AUC 降幅} \\
+    \midrule
+    slotid & 0.738092 & $-0.0609$ \\
+    useragent & 0.758084 & $-0.0409$ \\
+    slotprice & 0.785927 & $-0.0131$ \\
+    slotformat & 0.787111 & $-0.0119$ \\
+    adexchange & 0.789292 & $-0.0097$ \\
+    advertiser & 0.791964 & $-0.0070$ \\
+    slotwidth & 0.794819 & $-0.0042$ \\
+    IP & 0.798410 & $-0.0006$ \\
+    creative / city / hour & 0.799295 / 0.799541 / 0.800058 & 无显著影响 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{结论}：\texttt{slotid} 与 \texttt{useragent} 是不可缺失字段，缺失时 AUC 分别下降 0.061 与 0.041；
+而 \texttt{IP} 缺失仅下降 0.0006。降级策略应优先保障前两者的可用性，同时 \texttt{IP} 可以整列不取，
+以节省一次上游调用与约 87\% 的嵌入参数（见 5.4 节）。
+
+\section{重训周期：历史窗口的影响}
+
+用 ML-1M 的时间轴构造实验：训练集取时间轴的前 40\%、60\%、80\%，以及近期但不完整的 40\%--80\%，
+测试集统一为最后 10\%。结果见表~\ref{tab:retrain-window}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{训练窗口对最新时段预测性能的影响（ML-1M，测试集为最后 10\%）}
+  \label{tab:retrain-window}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{4.2cm}>{\centering\arraybackslash}p{3.5cm}>{\centering\arraybackslash}p{3.5cm}>{\centering\arraybackslash}p{3.5cm}}
+    \toprule
+    \textbf{训练窗口} & \textbf{训练样本} & \textbf{测试 AUC} & \textbf{测试 LogLoss} \\
+    \midrule
+    0--40\%（最旧） & 400,083 & 0.730475 & 0.60746 \\
+    0--60\% & 600,125 & 0.751251 & 0.58881 \\
+    40\%--80\%（较新但较少） & 400,000 & 0.752863 & 0.58545 \\
+    \textbf{0--80\%（全部历史）} & \textbf{800,167} & \textbf{0.771752} & \textbf{0.57205} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{结论}：在本数据上，\textbf{累积全部历史优于只用近期数据}。
+"较新但较少"的 40\%--80\% 窗口（0.7529）明显差于 0--80\%（0.7718），
+说明在数据量尚未饱和时，时效性不能替代样本量。
+同时，从 0--40\% 到 0--80\%，\textbf{重训带来的 AUC 提升约 0.041}，
+比本文测得的任何模型结构改动（约 0.002）高一个数量级。
+
+\section{在线 A/B 的样本量需求}
+
+模型改进通常只有 $10^{-3}$ 量级的 AUC 提升。为回答"需要多少曝光才能验证"，
+对测试集做不同规模的 bootstrap，实测 AUC 估计的标准误，再按
+$\mathrm{SE}\propto n^{-1/2}$ 外推达到 80\% 检验功效所需的样本量
+（$\alpha=0.05$ 双侧，$\Delta_{\mathrm{AUC}}=0.001$）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{AUC 估计的标准误与检出 $\Delta=0.001$ 所需曝光量（每组）}
+  \label{tab:ab-power}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{3.2cm}}
+    \toprule
+    \textbf{数据集} & \textbf{CTR 水平} & \textbf{AUC 标准误（样本量）} & \textbf{所需曝光/组} \\
+    \midrule
+    iPinYou & 0.073\% & 0.0090（100 万） & $\approx1.3\times10^{9}$ \\
+    ML-1M & 57.7\% & 0.0011（5 万） & $\approx9\times10^{5}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{结论}：在 0.07\% 这种低 CTR 场景下，检出 0.001 的 AUC 提升需要约 \textbf{12 亿次曝光}每组——
+这在多数业务中不可行。因此\textbf{以 0.001 量级的 AUC 为优化目标并不现实}：
+要么追求更大的效应（如重训带来的 0.04），要么改用方差更小的决策层指标。
+
+\section{本章小结}
+
+\begin{table}[htbp]
+  \centering
+  \caption{面向部署的四项评估结论}
+  \label{tab:deploy-summary}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{11.0cm}}
+    \toprule
+    \textbf{评估维度} & \textbf{结论} \\
+    \midrule
+    流量分配 & 单调校准不改变分配；只有模型替换才会改变排序与分配 \\
+    特征鲁棒性 & \texttt{slotid}、\texttt{useragent} 不可缺失；\texttt{IP} 可整列移除 \\
+    重训周期 & 累积历史优于近期小窗口；重训收益（$+0.041$）远大于结构改进（$+0.002$） \\
+    A/B 可测性 & 低 CTR 下检出 0.001 AUC 需约 $1.2\times10^{9}$ 曝光/组，不具可操作性 \\
+    \bottomrule
+    \end{tabular}
+\end{table}
+
 \chapter{总结与展望}
 
 \section{实验工作总结}
