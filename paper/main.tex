@@ -1337,7 +1337,7 @@ $r=0.25$ 的单轮中位耗时最低，为 258.24 秒；$r=0.75$ 的单轮中位
 模型改进通常只有 $10^{-3}$ 量级的 AUC 提升。为回答"需要多少曝光才能验证"，
 对测试集做不同规模的 bootstrap，实测 AUC 估计的标准误，再按
 $\mathrm{SE}\propto n^{-1/2}$ 外推达到 80\% 检验功效所需的样本量
-（$\alpha=0.05$ 双侧，$\Delta_{\mathrm{AUC}}=0.001$）。
+（$\alpha=0.05$ 双侧，$\Delta_{\mathrm{AUC}}=0.001$），结果见表~\ref{tab:ab-power}。
 
 \begin{table}[htbp]
   \centering
@@ -1366,7 +1366,7 @@ $\mathrm{SE}\propto n^{-1/2}$ 外推达到 80\% 检验功效所需的样本量
 并迫使模型学会用其他字段兜底；推理阶段不做任何改动。
 
 实现见 \texttt{code/FCN\_repo/src/FCNv1\_fielddrop.py} 的 \texttt{FCNv1FieldDrop}，不改动原 \texttt{FCNv1}。
-实验在 iPinYou 上进行，$p\in\{0,0.1,0.2\}$，每档 3 个随机种子，评估在完整测试集（410 万条）上完成。
+实验在 iPinYou 上进行，$p\in\{0,0.1,0.2\}$，每档 3 个随机种子，评估在完整测试集（410 万条）上完成，结果见表~\ref{tab:field-drop}。
 
 \begin{table}[htbp]
   \centering
@@ -1418,7 +1418,7 @@ $\mathrm{SE}\propto n^{-1/2}$ 外推达到 80\% 检验功效所需的样本量
 第 5.4 节表明删除 \texttt{IP} 字段可减少 87.1\% 的参数而精度不降。一个自然的问题是：
 \textbf{在已裁剪的模型上，字段丢弃是否仍然有效？}
 
-实验在去掉 \texttt{IP} 的数据上重复课程式丢弃（$p=0.1$，前 45,000 步）：
+实验在去掉 \texttt{IP} 的数据上重复课程式丢弃（$p=0.1$，前 45,000 步），结果见表~\ref{tab:combo}。
 
 \begin{table}[htbp]
   \centering
@@ -1461,7 +1461,7 @@ $\mathrm{SE}\propto n^{-1/2}$ 外推达到 80\% 检验功效所需的样本量
 
 第一组用"按 $w=\exp(\lambda\cdot \mathrm{age})$ 重采样"实现衰减，总条数固定 800,167。
 该实现会减少实际出现过的不同样本数，为区分"衰减的作用"与"多样性损失的作用"，
-额外设置一组\textbf{等权重采样的对照}（衰减系数趋近于 0，但仍执行有放回重采样）。
+额外设置一组\textbf{等权重采样的对照}（衰减系数趋近于 0，但仍执行有放回重采样），结果见表~\ref{tab:time-decay}。
 
 \begin{table}[htbp]
   \centering
@@ -1488,7 +1488,7 @@ $\mathrm{SE}\propto n^{-1/2}$ 外推达到 80\% 检验功效所需的样本量
 \subsection{实现方式二：保留全量样本，只额外重复近期样本}
 
 第二组避免多样性损失：训练集恒为"80 万全量样本 + 20 万额外重复"（共 100 万条），
-两组的不同样本数都是 80 万，唯一差别是额外重复来自"均匀随机"还是"最近 25\%"。
+两组的不同样本数都是 80 万，唯一差别是额外重复来自"均匀随机"还是"最近 25\%"，结果见表~\ref{tab:time-dup}。
 
 \begin{table}[htbp]
   \centering
@@ -1527,7 +1527,7 @@ $t=-0.23$，\textbf{统计上不显著}。
 测试集中某字段的取值若在训练时未出现（或出现次数低于阈值），会被映射为 OOV。
 这些样本对应"新广告位、新域名"，是冷启动的真实形态。
 
-在 iPinYou 完整测试集（410 万条，3008 个正例）上按字段统计：
+在 iPinYou 完整测试集（410 万条，3008 个正例）上按字段统计，结果见表~\ref{tab:coldstart}。
 
 \begin{table}[htbp]
   \centering
@@ -1555,7 +1555,7 @@ $t=-0.23$，\textbf{统计上不显著}。
 新值就能落到"训练中见过的桶"里，从而获得一个有先验的表示。
 
 实现（\texttt{tools/hash\_rare.py}）：训练集中出现次数少于 5 的值，与测试集中所有未出现过的值，
-统一映射为 \texttt{RARE\_<hash(value) mod 256>}，再按正常流程构建词表与训练。
+统一映射为 \texttt{RARE\_<hash(value) mod 256>}，再按正常流程构建词表与训练，效果见表~\ref{tab:hash-rare}。
 
 \begin{table}[htbp]
   \centering
@@ -1588,9 +1588,11 @@ $t=-0.23$，\textbf{统计上不显著}。
 
 \section{本章小结}
 
+本章各项结论汇总于表~\ref{tab:deploy-summary}。
+
 \begin{table}[htbp]
   \centering
-  \caption{面向部署的四项评估结论}
+  \caption{面向部署的评估结论汇总}
   \label{tab:deploy-summary}
   \zihao{5}
   \setlength{\tabcolsep}{4pt}
