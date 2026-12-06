@@ -1666,6 +1666,67 @@ $t=-0.23$，\textbf{统计上不显著}。
 实践含义：是否值得做概率校准，取决于业务的实际成本比是否落在敏感区间；
 应先离线定位该区间，再决定是否投入。
 
+\section{分群评估：段内 AUC 低是否意味着模型失效}
+
+整体 AUC 会掩盖局部分化。按广告交易平台（\texttt{adexchange}）分组评估，
+得到表~\ref{tab:segment} 的结果：不同交易平台之间的段内 AUC 相差可达 0.26。
+
+\begin{table}[htbp]
+  \centering
+  \caption{按 \texttt{adexchange} 分组的段内 AUC 与预测分散度（iPinYou）}
+  \label{tab:segment}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{2.6cm}}
+    \toprule
+    \textbf{交易平台} & \textbf{样本数} & \textbf{CTR} & \textbf{段内 AUC} & \textbf{预测 $p_{95}/p_5$} \\
+    \midrule
+    705406 & 1,249,798 & 0.067\% & \textbf{0.836} & 52.9 \\
+    705407 & 1,231,558 & 0.050\% & 0.748 & 30.7 \\
+    705408 & 1,258,509 & 0.072\% & 0.703 & 51.3 \\
+    705409 & 204,788 & 0.057\% & \textbf{0.575} & \textbf{7.5} \\
+    705410 & 156,063 & 0.340\% & \textbf{0.602} & \textbf{6.1} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+单看 AUC，会得出"模型在 705409 与 705410 上接近失效"的结论。但表中最后一列给出另一种解释：
+\textbf{这两个段的预测分散度极低}（$p_{95}/p_5$ 仅 6--7 倍，而其他段为 31--53 倍）。
+AUC 衡量的是段内排序能力，若段内样本的点击率本就接近同一水平，AUC 必然被压低，
+这与模型好坏无关。
+
+\subsection{分群建模的尝试与否定}
+
+为判断这是"模型没学好这个段"还是"段内信息不足"，本文在
+\texttt{adexchange}$\in\{705409,705410\}$ 的子集上单独训练一个 FCN（81 万训练样本、词表 16.2 万）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{分群建模与全局模型的对比（iPinYou）}
+  \label{tab:segment-model}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{3.6cm}}
+    \toprule
+    \textbf{评估范围} & \textbf{全局模型} & \textbf{分群模型} & \textbf{差} \\
+    \midrule
+    705409 段内 & \textbf{0.575} & 0.534 & $-0.041$ \\
+    705410 段内 & \textbf{0.602} & 0.601 & $-0.001$ \\
+    两段合并 & \textbf{0.7375} & 0.7313 & $-0.006$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{分群建模没有带来任何改善}，段内 AUC 甚至更低。这说明该现象\textbf{不是优化问题而是信息问题}：
+这两个交易平台的样本中，可用于区分点击的字段信息本就稀少。
+
+\textbf{工程结论}：
+
+1. \textbf{不要仅凭段内 AUC 判定模型失效}，应与预测分散度对照——分散度低时 AUC 低是必然的；
+2. 对这类"同质"流量段，\textbf{分群建模不是解}，全局模型依靠跨段的基础率差异反而更有效
+   （合并 AUC 0.7375 明显高于两段各自的段内 AUC）；
+3. 若要在这些段上真正提升，需要\textbf{补充该段专属的特征}，而不是换模型或分群训练。
+
 \section{本章小结}
 
 本章各项结论汇总于表~\ref{tab:deploy-summary}。
