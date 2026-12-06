@@ -16,3 +16,4 @@ biber.out
 # Local render and temporary directories
 tmp/
 _minted-*/
+*.bak*

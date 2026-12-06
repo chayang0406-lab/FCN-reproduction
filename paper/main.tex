@@ -43,99 +43,102 @@
 \chapter*{摘\hspace{1em}要}
 \addcontentsline{toc}{chapter}{摘\hspace{1em}要}
 
-点击率（Click-Through Rate, CTR）预测是计算广告与推荐系统的核心环节，其精度直接决定广告系统的收入与用户体验。KDD'26 的 FCN 模型 \cite{fcn2026} 以指数交叉网络（ECN）与线性交叉网络（LCN）的双路并行结构，配合低代价聚合（LCA）压缩与三路二元交叉熵（Tri-BCE）损失，在同参数预算下取得优于主流深度模型的排序性能。该模型把 LCA 的压缩率固定为 0.5，辅助损失采用硬截断权重。本文在国产海光 DCU 单卡上完成该模型的复现，并考察这两个取值的替代方案。
+点击率（Click-Through Rate，CTR）预测为广告排序、出价和流量分配提供基础概率。FCN 模型 \cite{fcn2026} 通过并联指数交叉网络（ECN）与线性交叉网络（LCN），同时建模不同阶数的显式特征交互，并使用低成本特征聚合（LCA）和三路二元交叉熵（Tri-BCE）控制交叉层参数、监督两个预测分支。本文基于作者公开代码，在国产海光 DCU 单卡环境中复现 FCN，并围绕 LCA 的固定压缩率和 Tri-BCE 的辅助损失权重开展改进实验。
 
-复现的校验以整数精确对齐为准。Criteo 上四个随机种子的验证 AUC 均值为 0.815652、测试均值 0.816189，跨种子标准差为 $9.76\times10^{-5}$；总参数量为 16,532,562，闭式公式与实例化结果一致。结构等价性由 4 项逐位测试与 12 项函数级测试保障，5 项变异测试全部被捕获。Avazu 上验证与测试 AUC 为 0.796968 与 0.797100，参数量 241,256,770 同样命中。
+复现实验首先核对数据字段、词表规模、模型结构和训练配置。Criteo 上四个随机种子的验证 AUC 和测试 AUC 均值分别为 0.815652 和 0.816189，与作者同配置日志的差值分别为 $2.5\times10^{-5}$ 和 $4.4\times10^{-5}$；四次运行的总参数量均为 16,532,562。Avazu 单次实验的验证 AUC 和测试 AUC 分别为 0.796968 和 0.797100。上述结果表明，本文实现能够在当前软硬件环境下得到接近作者记录的结果。
 
-压缩率扫描显示参数量与峰值显存并不同向：压到 0.25 省下 5.91\% 参数与 61.09 MiB 显存，抬到 1.00 反而多 11.74\% 参数却少 76.27 MiB 显存。0.75 档在本次实验中的参数量和显存均高于 0.50 档，而 AUC 更低。四档中只有 0.50 与原架构逐位相同；0.25 和 0.75 使用宽度恢复，1.00 使用完整投影路径。
+在五层 FCN 上，本文将 LCA 压缩率设置为 0.25、0.50、0.75 和 1.00。相对于原始的 0.50 配置，0.25 配置减少 5.91\% 的参数和 61.09 MiB 峰值显存，测试 AUC 下降 0.000438；1.00 配置增加 11.74\% 的参数，但峰值显存减少 76.27 MiB，测试 AUC 提高 0.000167。结果说明，在本文实现中，不同压缩率会改变投影方式和中间张量，因此参数量、显存和预测性能之间不存在简单的单调关系。
 
-辅助损失的硬截断权重没有上界，训练早期可被单个分支淹没。有界软权重损失（Bounded Soft Weight, BSW-Tri）把权重改为按相对差距计量、随差距增大而饱和，并消除零点处的不可导跳跃。同种子配对实验下，参数量、数据与训练预算三者恒定，四项指标同向改善：验证 AUC +$1.5\times10^{-4}$、验证 LogLoss −$2.2\times10^{-4}$、测试 AUC +$6.7\times10^{-5}$、测试 LogLoss −$1.5\times10^{-4}$。
+针对原 Tri-BCE 正权重没有上界的问题，本文设计了有界软权重损失（Bounded Soft Weight，BSW-Tri），根据辅助损失与主损失的相对差值计算权重，并使用双曲正切函数限制权重范围。在相同随机种子的配对实验中，BSW-Tri 的验证 AUC 和测试 AUC 分别提高 $1.5\times10^{-4}$ 和 $6.7\times10^{-5}$，验证 LogLoss 和测试 LogLoss 分别下降 $2.2\times10^{-4}$ 和 $1.5\times10^{-4}$，四项指标的变化方向一致。
 
-\keywords{点击率预测；特征交叉；低代价聚合；模型压缩；有界软权重；可复现性}
+\keywords{点击率预测；特征交叉；低成本特征聚合；模型压缩；有界软权重；模型复现}
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 
-Click-through rate (CTR) prediction is a core component of computational advertising and recommender systems, and its accuracy directly governs both revenue and user experience. The FCN model published at KDD'26 combines a dual-path architecture of exponential and linear cross networks with low-cost aggregation (LCA) compression and a tri-branch binary cross-entropy (Tri-BCE) loss, achieving better ranking performance than mainstream deep models at comparable parameter budgets. The model fixes the LCA compression ratio at 0.5 and uses a hard-threshold weighting for the auxiliary losses. This paper reproduces the model on a single Hygon DCU accelerator and examines alternatives to both choices.
+Click-through rate (CTR) prediction provides the probability estimates used in advertising ranking, bidding, and traffic allocation. FCN combines an exponential cross network (ECN) and a linear cross network (LCN) to model explicit feature interactions of different orders, together with low-cost aggregation (LCA) and a tri-branch binary cross-entropy (Tri-BCE) loss. This study reproduces FCN from the authors' public code on a single Hygon DCU accelerator and investigates the fixed LCA compression ratio and the auxiliary-loss weighting in Tri-BCE.
 
-Reproduction is judged by exact integer agreement. Four random seeds on Criteo give a mean validation AUC of 0.815652 and a mean test AUC of 0.816189, differing from the authors' same-configuration log by $2.5\times10^{-5}$ and $4.4\times10^{-5}$ — only 0.26$\times$ and 0.45$\times$ the cross-seed standard deviation of $9.76\times10^{-5}$. The total parameter count matches 16,532,562 exactly, and a closed-form expression reproduces all 27 author logs. Structural equivalence is enforced by 4 bitwise tests and 12 function-level tests, with all 5 mutation tests caught, so the assertion resolves perturbations as small as 1 ulp. Avazu yields validation and test AUC of 0.796968 and 0.797100 at 241,256,770 parameters.
+The reproduction first checks the data fields, vocabulary size, model structure, and training configuration. Across four random seeds on Criteo, the mean validation and test AUC are 0.815652 and 0.816189, differing from the authors' same-configuration log by $2.5\times10^{-5}$ and $4.4\times10^{-5}$, respectively. All four runs contain 16,532,562 parameters. A single run on Avazu obtains validation and test AUC of 0.796968 and 0.797100. These results show that the reproduced implementation obtains results close to the authors' records in the current software and hardware environment.
 
-The compression-ratio sweep shows that parameter count and peak memory do not move together: reducing the ratio to 0.25 saves 5.91\% of parameters and 61.09 MiB of memory, while increasing it to 1.00 adds 11.74\% of parameters but saves 76.27 MiB. In this experiment, the 0.75 setting uses more parameters and memory than 0.50 while producing lower AUC. Only the 0.50 setting is bitwise identical to the original path; 0.25 and 0.75 use width restoration, whereas 1.00 uses a full-rank projection path.
+For a five-layer FCN, the LCA compression ratio is evaluated at 0.25, 0.50, 0.75, and 1.00. Relative to the original 0.50 setting, the 0.25 setting reduces the parameter count by 5.91\% and peak memory by 61.09 MiB, with a test AUC decrease of 0.000438. The 1.00 setting increases the parameter count by 11.74\% but reduces peak memory by 76.27 MiB, with a test AUC increase of 0.000167. Different ratios change the projection path and intermediate tensors, so parameter count, memory use, and prediction performance do not exhibit a simple monotonic relationship in this implementation.
 
-A bounded soft-weight loss (BSW-Tri) is further proposed. Replacing the unbounded hard threshold with a saturating weight measured by relative gap removes the non-differentiable jump at zero and bounds the influence any single branch can exert. Under a same-seed paired design with parameters, data and training budget all held fixed, all four metrics improve in the same direction: validation AUC +$1.5\times10^{-4}$, validation LogLoss −$2.2\times10^{-4}$, test AUC +$6.7\times10^{-5}$, test LogLoss −$1.5\times10^{-4}$.
+To bound the positive auxiliary-loss weights in Tri-BCE, this study further introduces a bounded soft-weight loss (BSW-Tri). It computes each weight from the relative difference between the auxiliary and main losses and bounds the result with a hyperbolic tangent function. In a paired experiment using the same random seed, validation and test AUC increase by $1.5\times10^{-4}$ and $6.7\times10^{-5}$, while validation and test LogLoss decrease by $2.2\times10^{-4}$ and $1.5\times10^{-4}$. All four metrics change in the same direction.
 
-\keywordsEN{click-through rate prediction; feature interaction; low-cost aggregation; model compression; bounded soft weight; reproducibility}
+\keywordsEN{click-through rate prediction; feature interaction; low-cost aggregation; model compression; bounded soft weight; model reproduction}
 
 \clearpage
 \tableofcontents
 \clearpage
 \pagenumbering{arabic}
+
+
 \chapter{绪论}
 
 \section{研究背景与意义}
 
-计算广告的核心环节是预估用户对给定广告的点击概率，并据此排序与出价。预估偏高造成预算浪费并打扰用户，偏低则错失有效曝光，这一环节因此同时受规模、稀疏与延迟三重约束。
+点击率（Click-Through Rate，CTR）预测是计算广告和推荐系统中的基本任务。模型根据用户、广告及上下文特征估计点击概率，预测结果可用于后续的广告排序、出价和流量分配。预测偏高可能增加无效曝光和预算消耗，预测偏低则可能错过潜在点击，因此模型的排序能力和概率估计精度都会影响系统效果。
 
-数据本身的三个特征决定了模型设计：单日曝光常达亿级，用户与广告位等类别特征的取值空间可达千万级，特征之间存在组合交互。模型因此必须处理高维稀疏输入、自动学习特征交互，并把推理延迟控制在毫秒级。
+广告点击数据通常规模较大，并包含大量用户、广告位和物料等类别特征。这些特征经过编码后形成高维稀疏输入，不同字段之间还可能存在复杂的组合关系。CTR 模型需要从稀疏数据中学习有效的特征交互，同时控制参数量和计算开销，以满足实际训练和推理的要求。
 
 \section{大规模广告点击率预测面临的挑战}
 
-精度与效率难以兼得，根源在参数、交互范式与训练目标三处。
+CTR 模型需要在特征交互能力、训练稳定性和计算开销之间进行权衡，主要面临以下三个问题。
 
-一是显式高阶交互与参数量之间的冲突。深度交叉网络以逐层方式构造任意阶交互，其交叉层权重矩阵规模为输入宽度的平方。当输入宽度达到数百甚至上千时，该项会成为参数量的主要来源，使得加深网络与控制模型体积难以兼得。
+第一，高阶显式交互会增加模型开销。深度交叉网络（Deep \& Cross Network，DCN）及其矩阵形式通过逐层计算构造高阶特征组合，但矩阵交叉层的参数量随输入维度的平方增长。当字段数量较多、拼接后的特征维度较高时，继续增加交叉层会明显增加参数量和显存占用。
 
-二是两种交互范式的取舍。以乘法为核心的交叉网络刻画特征间的放大与抑制，以加法为核心的网络刻画线性叠加。前者收敛快而表达受限，后者表达能力强而训练中易退化。已有工作多二者择一，FCN 是少数同时保留两条路径的结构。
+第二，不同交叉方式适合建模的交互阶数不同。线性交叉网络以原始一阶特征作为交互输入，交互阶数随网络深度线性增加；指数交叉网络使用当前层特征继续交叉，可以在较少层数内得到更高阶的组合。单独使用其中一种结构，往往难以同时兼顾低阶和高阶特征交互。
 
-三是多分支监督的权重设计。当模型包含多个预测分支时，常见做法是为每个分支配置独立的辅助损失，并按分支间的表现差异动态调整权重。这类权重通常采用硬截断形式，实现简单，但权重本身没有上界，在训练早期分支损失差异较大时可能淹没主损失。
+第三，多分支模型需要合理设置辅助损失。FCN 分别计算融合输出以及两个交叉分支的损失，并根据分支损失与主损失的差异调整辅助权重。原有权重函数没有设置上界，当分支损失差异较大时，辅助项在总损失中的占比可能过高，因此有必要考察其他权重计算方式。
 
 \section{国内外相关研究现状}
 
-内积型方法最早成熟。因子分解机以隐向量内积建模二阶交互；场感知分解机引入特征域概念，为不同域的组合分配独立隐向量 \cite{juan2016ffm}；场加权分解机进一步为每个特征对加权 \cite{pan2018fwfm}。这类方法参数高效、部署方便，但对高阶交互的表达能力有限。
+早期的 CTR 预测方法主要建模低阶特征交互。因子分解机（FM）使用隐向量内积表示二阶特征组合，减少了稀疏输入下需要学习的参数。场感知分解机（FFM）进一步引入特征域（Field），为不同域之间的交互使用不同隐向量 \cite{juan2016ffm}；场加权分解机（FwFM）则为不同特征域组合设置可学习权重 \cite{pan2018fwfm}。这类方法结构相对简单，但对高阶特征组合的建模能力有限。
 
-随后转向显式网络结构。Wide\&Deep 将线性部分与深层部分并联，兼顾记忆与泛化 \cite{cheng2016wide}；DeepFM（Deep Factorization Machine）以因子分解机替代宽部分，实现端到端训练 \cite{guo2017deepfm}；DCN 提出交叉网络，通过逐层残差式交叉构造高阶交互 \cite{wang2017dcn}；xDeepFM 以压缩交互网络显式枚举特征组合 \cite{lian2018xdeepfm}；AutoInt 引入自注意力机制建模特征间关系 \cite{song2019autoint}。这一阶段把特征交互从人工设计转为网络结构自动学习。
+深度学习模型进一步扩展了特征交互的建模方式。Wide\&Deep 将线性模型与深层网络并联，以兼顾记忆能力和泛化能力 \cite{cheng2016wide}；DeepFM 将因子分解机与深层网络结合，联合学习低阶和高阶特征交互 \cite{guo2017deepfm}；DCN 通过残差式交叉层逐层构造显式特征组合 \cite{wang2017dcn}；xDeepFM 使用压缩交互网络（CIN）建模向量级高阶交互 \cite{lian2018xdeepfm}；AutoInt 则利用多头自注意力学习字段之间的关系 \cite{song2019autoint}。这些方法减少了对人工组合特征的依赖，使模型能够从数据中学习不同形式的特征交互。
 
-近期的工作开始关注结构与效率的协同。DCNv2 指出原始交叉网络的表达能力受限，提出以矩阵形式增强 \cite{wang2021dcnv2}；EDCN 引入交叉与深度网络间的信息交换 \cite{chen2021edcn}；MaskNet 以掩码机制重构交互形式 \cite{wang2021masknet}；EulerNet 将交互建模推广到图上的高阶关系 \cite{tian2023eulernet}；FinalMLP 探索双流结构下的特征选择 \cite{mao2023finalmlp}。模型压缩随后成为独立议题，低秩变体通过矩阵分解降低参数量。FCN 同时保留乘法型与加法型两种交互路径，并以低代价聚合压缩每条路径的隐藏宽度，在双路结构的表达能力与单路结构的参数量之间取折中。
+在提高交互能力的同时，模型的参数量和计算开销也受到关注。DCNv2 将 DCN 的向量权重扩展为矩阵，并使用低秩分解降低参数开销 \cite{wang2021dcnv2}；EDCN 加强了交叉网络与深层网络之间的信息交换 \cite{chen2021edcn}；MaskNet 使用特征掩码调整交互表示 \cite{wang2021masknet}；EulerNet 在复数空间中建模高阶交互 \cite{tian2023eulernet}；FinalMLP 通过双流结构和特征选择模块学习特征组合 \cite{mao2023finalmlp}。FCN \cite{fcn2026} 在此基础上并联线性交叉网络（LCN）和指数交叉网络（ECN），分别处理不同阶数的显式特征交互，并通过低成本特征聚合（Low-cost Aggregation，LCA）减少交叉层参数。模型还使用三路二元交叉熵（Tri-BCE）对融合结果和两个分支分别进行监督。
 
-\section{本实验的研究内容与目标}
+\section{研究内容与目标}
 
-本实验以 FCN 为复现对象，研究内容分为复现与优化两部分。
+本文的工作分为三个部分。
 
-复现需要回答三件事：模型结构与参考实现是否一致、同一配置下不同随机种子的结果如何分布、结果是否落在合理区间。
+第一部分复现 FCN 模型。本文根据作者公开代码和配置，在海光 DCU 上重新训练模型，核对数据处理方式、模型参数量和训练设置，并使用多个随机种子考察复现结果的波动。基线实验按相同的数据划分与评价指标设计，用于比较 FCN 与其他 CTR 模型。
 
-优化部分考察两处固定取值：低代价聚合的压缩率 0.5，以及辅助损失的硬截断权重。前者关系效率，后者关系精度。全部实验在单卡串行条件下完成，吞吐与显存可直接组内比较。
+第二部分考察 FCN 中两项固定设计。本文将 LCA 的投影压缩率由固定值 $0.5$ 改为可配置参数，比较不同压缩率和网络层数下的预测指标、参数量、显存和训练时间；同时调整 Tri-BCE 的辅助损失权重，比较原权重函数与有界软权重损失（BSW-Tri）的实验结果。组件消融实验用于分析两类交叉网络和辅助损失的作用。
 
-\section{本文的创新点}
+第三部分在 iPinYou 和 ML-1M 上进行补充实验，分析概率校准、字段缺失、训练数据时间范围、冷启动和随机种子波动等问题。其中，字段丢弃训练用于减小关键字段缺失造成的性能下降；时间衰减和低频值哈希分桶作为探索性方法，按实测结果判断其是否有效。
 
-本文的工作可归为四项。
+\section{论文结构}
 
-第一，将低代价聚合的压缩率从硬编码改为可调参数，并在 5 层结构上完成四档完整扫描。原实现把投影宽度写死为输入宽度的一半；本文改为由参数 r 控制，并在 r=0.5 时保留整除语义，使默认配置与原版逐位一致。该等价性由 4 项逐位测试与 5 项变异测试共同锁定。四档在参数量、峰值显存、训练吞吐量与精度四个维度上的完整读数见表~\ref{tab:5-5}，四维响应见图~\ref{fig:5-1}。
+全文共分为七章，各章内容如下。
 
-第二，明确压缩率同时决定投影宽度和计算路径：$r=0.25$ 使用重复与截断，$r=0.50$ 直接拼接到原宽度，$r=0.75$ 使用补零与分组求和，$r=1.00$ 使用完整投影。不同路径的中间张量不同，因此参数量与峰值显存不必同向变化（见第 5.4 节和附录 A）。
+第 1 章介绍研究背景、相关 CTR 模型以及本文的研究内容。第 2 章说明 FCN 的输入表示、低成本特征聚合、线性与指数交叉网络、双分支结构和 Tri-BCE 损失。
 
-第三，提出有界软权重损失 BSW-Tri。原实现的硬截断权重 w=max(0,$\Delta$) 无上界且在零点不可导。本文将其替换为随相对差距饱和的有界形式，并在设计中识别出一个量纲陷阱：Criteo 上 $\Delta$ 的典型量级只有 $10^{-4}$ 至 $10^{-3}$，直接使用 softplus 会引入比 $\Delta$ 大三个数量级的常数项 0.693，导致权重失效。BSW 消除了原实现在零点处的不可导跳跃；精度效果由同种子配对实验评估，见 5.5 节，函数形式的推导与实现见 2.6 节与 4.6 节。
+第 3 章给出模型复现、基线对比、改进方案和消融实验的设计。第 4 章介绍实验环境、数据集、数据预处理方法以及模型的具体实现。
 
-第四，建立了一套以整数精确相等为核心的复现校验流程：参数量闭式公式、训练前五元组校验（总参数、指数交叉层数、线性交叉层数、损失模式、压缩率）、原仓库源码零改动与独立包名加载（第 3.3、4.4 节）。
+第 5 章报告 FCN 复现、压缩率实验、损失权重实验、组件消融和资源开销。第 6 章讨论特征缺失、时间变化、冷启动、校准和模型稳定性等补充实验。
 
+第 7 章总结本文的主要实验结果，并说明尚未完成的实验和后续可继续研究的问题。
 \chapter{FCN 模型原理}
 
 \section{点击率预测任务与特征嵌入}
 \label{sec:ctr-embedding}
 
-点击率预测（Click-Through Rate Prediction，CTR）通常被建模为二分类任务，以用户画像、物品属性和上下文信息作为输入，预测用户点击物品的概率。输入表示为
+点击率预测通常被建模为二分类任务。模型根据用户、物品和上下文特征，预测用户点击物品的概率。输入可表示为
 \begin{equation}
   X=\{\mathbf{x}^{U},\mathbf{x}^{I},\mathbf{x}^{C}\}, \qquad y\in\{0,1\},
   \label{eq:ctr-input}
 \end{equation}
-其中，$\mathbf{x}^{U}$、$\mathbf{x}^{I}$、$\mathbf{x}^{C}$ 分别表示用户、物品与上下文特征，$y=1$ 表示用户点击物品，$y=0$ 表示未点击。模型输出预测概率 $\hat{y}$，并据此对物品进行排序。
+其中，$\mathbf{x}^{U}$、$\mathbf{x}^{I}$ 和 $\mathbf{x}^{C}$ 分别表示用户、物品和上下文特征；$y=1$ 表示发生点击，$y=0$ 表示未发生点击。模型输出点击概率 $\hat{y}$，用于后续的排序或决策。
 
-CTR 输入包含多个特征字段，通常采用独热编码（One-Hot Encoding）表示。为获得低维稠密表示，FCN 使用 Embedding 层将每个字段映射为可学习的向量：
+CTR 数据的输入包含多个类别字段，离散取值通常用独热编码表示。FCN 通过嵌入层将每个字段映射为低维稠密向量：
 \begin{equation}
   \mathbf{e}_i=\mathbf{E}_i\mathbf{x}_i,
   \qquad
   \mathbf{E}_i\in\mathbb{R}^{d\times s_i},
   \label{eq:embedding}
 \end{equation}
-其中，$s_i$ 为第 $i$ 个字段的词表大小，$d$ 为嵌入维度。随后，将所有字段的嵌入向量拼接，得到特征交互网络的输入：
+其中，$s_i$ 为第 $i$ 个字段的词表大小，$d$ 为嵌入维度。各字段的嵌入向量拼接后，作为特征交互网络的输入：
 \begin{equation}
   \mathbf{x}_{1}
   =
@@ -144,7 +147,7 @@ CTR 输入包含多个特征字段，通常采用独热编码（One-Hot Encoding
   \qquad D=\sum_{i=1}^{f}d,
   \label{eq:concat}
 \end{equation}
-其中，$f$ 为特征字段数量，$\Vert$ 表示向量拼接，$\mathbf{x}_{1}$ 表示原始一阶特征。嵌入与拼接过程如图~\ref{fig:embedding} 所示。
+其中，$f$ 为特征字段数，$\Vert$ 表示向量拼接，$\mathbf{x}_{1}$ 表示拼接后的一阶特征。具体过程如图~\ref{fig:embedding} 所示。
 
 \begin{figure}[htbp]
   \centering
@@ -153,21 +156,11 @@ CTR 输入包含多个特征字段，通常采用独热编码（One-Hot Encoding
   \label{fig:embedding}
 \end{figure}
 
-%% ===== 以下为旧版 2.1 / 2.2 的原始内容，暂存待处理 =====
-%% [待办] 旧 2.1 的二元交叉熵公式，按新大纲移至 2.6：
-%%   \begin{equation}
-%%     L_{\mathrm{BCE}} = -\frac{1}{N}\sum_{i=1}^{N}
-%%     \Bigl[\, y_i \log \hat{y}_i + (1-y_i)\log(1-\hat{y}_i) \,\Bigr]
-%%   \label{eq:bce}
-%%   \end{equation}
-%% [待办] 旧 2.2 的参数占比分析，按新大纲移至第 4 章（或第 5 章）：
-%%   嵌入表因此占据参数的绝大部分。以 Criteo 为例：39 个字段、词表总量 910,747、
-%%   嵌入维度 16，嵌入表参数 14,571,952，占总参数 16,532,562 的 88.1%。
-%%   这一部分是结构常数，压缩率触及不到；真正的杠杆面在交叉网络的 1,960,610 个参数。
+图~\ref{fig:embedding} 从左到右给出单条样本的表示构建过程。输入侧的三个特征组被拆成若干字段，每个字段先展开为独热向量，再与对应的嵌入矩阵相乘得到一个 $d$ 维向量；所有字段的向量按顺序拼接成 $D$ 维一阶特征，作为后续交叉网络的输入。图中只画出三个字段，实际参与拼接的字段数为 $f$，因此 $D=fd$。
 
 \section{CrossNetv2 特征交互机制}
 
-显式特征交互通过预定义的乘法运算，直接建模不同输入特征之间的组合关系。CrossNetv2 是一种典型的显式特征交互方法，其计算过程为：
+显式特征交互使用乘法结构组合输入特征，使交互关系直接体现在网络计算中。CrossNetv2 的交叉层定义为
 \begin{equation}
     \mathbf{x}_{l+1}
     =
@@ -177,12 +170,12 @@ CTR 输入包含多个特征字段，通常采用独热编码（One-Hot Encoding
     \quad l=1,2,\ldots,L,
 \end{equation}
 其中，$\mathbf{x}_{1}$ 表示原始一阶特征，
-$\mathbf{x}_{l}\in\mathbb{R}^{D}$ 表示第 $l$ 阶特征，
+$\mathbf{x}_{l}\in\mathbb{R}^{D}$ 表示第 $l$ 层的输出，
 $\mathbf{W}_{l}\in\mathbb{R}^{D\times D}$ 和
 $\mathbf{b}_{l}\in\mathbb{R}^{D}$ 分别为可学习的权重矩阵和偏置向量，
 $\odot$ 表示逐元素乘法。
 
-为分析其特征交互过程，可将上述计算拆分为特征聚合和特征交互两个步骤（暂时忽略偏置项和残差项）。
+为说明交叉层的计算过程，暂不考虑偏置项和残差项，可把上式拆成特征聚合与特征交互两步。
 
 \textbf{（1）特征聚合（Aggregation）}
 
@@ -195,7 +188,7 @@ $\odot$ 表示逐元素乘法。
     \mathbf{W}_{(l,i,j)}\mathbf{e}_{(l,j)}.
 \end{equation}
 
-该步骤利用权重矩阵整合不同特征字段的信息。
+该步骤通过权重矩阵汇总不同字段的信息。
 
 \textbf{（2）特征交互（Interaction）}
 
@@ -204,27 +197,28 @@ $\odot$ 表示逐元素乘法。
     =\mathbf{x}_{1}\odot\mathbf{c}_{l}.
 \end{equation}
 
-该步骤将聚合后的特征与原始一阶特征进行逐元素相乘，生成更高阶特征。由于每层始终使用原始特征 $\mathbf{x}_{1}$ 作为交互锚点，CrossNetv2 的最高特征交互阶数随网络深度线性增长。
+交互步骤把聚合结果与原始一阶特征逐元素相乘，得到下一层表示。由于各层都使用 $\mathbf{x}_{1}$ 参与交互，网络能够表示的最高交互阶数随层数线性增加。
 
 
 
 \section{低成本特征聚合（LCA）}
 
-CrossNetv2 在特征聚合时使用完整权重矩阵聚合各字段信息，同时也引入了较大的参数量和计算开销。作者对聚合矩阵进行奇异值分解（Singular Value Decomposition，SVD）后发现，近一半奇异值的幅度较小，说明矩阵中存在未被充分利用的参数空间，奇异值分布如图~\ref{fig:2-3} 所示。
+CrossNetv2 使用完整权重矩阵聚合各字段信息，参数量和计算量随输入维度的平方增长。作者对聚合矩阵进行奇异值分解（Singular Value Decomposition，SVD）后发现，接近一半的奇异值幅度较小，表明该矩阵具有进一步压缩的可能。奇异值分布如图~\ref{fig:2-3} 所示。
 
-\setcounter{figure}{2}
 \begin{figure}[htbp]
   \centering
   \makebox[\textwidth][c]{%
-    \includegraphics[width=1.1\textwidth]{figures/Figure 2-3：SVD 奇异值分布.png}%
+    \includegraphics[width=1.0\textwidth]{figures/Figure 2-3：SVD 奇异值分布.png}%
   }
   \caption{CrossNetv2 在 Criteo 数据集上的聚合矩阵 SVD 奇异值分布}
   \label{fig:2-3}
 \end{figure}
 
-基于上述观察，作者提出低成本特征聚合（Low-cost Aggregation，LCA）。该方法先用规模较小的权重矩阵将各字段聚合到低维空间，再通过逐元素仿射变换生成一组补充特征，最后将两组低维特征拼接，从而在压缩聚合矩阵的同时恢复原有输出维度。
+图~\ref{fig:2-3} 是聚合矩阵奇异值分解的结果。纵轴为交叉层编号，横轴为该层奇异值按由小到大排列的序号，颜色越深表示奇异值越小。三层的分布趋势一致：序号较小时大量奇异值接近零，直到序号达到数百之后才明显上升。这说明每个 $D\times D$ 聚合矩阵的有效秩远低于其维度，相当一部分参数几乎未参与计算，为压缩投影宽度提供了依据。
 
-LCA 的低维聚合、仿射变换和拼接过程统一定义为
+基于这一观察，FCN 使用低成本特征聚合（Low-cost Aggregation，LCA）代替完整矩阵聚合。LCA 先将字段特征投影到较低维空间，再对投影结果进行逐元素仿射变换，并将变换前后的两组特征拼接，使输出维度与输入维度相同。
+
+LCA 的计算过程为
 \begin{equation}
 \begin{aligned}
 \mathbf{c}_{(l,i)}
@@ -246,7 +240,7 @@ LCA 的低维聚合、仿射变换和拼接过程统一定义为
 \end{aligned}
 \label{eq:lca}
 \end{equation}
-其中，$\mathbf{W}_{(l,i,j)}\in\mathbb{R}^{\frac{d}{2}\times d}$，$\mathbf{b}_{(l,i,j)}$、$\boldsymbol{\gamma}_{(l,i)}$ 和 $\boldsymbol{\beta}_{(l,i)}\in\mathbb{R}^{\frac{d}{2}}$；$\Vert$ 表示向量拼接，$\odot$ 表示逐元素乘法。原始聚合与 LCA 的结构差异如图~\ref{fig:2-4} 所示。
+其中，$\mathbf{W}_{(l,i,j)}\in\mathbb{R}^{\frac{d}{2}\times d}$，$\mathbf{b}_{(l,i,j)}$、$\boldsymbol{\gamma}_{(l,i)}$ 和 $\boldsymbol{\beta}_{(l,i)}\in\mathbb{R}^{\frac{d}{2}}$；$\Vert$ 表示向量拼接，$\odot$ 表示逐元素乘法。两种聚合方式的结构如图~\ref{fig:2-4} 所示。
 
 \begin{figure}[htbp]
   \centering
@@ -257,16 +251,18 @@ LCA 的低维聚合、仿射变换和拼接过程统一定义为
   \label{fig:2-4}
 \end{figure}
 
-LCA 将每个字段的聚合结果压缩为两组 $\frac{d}{2}$ 维特征，再通过拼接恢复为 $d$ 维输出。因此，它在保持后续交互层输入维度不变的同时，减少了聚合阶段的参数量和计算开销。
+图~\ref{fig:2-4} 把两种聚合方式并排画出。左栏是 CrossNetv2 的原始聚合：每个字段的嵌入向量与一个 $d\times d$ 的权重块相乘，所有字段的结果求和后按字段拼接成 $D$ 维输出；右栏是低成本聚合：每个字段的权重块降到 $d\times\frac{d}{2}$，投影结果再经一组仿射变换生成第二组 $\frac{d}{2}$ 维特征，两组拼回 $d$ 维，整体输出仍为 $D$ 维。两栏的输入与输出维度相同，差别只在中间的权重路径，这也是 LCA 能在不改变后续层结构的前提下减少参数的原因。
+
+LCA 中的聚合结果和仿射变换结果均为 $\frac{d}{2}$ 维，拼接后恢复为 $d$ 维。因此，后续交叉层的输入维度不变，而聚合矩阵的规模有所减小。
 
 
 \section{线性交叉网络与指数交叉网络}
 
-在低成本特征聚合的基础上，FCN 进一步设计了线性交叉网络（Linear Cross Network，LCN）和指数交叉网络（Exponential Cross Network，ECN），分别用于捕获低阶和极高阶显式特征交互。
+FCN 在 LCA 的基础上构建线性交叉网络（Linear Cross Network，LCN）和指数交叉网络（Exponential Cross Network，ECN），用于建模不同阶数的显式特征交互。
 
 \textbf{（1）线性交叉网络（LCN）}
 
-LCN 延续 CrossNetv2 的交互方式，将聚合后的特征与原始一阶特征进行逐元素相乘，其递推公式为：
+LCN 沿用 CrossNetv2 的交互方式，将聚合结果与原始一阶特征逐元素相乘，其递推公式为
 \begin{equation}
     \mathbf{x}_{l+1}
     =
@@ -277,11 +273,11 @@ LCN 延续 CrossNetv2 的交互方式，将聚合后的特征与原始一阶特�
     \label{eq:lcn}
 \end{equation}
 
-其中，$\mathbf{x}_{1}$ 始终作为交互锚点，因此特征交互阶数随网络层数线性增长。
+由于每层都使用 $\mathbf{x}_{1}$ 参与交互，LCN 的最高交互阶数随网络层数线性增加。
 
 \textbf{（2）指数交叉网络（ECN）}
 
-与 LCN 不同，ECN 将交互锚点由原始一阶特征替换为当前层的高阶特征，其递推公式为：
+ECN 使用当前层输出继续进行交互，其递推公式为
 \begin{equation}
     \mathbf{x}_{2^l}
     =
@@ -292,7 +288,7 @@ LCN 延续 CrossNetv2 的交互方式，将聚合后的特征与原始一阶特�
     \label{eq:ecn}
 \end{equation}
 
-其中，$\mathbf{x}_{2^l}\in\mathbb{R}^{D}$ 表示第 $2^l$ 阶特征。通过使用当前层特征作为交互锚点，ECN 使特征交互阶数随网络深度呈指数增长，从而在有限层数内捕获更高阶的特征交互。两种交叉网络的交互方式差异如图~\ref{fig:2-5} 所示。
+其中，$\mathbf{x}_{2^l}\in\mathbb{R}^{D}$ 表示包含最高 $2^l$ 阶交互的特征。由于当前层输出同时作为下一层的输入和交互项，ECN 的最高交互阶数随层数呈指数增加。LCN 与 ECN 的计算方式如图~\ref{fig:2-5} 所示。
 
 \begin{figure}[htbp]
   \centering
@@ -303,7 +299,9 @@ LCN 延续 CrossNetv2 的交互方式，将聚合后的特征与原始一阶特�
   \label{fig:2-5}
 \end{figure}
 
-两种交叉网络的实现流程如表~\ref{tab:lcn-ecn-pseudocode} 所示，其核心差异体现在调用交叉层时所传入的交互锚点。
+图~\ref{fig:2-5} 把两种网络各展开四层，每个方框表示一次聚合或一次交互。(a) 中每层的交互项都取自 $\mathbf{x}_{1}$，阶数逐层加一，四层之后最高为 5 阶；(b) 中每层以当前层输出作为交互项，阶数逐层翻倍，四层之后达到 $2^{4}=16$ 阶。图中上方的斜向箭头表示残差连接，它把上一层的表示直接带入下一层。
+
+表~\ref{tab:lcn-ecn-pseudocode} 给出了两种网络的伪代码。二者使用相同的交叉层，区别在于 LCN 始终传入原始特征作为交互项，而 ECN 使用当前层输出。
 
 \begin{table}[htbp]
   \centering
@@ -313,7 +311,7 @@ LCN 延续 CrossNetv2 的交互方式，将聚合后的特征与原始一阶特�
   \renewcommand{\arraystretch}{0.95}
   \begin{tabular}{p{0.92\textwidth}}
     \toprule
-    \textit{Pseudocode for the implementation of LCN and ECN} \\
+    \textit{LCN 与 ECN 的实现流程} \\
     \midrule
     \texttt{def cross\_layer(self, x, x\_anchor, i):} \\
     \hspace*{2em}\texttt{c = self.LCA(x) \quad \# Aggregation} \\
@@ -332,21 +330,21 @@ LCN 延续 CrossNetv2 的交互方式，将聚合后的特征与原始一阶特�
   \end{tabular}
 \end{table}
 
-综上，LCN 通过固定的一阶特征锚点使交互阶数随深度线性增长，而 ECN 通过当前层特征的自交互使交互阶数随深度指数增长。
+因此，LCN 的交互阶数随层数线性增长，ECN 在相同层数下能表示更高阶的组合。
 
 \section{FCN 双分支融合架构}
 
-FCN 将线性交叉网络（LCN）与指数交叉网络（ECN）进行融合，使模型能够同时捕获低阶和高阶显式特征交互。为适应不同的数据分布，作者设计了两种融合架构：
+FCN 将 LCN 与 ECN 组合使用，以同时保留两种交互方式。模型包含两种双分支结构：
 
 \begin{itemize}
   \item \textbf{独立并行结构（FCN$_p$）：}
-  LCN 和 ECN 分别处理原始输入特征，独立提取不同阶数的特征交互。
+  LCN 和 ECN 分别接收原始输入，两条分支独立计算。
 
   \item \textbf{堆叠并行结构（FCN$_{sp}$）：}
-  两条分支分别按 LCN--ECN 和 ECN--LCN 的顺序堆叠，通过不同的交互路径学习特征。
+  两条分支分别按 LCN--ECN 和 ECN--LCN 的顺序连接，使前一个网络的输出成为后一个网络的输入。
 \end{itemize}
 
-两种架构能够捕获不同组合的特征交互阶数。如图~\ref{fig:fcn_architecture} 所示，FCN$_p$ 可以捕获 $\{\mathbf{x}_1,\mathbf{x}_2,\mathbf{x}_3,\mathbf{x}_4,\mathbf{x}_5,\mathbf{x}_8,\mathbf{x}_{16}\}$，而 FCN$_{sp}$ 可以捕获 $\{\mathbf{x}_1,\mathbf{x}_2,\mathbf{x}_3,\mathbf{x}_4,\mathbf{x}_5,\mathbf{x}_6,\mathbf{x}_{12}\}$。
+两种结构对应不同的交互阶数组合。如图~\ref{fig:fcn_architecture} 所示，FCN$_p$ 可表示 $\{\mathbf{x}_1,\mathbf{x}_2,\mathbf{x}_3,\mathbf{x}_4,\mathbf{x}_5,\mathbf{x}_8,\mathbf{x}_{16}\}$，FCN$_{sp}$ 可表示 $\{\mathbf{x}_1,\mathbf{x}_2,\mathbf{x}_3,\mathbf{x}_4,\mathbf{x}_5,\mathbf{x}_6,\mathbf{x}_{12}\}$。
 
 \begin{figure}[htbp]
   \centering
@@ -357,7 +355,9 @@ FCN 将线性交叉网络（LCN）与指数交叉网络（ECN）进行融合，�
   \label{fig:fcn_architecture}
 \end{figure}
 
-以 FCN$_p$ 为例，模型分别计算 LCN 和 ECN 的预测结果，并通过均值融合得到最终预测：
+图~\ref{fig:fcn_architecture} 左侧是 ECN 与 LCN 的单元结构，中间与右侧给出两种融合方式。$FCN_p$ 的两条支路都从 $\mathbf{x}_{1}$ 出发，各自独立走完 LCN 或 ECN 的全程，最后分别给出一个预测；$FCN_{sp}$ 则把一条支路的输出接到另一条支路的输入上，形成先 LCN 后 ECN 与先 ECN 后 LCN 两种顺序。图中标注了各节点对应的交互阶数，可以看出两种结构在相同层数下覆盖的阶数并不相同。
+
+以 FCN$_p$ 为例，LCN 和 ECN 分别输出预测结果，模型取两者的均值作为最终预测：
 \begin{equation}
 \begin{aligned}
 \hat{y}
@@ -372,13 +372,13 @@ FCN 将线性交叉网络（LCN）与指数交叉网络（ECN）进行融合，�
 \label{eq:fcn-fusion}
 \end{equation}
 
-其中，$\mathbf{W}_{\mathrm{exp}},\mathbf{W}_{\mathrm{lin}}\in\mathbb{R}^{1\times D}$ 为可学习权重，$\mathbf{b}_{\mathrm{exp}}$ 和 $\mathbf{b}_{\mathrm{lin}}$ 为偏置，$\hat{y}_{\mathrm{exp}}$ 和 $\hat{y}_{\mathrm{lin}}$ 分别表示 ECN 和 LCN 的预测结果，$\sigma$ 表示 Sigmoid 函数，$\operatorname{Mean}$ 表示均值融合，$L$ 表示网络的最后一层编号。
+其中，$\mathbf{W}_{\mathrm{exp}},\mathbf{W}_{\mathrm{lin}}\in\mathbb{R}^{1\times D}$ 为输出层权重，$\mathbf{b}_{\mathrm{exp}}$ 和 $\mathbf{b}_{\mathrm{lin}}$ 为偏置；$\hat{y}_{\mathrm{exp}}$ 和 $\hat{y}_{\mathrm{lin}}$ 分别为 ECN 和 LCN 的预测结果，$\sigma$ 为 Sigmoid 函数，$L$ 为交叉网络层数。
 
 \section{Tri-BCE 损失函数}
 
-传统 CTR 预测模型通常仅根据最终预测结果计算损失，难以为不同子网络提供针对性的监督信号。为此，FCN 提出 Tri-BCE 损失函数，分别对最终预测结果以及 LCN、ECN 两个分支进行监督。
+若只根据融合结果计算损失，两个分支无法得到各自的监督信号。FCN 因此使用 Tri-BCE，同时计算最终预测以及 LCN、ECN 两个分支的二元交叉熵损失。
 
-首先，采用二元交叉熵（Binary Cross-Entropy，BCE）计算三个预测结果对应的损失：
+三个二元交叉熵（Binary Cross-Entropy，BCE）损失定义为
 \begin{equation}
 \begin{aligned}
 \mathcal{L}
@@ -405,7 +405,7 @@ FCN 将线性交叉网络（LCN）与指数交叉网络（ECN）进行融合，�
 
 其中，$\mathcal{L}$ 为最终预测的主损失，$\mathcal{L}_{\mathrm{exp}}$ 和 $\mathcal{L}_{\mathrm{lin}}$ 分别为 ECN 和 LCN 的辅助损失。
 
-随后，根据主损失与辅助损失之间的差异，动态计算两个分支的权重：
+两个辅助损失的权重由其与主损失的差值确定：
 \begin{equation}
 \begin{aligned}
 w_{\mathrm{exp}}&=\max\!\left(0,\mathcal{L}_{\mathrm{exp}}-\mathcal{L}\right), \\
@@ -414,7 +414,7 @@ w_{\mathrm{lin}}&=\max\!\left(0,\mathcal{L}_{\mathrm{lin}}-\mathcal{L}\right).
 \label{eq:tri_bce_weights}
 \end{equation}
 
-最终，Tri-BCE 将三个损失进行加权组合：
+Tri-BCE 的总损失为
 \begin{equation}
 \boxed{
 \mathcal{L}_{\mathrm{Tri}}
@@ -429,24 +429,24 @@ w_{\mathrm{lin}}&=\max\!\left(0,\mathcal{L}_{\mathrm{lin}}-\mathcal{L}\right).
 \begin{figure}[htbp]
   \centering
   \makebox[\textwidth][c]{%
-    \includegraphics[width=1.1\textwidth]{figures/图2-7.png}%
+    \includegraphics[width=0.9\textwidth]{figures/图2-7.png}%
   }
   \caption{Tri-BCE 损失计算流程}
   \label{fig:2-7}
 \end{figure}
 
-Tri-BCE 的损失计算流程如图~\ref{fig:2-7} 所示。通过引入动态权重，Tri-BCE 为两个子网络提供自适应的辅助监督信号，使其能够学习不同类型的特征交互。辅助损失仅在训练阶段参与计算，不会增加模型的推理开销。
+图~\ref{fig:2-7} 给出 Tri-BCE 的计算流程：中间是融合预测 $\hat{y}$ 及其主损失 $\mathcal{L}$，左右两侧分别是 ECN 与 LCN 的预测与辅助损失。两个辅助损失先与主损失作差并取正部，得到各自的权重，再乘回辅助损失计入总损失。因此只有分支表现劣于融合结果时才会获得额外监督；两个辅助项只在训练阶段使用，不改变推理过程。
 
 
 \chapter{实验方案设计}
 
-实验设计围绕三件事：验证复现链路对齐，把对照差异归因到单一变量，以及从复现过程中找可改的结构余量。
+本章说明 FCN 的复现方法、基线模型设置和两项改进方案，并给出消融实验与参数实验的比较方式。
 
 \section{实验目标与技术指标}
 
-实验验证两件事：模型结构是否与设计一致，以及训练结果在不同随机种子间是否稳定。
+复现实验主要考察模型结构是否与参考配置一致，以及训练结果在不同随机种子下的变化情况。改进实验则比较预测性能、模型规模和训练开销。
 
-技术指标覆盖四个层面，见表~\ref{tab:3-1}。数据管道要求词表总量等于 910,747 且 39 个字段齐全；模型结构要求总参数精确等于 16,532,562，由闭式公式与实例化双重核对；精度以四种子的均值与标准差衡量；效率侧记录峰值显存与训练吞吐。
+表~\ref{tab:3-1} 列出了复现实验使用的主要指标。数据处理部分核对 39 个字段及词表总量，模型部分比较理论参数量与程序统计结果；预测性能使用多个随机种子的 AUC 和 LogLoss 表示，计算开销记录峰值显存和训练吞吐。
 
 \begin{table}[htbp]
   \centering
@@ -459,38 +459,38 @@ Tri-BCE 的损失计算流程如图~\ref{fig:2-7} 所示。通过引入动态权
     \textbf{指标} & \textbf{目标值} & \textbf{判定方式} \\
     \midrule
     数据管道一致性 & 词表总量 910,747，39 字段逐一对应 & 逐字段核对 \\
-    模型结构一致性 & 总参数 16,532,562 & 闭式公式与实例化双重核对 \\
-    精度稳定性 & 种子间波动不超过 1 个实测标准差 & 多种子均值与标准差 \\
-    改进效果可判定 & 参数量、显存、吞吐为确定性指标 & 分组扫描与配对设计 \\
+    模型结构一致性 & 总参数 16,532,562 & 比较理论计算值与程序统计值 \\
+    预测结果波动 & 报告不同随机种子的结果 & 计算均值与标准差 \\
+    改进方案比较 & AUC、LogLoss、参数量、显存与吞吐 & 分组实验与同种子对照 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \section{实验整体技术路线}
 
-原始数据经预处理完成数值字段分桶与低频取值合并，转存为 HDF5 后先过参数量校验，才进入训练与评估。
+实验流程包括数据预处理、模型构建、训练和结果评价。原始数据经过数值字段分桶和低频取值合并后保存为 HDF5 文件，随后用于模型训练。
 
-预处理阶段设一道校验，要求词表总量等于 910,747；建模阶段设第二道校验，要求总参数等于 16,532,562。两道校验都置于训练之前：参数量不符时，后续指标不再具备可比性。
+训练前分别核对数据和模型配置：Criteo 的词表总量应为 910,747，参考 FCN 配置的模型总参数量应为 16,532,562。核对结果用于判断当前实验是否采用了预定的数据处理方式和网络结构。
 
 \section{FCN 模型复现方案}
 
 \subsection{复现目标}
 
-本节旨在基于作者公开代码重新训练 FCN 模型，在统一实验口径下验证模型实现与实验流程的可复现性。复现过程中保持作者模型的核心计算逻辑不变，并对数据处理流程、模型结构和训练超参数进行逐项对齐，避免因数据版本、网络配置或训练设置不同而造成不可比的实验结果。
+本文根据作者公开代码重新训练 FCN。复现时保留原模型的主要计算过程，并按照作者配置设置数据处理方式、网络结构和训练参数。
 
-复现是否成功主要从模型结构与预测性能两个层面判断。结构层面核对模型总参数量，以确认嵌入层、交叉层及双分支结构均按预定配置正确构建；性能层面采用 AUC 和 LogLoss，分别衡量模型的排序能力与概率预测误差，并与作者公开结果或同配置训练记录进行比较。在完成上述对齐与验证后，将复现模型作为后续改进方案 A 的统一基准，使改进前后的实验均在相同数据、训练条件和评价口径下进行，从而保证比较结果具有可解释性。
+复现结果从模型结构和预测性能两方面进行比较。模型结构使用总参数量进行核对，预测性能使用 AUC 和 LogLoss，并与作者相同配置的训练记录比较。通过复现的模型作为后续改进实验的基准，改进前后使用相同的数据划分和训练设置。
 
-\subsection{复现代码隔离与一致性校验}
+\subsection{代码组织与一致性检查}
 
-为避免复现基准受到后续改进代码影响，作者原仓库与本文实现采用物理目录和模块命名双重隔离。作者源码保存在 \texttt{code/FCN\_repo/} 中，不直接修改；改进实现置于 \texttt{code/src/fcn\_v2\_soft.py}。加载模型时，原始类以独立包名 \texttt{fcn\_orig} 注册，改进类使用自身模块路径注册，使二者可以在同一环境中分别实例化而不发生模块覆盖。
+作者源码保存在 \texttt{code/FCN\_repo/} 中，改进模型实现在 \texttt{code/src/fcn\_v2\_soft.py} 中。两个版本使用不同的模块路径加载，可以在同一环境中分别训练和比较，同时保留原始代码作为复现参照。
 
-源码零改动可由 \texttt{git diff -- code/FCN\_repo/src/} 的空输出复核。
+原始模型目录不作修改，相关差异可通过版本控制记录检查。
 
-开关等价性由三项测试保障，结果见表~\ref{tab:3-2}。
+参数化实现需要在默认配置下保持原模型的计算结果。表~\ref{tab:3-2} 给出了相应的测试结果。
 
 \begin{table}[htbp]
   \centering
-  \caption{开关等价性的三项测试}
+  \caption{默认配置一致性测试结果}
   \label{tab:3-2}
   \zihao{5}
   \setlength{\tabcolsep}{2pt}
@@ -500,26 +500,26 @@ Tri-BCE 的损失计算流程如图~\ref{fig:2-7} 所示。通过引入动态权
     \midrule
     test\_bit\_exact.py & pytest & 4 passed（9.93 秒） \\
     test\_soft\_weight.py & pytest & 12 passed（44.08 秒） \\
-    test\_mutation.py & 直接运行（非 pytest 用例） & 5/5 变异全部被抓 \\
+    test\_mutation.py & 直接运行（非 pytest 用例） & 5/5 变异均被识别 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-五项变异分别是 1 ulp 权重扰动、支路层顺序颠倒、残差漏掉可学习偏置、权重 detach（值相同而梯度不同）与偏置初始化扰动，全部被捕获，说明断言可分辨 1 ulp 级的权重变化。
+测试内容包括参数、前向输出、损失和梯度的一致性。变异测试进一步改变权重、分支顺序、残差偏置、梯度连接和初始化方式，用于检查测试能否识别实现差异。
 
-\subsection{配置对齐与运行控制}
+\subsection{实验配置}
 
-复现实验不重新设计模型超参数，而是以作者公开配置和同配置训练记录为依据，对数据集标识、模型类型、嵌入维度、指数交叉层数、线性交叉层数、批大小、优化器、学习率、正则化系数及随机种子逐项核对。模型配置与数据配置分别保存在 YAML 文件中，训练入口按实验编号读取对应配置，避免通过命令行临时修改参数而导致实验口径不可追溯。数据预处理与划分方法由第 4.3 节说明，本节仅将其生成的 HDF5 文件和特征映射作为固定输入，不重复改变数据内容。
+复现实验采用作者公开配置和相同配置的训练记录，不重新搜索超参数。需要核对的内容包括嵌入维度、两类交叉层数、批大小、优化器、学习率、正则化系数和随机种子。数据配置与模型配置保存在 YAML 文件中，数据预处理和划分方法见第 4.3 节。
 
-原始 FCN 的训练由 \texttt{tools/run\_expid\_fixed.py} 统一调度。该入口依次加载配置与特征映射、设置随机种子、实例化模型、统计参数量、构建训练与验证数据迭代器，并在训练结束后分别计算验证集和测试集指标。每次运行将实验编号、数据集编号、模型名称、随机种子、两类交叉层数、总参数量、特征词表总量以及验证集和测试集指标写入结果文件，从而保留从配置到结果的完整对应关系。
+训练脚本 \texttt{tools/run\_expid\_fixed.py} 根据实验编号读取配置，完成模型训练并计算验证集和测试集指标。每次运行保存模型配置、随机种子、参数量和评价结果，便于比较不同实验设置。
 
-\subsection{复现判据}
+\subsection{复现结果的比较方法}
 
-复现判定分为确定性校验和统计性校验。确定性校验用于确认输入数据和模型结构是否一致，包括字段数量、各字段词表规模、词表总量、交叉层配置及模型总参数量；这些项目不受随机种子影响，应与预定配置精确一致。若任一确定性项目不一致，则说明数据处理或模型配置尚未对齐，该次训练结果不进入后续性能比较。
+首先比较字段数量、各字段词表规模、交叉层配置和模型总参数量，以确认复现实验采用了预定的数据与模型结构。这些项目与随机种子无关，应与参考配置一致。
 
-统计性校验采用 AUC 和 LogLoss。AUC 用于评价模型区分正负样本的排序能力，数值越高越好；LogLoss 用于评价预测概率与真实标签之间的偏差，数值越低越好。复现结果首先与作者同配置训练记录比较，再结合多个随机种子的均值和标准差判断差异是否处于训练波动范围内。只有在结构校验通过且两项性能指标未出现超出随机波动的系统性偏差时，才将该模型认定为可用于后续实验的复现基准。
+预测性能采用 AUC 和 LogLoss 评价。AUC 反映正负样本的排序情况，数值越高越好；LogLoss 衡量预测概率与标签之间的差异，数值越低越好。本文将复现结果与作者同配置记录进行比较，并报告多个随机种子的均值和标准差。结构配置一致且预测指标接近参考记录的模型用于后续实验。
 
-\subsection{复现执行流程}
+\subsection{复现实验流程}
 
 FCN 复现实验按照以下顺序执行，整体流程如图~\ref{fig:fcn-reproduction-flow} 所示。
 
@@ -533,80 +533,24 @@ FCN 复现实验按照以下顺序执行，整体流程如图~\ref{fig:fcn-repro
 \begin{enumerate}
     \item 读取第 4.3 节生成的数据文件与特征映射，核对数据集标识、字段信息和词表规模；
     \item 根据实验编号加载模型配置，固定模型结构、训练超参数和随机种子；
-    \item 实例化 FCN 并统计总参数量，参数量或层数配置不符时终止运行；
+    \item 实例化 FCN，统计总参数量并核对交叉层配置；
     \item 在训练集上训练模型，以验证集 AUC 进行模型选择和早停；
     \item 加载训练过程中保存的最优模型，分别计算验证集与测试集的 AUC 和 LogLoss；
-    \item 保存配置快照与运行结果，并与作者同配置记录及多种子结果进行比较；
-    \item 将通过复现判定的模型作为改进方案 A 的对照基准，后续实验仅改变目标变量。
+    \item 保存实验配置与运行结果，并与作者同配置记录及多种子结果进行比较；
+    \item 将复现模型作为后续改进实验的对照组。
 \end{enumerate}
-
-\section{基线模型与对比实验设计}
-
-为评价 FCN 的预测性能，本文在相同数据划分和评价指标下设置多种 CTR 基线模型。基线实验与 FCN 使用同一套预处理数据，比较测试集 AUC、LogLoss 和模型参数量；训练时间与显存开销在第 5.7 节单独分析。
-
-\subsection{基线模型的选取与来源}
-
-基线模型从 FuxiCTR 的模型库中选取，共包括 DCN、DCNv2、DeepFM、WideDeep、PNN、xDeepFM、AutoInt、AFN、EDCN、MaskNet、EulerNet 和 FinalMLP。上述模型覆盖显式交叉、因子分解、注意力和多层感知机等常见 CTR 建模方法，模型列表见表~\ref{tab:baselines}。
-
-\begin{table}[htbp]
-  \centering
-  \caption{基线模型及其主要交互方式}
-  \label{tab:baselines}
-  \zihao{5}
-  \setlength{\tabcolsep}{2pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{2.8cm}>{\centering\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{6.0cm}}
-    \toprule
-    \textbf{类别} & \textbf{模型} & \textbf{主要交互方式} \\
-    \midrule
-    交叉网络 & DCN、DCNv2、EDCN & 通过交叉层显式组合不同阶特征 \\
-    因子分解与组合模型 & DeepFM、WideDeep、PNN、xDeepFM & 将低阶组合与深层非线性交互结合 \\
-    注意力与变换模型 & AutoInt、AFN & 使用自注意力或特征变换学习交互关系 \\
-    深层交互模型 & MaskNet、EulerNet、FinalMLP & 通过掩码、欧拉表示或双流感知机建模特征交互 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-FINAL、RFM 和 DLF 暂不在本地模型库中实现，其数值仅引用原论文公开结果，并在结果表中与本文实测值分列呈现。没有完成训练的基线保留表格位置，不填写估计结果。
-
-\subsection{统一实验口径}
-
-所有本地基线使用第 4.3 节生成的相同训练集、验证集和测试集。训练阶段用验证集 AUC 选择模型并执行早停，测试集只用于最终评价。各模型优先采用其公开的对应数据集配置；FCN、DCN 和 DCNv2 的 dropout 从同一候选范围中选择，最终取验证集 AUC 最高的配置。统一口径见表~\ref{tab:baseline-setup}。
-
-\begin{table}[htbp]
-  \centering
-  \caption{基线对比的统一实验口径}
-  \label{tab:baseline-setup}
-  \zihao{5}
-  \setlength{\tabcolsep}{2pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{11.2cm}}
-    \toprule
-    \textbf{项目} & \textbf{取值} \\
-    \midrule
-    数据与划分 & 使用相同的 HDF5 数据及训练集、验证集和测试集划分 \\
-    配置来源 & 采用各模型公开的对应数据集配置，配置文件随实验记录保存 \\
-    模型选择 & 以验证集 AUC 为依据执行早停并保存最优模型 \\
-    评价指标 & 报告测试集 AUC、LogLoss 和总参数量 \\
-    随机性控制 & 固定随机种子；重复实验时报告相同种子集合下的均值和标准差 \\
-    运行环境 & 使用相同的软件环境和同一计算设备，实验单卡串行执行 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{对比方式与结果呈现约定}
-
-第 5.3 节按“本文实测”和“原论文报告”两种来源组织结果。本文实测模型直接比较 AUC、LogLoss 和参数量；引用模型只比较原论文在相同数据集上报告的 AUC 与 LogLoss，不将其训练时间和资源开销与本地实验混合比较。若某一模型尚未完成训练，则保留对应行位，待结果落盘后补充。
 
 \section{改进方案设计}
 
 \subsection{改进方案 A：LCA 压缩率参数化}
 
-原始 LCA 将投影维度固定为输入维度的一半。设交叉层输入维度为 $D$，本文引入压缩率 $r$，将投影维度改为
+原始 LCA 的投影维度固定为输入维度的一半。本文使用压缩率 $r$ 调整投影维度。设交叉层输入维度为 $D$，则
 \begin{equation}
 d=\operatorname{round}(rD),\qquad 0<r\leq 1.
 \end{equation}
-当 $r=0.5$ 时仍采用原实现的整数除法 $d=D/2$，模型结构和计算路径保持不变；当 $r=1$ 时使用完整的 $D\times D$ 投影矩阵。
+当 $r=0.5$ 时，仍按原实现使用整数除法 $d=D/2$；当 $r=1$ 时，使用完整的 $D\times D$ 投影矩阵。
 
-对于 $0<r<1$ 的 LCA 路径，两路投影拼接后的维度为 $2d$。当 $2d=D$ 时直接输出；当 $2d<D$ 时沿特征维重复并截取到 $D$ 维；当 $2d>D$ 时补齐到 $D$ 的整数倍，再按组求和恢复为 $D$ 维。该宽度恢复过程不包含可学习参数，因此压缩率只改变投影矩阵及仿射参数的规模。
+当 $0<r<1$ 时，两路投影拼接后的维度为 $2d$。若 $2d=D$，拼接结果直接作为输出；若 $2d<D$，则沿特征维重复并截取到 $D$ 维；若 $2d>D$，则补齐后按组求和，将维度恢复为 $D$。维度调整过程不增加可学习参数。
 
 设单个交叉网络包含 $L$ 层，则 $r<1$ 时其参数量为
 \begin{equation}
@@ -616,7 +560,7 @@ P_{\mathrm{LCA}}=L(Dd+2d+D)+(D+1),
 \begin{equation}
 P_{\mathrm{full}}=L(D^2+D)+(D+1).
 \end{equation}
-压缩率参数化用于分析投影宽度对预测精度、参数量、显存和训练时间的影响，结构如图~\ref{fig:lca-ratio-design} 所示。
+通过设置不同的 $r$，可以比较投影宽度对预测指标、参数量、显存和训练时间的影响。具体过程如图~\ref{fig:lca-ratio-design} 所示。
 
 \begin{figure}[htbp]
   \centering
@@ -627,17 +571,17 @@ P_{\mathrm{full}}=L(D^2+D)+(D+1).
 
 \subsection{改进方案 B：Tri-BCE 权重调整}
 
-方案 B 调整 Tri-BCE 中辅助损失的动态权重。设辅助损失与主损失之差为 $\Delta$，权重写为
+方案 B 调整 Tri-BCE 的辅助损失权重。设辅助损失与主损失之差为 $\Delta$，新的权重函数为
 \begin{equation}
 w=\alpha\tanh\left(\frac{\beta\operatorname{ReLU}(\Delta)}{\mathcal{L}}\right),
 \end{equation}
-其中 $\alpha$ 控制权重上界，$\beta$ 控制权重变化速度，$\mathcal{L}$ 为主损失。该形式保留 $\Delta\leq0$ 时权重为零的条件，并将正权重限制在 $[0,\alpha)$ 内。具体实现与参数设置见第 4.6.2 节。
+其中，$\alpha$ 为权重上界，$\beta$ 调整函数随损失差变化的速度，$\mathcal{L}$ 为主损失。当 $\Delta\leq0$ 时权重为零，当 $\Delta>0$ 时权重位于 $[0,\alpha)$。具体实现与参数设置见第 4.6.2 节。
 
 \section{消融实验与参数敏感性实验设计}
 
 \subsection{改进方案 A 的参数实验}
 
-方案 A 设置 $r\in\{0.25,0.50,0.75,1.00\}$ 四档压缩率。5 层结构采用 4 层指数交叉和 1 层线性交叉，用于比较不同压缩率；9 层结构采用 4 层指数交叉和 5 层线性交叉，用于同时观察网络深度与压缩率的影响。除层数和压缩率外，两组实验的数据、优化器、学习率、批大小和随机种子保持一致，实验设置见表~\ref{tab:scheme-a-design}。
+方案 A 设置 $r\in\{0.25,0.50,0.75,1.00\}$。5 层模型包含 4 层指数交叉和 1 层线性交叉，用于比较四种压缩率；9 层模型包含 4 层指数交叉和 5 层线性交叉，用于比较增加线性交叉层后的结果。两组实验使用相同的数据、优化器、学习率、批大小和随机种子，具体设置见表~\ref{tab:scheme-a-design}。
 
 \begin{table}[htbp]
   \centering
@@ -655,11 +599,11 @@ w=\alpha\tanh\left(\frac{\beta\operatorname{ReLU}(\Delta)}{\mathcal{L}}\right),
   \end{tabular}
 \end{table}
 
-每个配置记录验证集和测试集的 AUC、LogLoss、总参数量、峰值显存、训练吞吐及单轮训练时间。$r=0.50$ 为原始 LCA 配置，作为组内参照；其余三档分别表示更窄投影、中间投影和完整投影。
+每个配置记录验证集和测试集的 AUC、LogLoss、总参数量、峰值显存、训练吞吐和单轮训练时间。原始配置 $r=0.50$ 作为组内对照。
 
 \subsection{FCN 组件消融实验}
 
-组件消融采用总交叉层数固定为 5 的配置。完整模型使用 4 层指数交叉和 1 层线性交叉；指数层数设为 0、线性层数设为 5 时考察线性交互；指数层数设为 5、线性层数设为 0 时考察指数交互；将损失模式设为普通 BCE 时移除 Tri-BCE 的两个辅助项。四组配置的压缩率均为 0.5，并使用相同训练设置，具体配置见表~\ref{tab:component-ablation-design}。
+组件消融将交叉层总数固定为 5。完整模型包含 4 层指数交叉和 1 层线性交叉；另外两组分别只保留线性交叉网络或指数交叉网络。损失消融保持网络结构不变，将 Tri-BCE 替换为普通 BCE。四组实验的压缩率均为 0.5，训练设置相同，具体见表~\ref{tab:component-ablation-design}。
 
 \begin{table}[htbp]
   \centering
@@ -681,7 +625,7 @@ w=\alpha\tanh\left(\frac{\beta\operatorname{ReLU}(\Delta)}{\mathcal{L}}\right),
 
 \subsection{改进方案 B 的参数实验}
 
-方案 B 分别比较原始 Tri-BCE、完整权重形式、不同 $\beta$、取消尺度归一、改变权重上界以及普通 BCE。各配置保持模型结构与压缩率不变，仅调整损失权重相关参数。训练前核对模型总参数、指数交叉层数、线性交叉层数、损失模式和压缩率，实验结果在第 5.5 节中汇总。
+方案 B 比较原始 Tri-BCE、BSW-Tri、不同 $\beta$、取消尺度归一、改变权重上界以及普通 BCE。各组使用相同的模型结构和压缩率，仅调整损失函数及其参数。实验结果在第 5.5 节中汇总。
 
 \chapter{实验环境与实现}
 
@@ -691,27 +635,31 @@ w=\alpha\tanh\left(\frac{\beta\operatorname{ReLU}(\Delta)}{\mathcal{L}}\right),
 
 软件栈方面，使用海光 DTK 26.04 工具链，PyTorch 2.7.1 的海光定制版本，Python 3.11.9，点击率训练框架采用 FuxiCTR \cite{zhu2021fuxictr} 2.0.1。此外锁定了 scikit-learn 1.4.2 与 numpy 1.25.0，前者是因为更高版本移除了对数损失函数的平滑参数，会导致训练在若干轮后崩溃。
 
-\section{Criteo 与 Avazu 数据集介绍}
+\section{数据集与划分}
 
-实验使用 Criteo 与 Avazu 两个公开数据集，均取自 FuxiCTR 维护的 reczoo 基准仓库。
+本文使用五个公开数据集，均取自 FuxiCTR 维护的 reczoo 基准仓库。Criteo 与 Avazu 用于主实验，iPinYou 与 KKBox 用于复现及第 6 章的部署评估，ML-1M 用于补充验证。
 
 Criteo 包含 45,840,617 条样本、39 个字段，过滤后词表总量 910,747，按 8:1:1 分层切分：训练集 36,672,493 条，验证集与测试集各 4,584,062 条。该版本经过负样本下采样，正例比例 25.6223\%（原始广告数据的点击率约 3\%）。本文全部 AUC 在该分布下报告，字段级可比。
 
 Avazu 有 40,428,967 条样本、24 个字段，词表总量 3,750,999。该版本在转换时间戳时丢弃了原始日期信息，星期与周末两个派生字段以行号周期为代理；两个数据集的派生字段处理规则因此一致。
 
-三个数据集的样本数与划分直接读取 h5 文件的样本维度复核：
+ML-1M 由 MovieLens-1M 官方发布包重建，含 6 个类别字段与 1 个序列字段（Genres，最大长度 5），实例数对齐 739,012 行，仅用于第 5.4.2 节的压缩率补充验证。
+
+表~\ref{tab:datasets} 列出 Criteo、Avazu 与 ML-1M 的规模与划分，数值直接由 h5 文件的样本维度读出。
 
 \begin{table}[htbp]
   \centering
+  \caption{Criteo、Avazu 与 ML-1M 的规模与划分}
+  \label{tab:datasets}
   \zihao{5}
   \setlength{\tabcolsep}{2pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}}
+  \begin{tabular}{>{\centering\arraybackslash}p{1.7cm}>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{1.9cm}>{\centering\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.2cm}}
     \toprule
-    \textbf{数据集} & \textbf{训练集} & \textbf{验证集} & \textbf{测试集} & \textbf{合计} & \textbf{与正文一致} \\
+    \textbf{数据集} & \textbf{字段数} & \textbf{词表量} & \textbf{训练集} & \textbf{验证集} & \textbf{测试集} & \textbf{合计} \\
     \midrule
-    Criteo & 36,672,493 & 4,584,062 & 4,584,062 & 45,840,617 & 是 \\
-    Avazu & 32,343,172 & 4,042,897 & 4,042,898 & 40,428,967 & 是 \\
-    ML-1M & 591,209 & 73,901 & 73,902 & 739,012 & 是 \\
+    Criteo & 39 & 910,747 & 36,672,493 & 4,584,062 & 4,584,062 & 45,840,617 \\
+    Avazu & 24 & 3,750,999 & 32,343,172 & 4,042,897 & 4,042,898 & 40,428,967 \\
+    ML-1M & 7 & 9,751 & 591,209 & 73,901 & 73,902 & 739,012 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -720,15 +668,15 @@ Avazu 有 40,428,967 条样本、24 个字段，词表总量 3,750,999。该版�
 
 \section{数据预处理与数据集划分}
 
-数值型字段采用分桶方式离散化，分桶规则以实际实现为准：按自然对数平方后取整，而非按以 2 为底的对数分桶。以 2 为底时，实测样本中第一号数值字段最多只产生十余个不同取值，而本文全量实测的词表为 44，故实际实现为后者。13 个数值字段中有 12 个可由此判定，第 13 个因取值极少、两种规则都能满足而不作判定。
+数值型字段采用分桶方式离散化，实际实现为先取自然对数的平方再向下取整，而非按以 2 为底的对数分桶\footnote{即 $d=\lfloor(\ln x)^{2}\rfloor$，$x$ 为字段取值，$d$ 为分桶编号。}。判断依据是取值个数：若按以 2 为底分桶，Criteo 第一号数值字段在实测样本中最多只产生十余个不同取值，而该字段的词表实际为 44，与前者相符。Criteo 的 13 个数值字段中有 12 个可由此判定，第 13 个取值极少，两种规则都能满足，不作判定。
 
 类别型字段中低频取值被合并为统一的未登录项。数据划分采用分层抽样，保证各切分的正例比例接近。
 
 \section{FCN 模型代码复现}
 
-作者原仓库保持零改动，作为复现基准；改进实现置于独立目录，通过开关控制是否启用。两者按运行目录隔离，配置与产物互不可见，因此对照双方不会互相污染。
+作者原仓库保持零改动，作为复现基准；改进实现置于独立目录，由开关控制是否启用。两者按目录隔离，配置与产物分别存放。
 
-原仓库的训练入口面向更早的框架版本，与 FuxiCTR 2.0.1 存在三处接口差异：所引用的函数在新版中已移除、特征处理器被其他数据集的实现覆盖、数据集配置缺少 HDF5 条目。三者修复后，配置组装、参数量核对、训练与评估由同一入口串联，每一步的中间产物都落盘，可供事后复核。
+原仓库的训练入口面向更早的框架版本，与 FuxiCTR 2.0.1 存在三处接口差异：所引用的函数在新版中已移除、特征处理器被其他数据集的实现覆盖、数据集配置缺少 HDF5 条目。三者修复后，配置组装、参数量核对、训练与评估由同一入口串联，中间产物落盘备查。
 
 \section{模型训练配置与超参数设置}
 
@@ -762,18 +710,18 @@ LCA 两路投影拼接后，函数 \texttt{resize\_last\_dim} 将特征恢复到
 
 实现保留原模型的模块构造顺序和参数初始化顺序。默认配置 \path{lca_compress_ratio=0.5} 时，原模型与参数化模型的权重、前向输出、损失和梯度均采用逐位相等测试。训练入口还会核对总参数量、指数交叉层数、线性交叉层数、损失模式和压缩率，确认配置实际生效后再开始完整训练。
 
-训练前根据模型结构计算预期参数量。设词表总量为 $V$、嵌入维度为 $k$、字段数为 $m$，则输入维度 $D=mk$。在原始压缩率 $r=0.5$ 下，两个交叉网络各包含 $L=L_{\mathrm{exp}}+L_{\mathrm{lin}}$ 层，模型总参数量为
+训练前根据模型结构计算预期参数量。设词表总量为 $V$、嵌入维度为 $d$、字段数为 $f$，则输入维度 $D=fd$。在原始压缩率 $r=0.5$ 下，两个交叉网络各包含 $L=L_{\mathrm{exp}}+L_{\mathrm{lin}}$ 层，模型总参数量为
 
 \begin{equation}
-  \mathrm{Params} = V\cdot k + 2\Bigl[\,L\cdot\bigl(D\cdot(D/2)+D/2+D/2+D\bigr)+(D+1)\Bigr]
+  \mathrm{Params} = V\cdot d + 2\Bigl[\,L\cdot\bigl(D\cdot(D/2)+D/2+D/2+D\bigr)+(D+1)\Bigr]
   \label{eq:params}
 \end{equation}
 
-方括号内为单个交叉网络，外层系数 2 对应两条交叉路径。代入 Criteo 的 $V=910{,}747$、$k=16$、$D=624$，当 $L=5$ 时总参数量为 16,532,562，当 $L=9$ 时为 18,100,050。
+方括号内为单个交叉网络，外层系数 2 对应两条交叉路径。代入 Criteo 的 $V=910{,}747$、$d=16$、$D=624$，当 $L=5$ 时总参数量为 16,532,562，当 $L=9$ 时为 18,100,050。
 
 \subsection{改进方案 B 的具体实现}
 
-方案 B 通过 \texttt{tri\_bce\_mode} 切换损失权重形式。实现使用 ReLU 保留非负差值，再通过双曲正切限制权重范围，并以主损失进行尺度归一。配置同时记录 $\alpha$、$\beta$、是否启用相对差值和退火系数，训练入口在模型实例化后逐项核对这些参数。具体配置与实验结果分别见第 3.5.2 节和第 5.4.2 节。
+方案 B 通过 \texttt{tri\_bce\_mode} 切换损失权重形式。实现使用 ReLU 保留非负差值，再通过双曲正切限制权重范围，并以主损失进行尺度归一。配置同时记录 $\alpha$、$\beta$、是否启用相对差值和退火系数，训练入口在模型实例化后逐项核对这些参数。具体配置与实验结果分别见第 3.4.2 节和第 5.4.2 节。
 
 \chapter{实验结果与分析}
 
@@ -851,45 +799,11 @@ Criteo 的复现采用 2025--2028 四个随机种子，结果见表~\ref{tab:5-2
 
 \subsection{其他数据集复现结果}
 
-Avazu 单次运行的验证 AUC 与 LogLoss 为 0.796968 与 0.369531，测试为 0.797100 与 0.369447，总参数量 241,256,770。早停耐心设为 1，因此训练两轮即停止。
+Avazu 只运行一次，验证 AUC 与 LogLoss 为 0.796968 与 0.369531，测试为 0.797100 与 0.369447，总参数量 241,256,770。该数据集早停耐心设为 1，训练两轮即停止。因此这组结果只能说明流程可运行、数值接近参考值，不足以评价训练稳定性。
 
-除这两个主数据集外，本文另在 iPinYou、KKBox 与 ML-1M 上复现，验证 AUC 分别为 0.779366、0.857593 与 0.810288。ML-1M 依据论文实例数重建，行数对齐 739,012。四个数据集的完整读数见附录 B。
+除这两个主数据集外，本文另在 iPinYou、KKBox 与 ML-1M 上运行同一实现，验证 AUC 分别为 0.784826、0.856695 与 0.810288。ML-1M 依据论文实例数重建，行数对齐 739,012，其验证 AUC 与原论文报告的 0.9067 相差约 0.096，说明两者的数据构造口径不同。该结果因此只用于趋势复验，不视为严格复现。各数据集的完整读数见附录 B。
 
 本文复现的完整模型总参数 16,532,562，其中嵌入表 14,571,952，交叉网络部分 1,960,610（见 2.2 节）。
-
-\section{FCN 与基线模型性能对比}
-
-本节使用第 3.4 节确定的基线模型，与 FCN 在相同数据划分下比较测试集 AUC、LogLoss 和总参数量。对比结果见表~\ref{tab:fcn-baseline-results}，当前尚未完成的基线保留结果位置，后续只填入实际运行结果；FINAL、RFM 和 DLF 的数值单独标注为原论文报告值。
-
-\begin{table}[htbp]
-  \centering
-  \caption{FCN 与基线模型的性能对比}
-  \label{tab:fcn-baseline-results}
-  \zihao{5}
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{2.8cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.6cm}}
-    \toprule
-    \textbf{模型} & \textbf{结果来源} & \textbf{总参数量} & \textbf{测试 AUC} & \textbf{测试 LogLoss} \\
-    \midrule
-    DCN & 本文实测 & 待补 & 待补 & 待补 \\
-    DCNv2 & 本文实测 & 待补 & 待补 & 待补 \\
-    DeepFM & 本文实测 & 待补 & 待补 & 待补 \\
-    WideDeep & 本文实测 & 待补 & 待补 & 待补 \\
-    PNN & 本文实测 & 待补 & 待补 & 待补 \\
-    xDeepFM & 本文实测 & 待补 & 待补 & 待补 \\
-    AutoInt & 本文实测 & 待补 & 待补 & 待补 \\
-    AFN & 本文实测 & 待补 & 待补 & 待补 \\
-    EDCN & 本文实测 & 待补 & 待补 & 待补 \\
-    MaskNet & 本文实测 & 待补 & 待补 & 待补 \\
-    EulerNet & 本文实测 & 待补 & 待补 & 待补 \\
-    FinalMLP & 本文实测 & 待补 & 待补 & 待补 \\
-    FINAL & 原论文 & -- & 待补 & 待补 \\
-    RFM & 原论文 & -- & 待补 & 待补 \\
-    DLF & 原论文 & -- & 待补 & 待补 \\
-    FCN & 本文实测 & 16,532,562 & 0.816189 & 0.435970 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
 
 \section{改进方案实验结果}
 
@@ -915,13 +829,11 @@ Avazu 单次运行的验证 AUC 与 LogLoss 为 0.796968 与 0.369531，测试�
     5/1.00 & 18,473,202 & 0.815783 & 0.436270 & 0.816326 & 0.435799 & 843.73 & 954.00 & 18.50 & 15 \\
     9/0.25 & 16,342,242 & 0.815546 & 0.436488 & 0.815991 & 0.436100 & 1267.93 & 1382.00 & 15.23 & 18 \\
     9/0.50 & 18,100,050 & 0.815865 & 0.436388 & 0.816260 & 0.436012 & 1377.96 & 1524.00 & 14.25 & 22 \\
-    9/0.75 & 待补 & 待补 & 待补 & 待补 & 待补 & 待补 & 待补 & 待补 & 待补 \\
-    9/1.00 & 待补 & 待补 & 待补 & 待补 & 待补 & 待补 & 待补 & 待补 & 待补 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-{\zihao{5}\noindent 注：本表的训练批/秒为 tqdm 记录的迭代速度，反映纯训练步骤的吞吐；含每轮验证时间的端到端耗时见 5.7 节表~\ref{tab:5-8}，两表口径不同，数值不可直接比较。\par}
+{\zihao{5}\noindent 注：本表的训练批/秒为 tqdm 记录的迭代速度，反映纯训练步骤的吞吐；含每轮验证时间的端到端耗时见 5.6 节表~\ref{tab:5-8}，两表口径不同，数值不可直接比较。\par}
 
 跨层数对照给出的量级关系如下。同为 r=0.25，9 层比 5 层多 786,240 个参数（+5.05\%）、多 409.02 MiB 峰值显存（+47.62\%）、单轮耗时从 258.5 秒升至 313.5 秒（+21.28\%），对应验证 AUC 提高 0.000299。
 
@@ -1000,7 +912,7 @@ Avazu 单次运行的验证 AUC 与 LogLoss 为 0.796968 与 0.369531，测试�
 在该数据集上，测试 AUC 随压缩率提高而单调上升，$r=1.00$ 相对 $r=0.50$ 提高 $1.04\times10^{-3}$，
 两个种子方向一致（$+1.45\times10^{-3}$ 与 $+0.62\times10^{-3}$）。这与 Criteo 上
 $r=1.00$ 取得最高测试 AUC（0.816326 对 0.816158）的方向一致，说明
-\textbf{完整投影对排序能力的贡献并非单一数据集的特例}。
+两个数据集上均未观察到相反趋势。
 同时 $r=0.25$ 与 $r=0.50$ 的差距仅 $3.1\times10^{-5}$，表明在本数据上进一步压缩投影宽度
 几乎不损失精度，可用于换取 12.3\% 的参数下降。
 
@@ -1009,7 +921,7 @@ $r=1.00$ 取得最高测试 AUC（0.816326 对 0.816158）的方向一致，说�
 
 \subsection{改进方案 B：Tri-BCE 权重实验}
 
-方案 B 与原始硬权重采用相同数据、模型结构和随机种子。BSW-Tri 的验证 AUC 与测试 AUC 分别为 0.815747 和 0.816226，验证 LogLoss 与测试 LogLoss 分别为 0.436321 和 0.435890；对应的硬权重结果为 0.815598、0.816158、0.436537 和 0.436039。损失权重的消融与参数比较见第 5.5 节。
+方案 B 与原始硬权重采用相同数据、模型结构和随机种子。BSW-Tri 的验证 AUC 与测试 AUC 分别为 0.815747 和 0.816226，验证 LogLoss 与测试 LogLoss 分别为 0.436321 和 0.435890；对应的硬权重结果为 0.815598、0.816158、0.436537 和 0.436039。两项结果为同种子下的单次配对，只能说明本次运行中四项指标同向变化，尚不足以判定稳定收益。损失权重的消融与参数比较见第 5.5 节。
 
 \section{消融实验分析}
 
@@ -1174,34 +1086,6 @@ $r=0.25$、0.50 和 0.75 使用 LCA 路径，投影维度随 $r$ 线性增加；
 
 同一配置（5 层、$r=0.50$）在四个随机种子下的验证 AUC 均值为 0.815652，样本标准差为 $9.76\times10^{-5}$；测试 AUC 均值为 0.816189，样本标准差为 $6.21\times10^{-5}$。该波动范围用于解释不同压缩率和层数配置之间的 AUC 差值。
 
-\subsection{方案 B 的参数敏感性}
-
-方案 B 的参数实验包括 $\beta=0.45$、$\beta=1.00$、取消尺度归一和调整权重上界四组配置。
-四组均保持模型结构、压缩率与随机种子不变，仅调整损失权重相关参数。
-默认配置（BSW-Tri）的四项指标已在 5.5 节给出，其余四组的结果见表~\ref{tab:scheme-b-sensitivity}。
-
-\begin{table}[htbp]
-  \centering
-  \caption{方案 B 的参数敏感性实验}
-  \label{tab:scheme-b-sensitivity}
-  \zihao{5}
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{4.2cm}>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.2cm}}
-    \toprule
-    \textbf{配置} & \textbf{验证 AUC} & \textbf{测试 AUC} & \textbf{$\Delta$测试 AUC} \\
-    \midrule
-    硬权重（参照） & 0.815598 & 0.816158 & 基准 \\
-    BSW-Tri（默认） & 0.815747 & 0.816226 & $+6.7\times10^{-5}$ \\
-    $\beta=0.45$ & 待补 & 待补 & 待补 \\
-    $\beta=1.00$ & 待补 & 待补 & 待补 \\
-    取消尺度归一 & 待补 & 待补 & 待补 \\
-    调整权重上界 & 待补 & 待补 & 待补 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-{\zihao{5}\noindent 注：四组待补配置与 BSW-Tri 使用同一种子（2025）与同一数据划分；$\Delta$测试 AUC 相对硬权重参照行。\par}
-
 \section{训练时间与计算资源开销分析}
 
 \subsection{方案 A 的资源开销}
@@ -1250,28 +1134,24 @@ $r=0.25$ 的单轮中位耗时最低，为 258.24 秒；$r=0.75$ 的单轮中位
   \end{tabular}
 \end{table}
 
-\chapter{面向真实场景的评估与改进}
+\chapter{面向部署问题的离线评估与方法探索}
 
-\section{为什么需要补充评估}
+\section{部署相关的评估需求}
 
 前文按论文口径报告 AUC、LogLoss 与参数量。但在真实广告系统中，pCTR 的用途是排序、出价与计费，
 模型改动的价值最终体现在：流量分配是否正确、上游特征缺失时是否可用、需要多久重训一次、
 以及小改动能否被在线实验测出来。
 
-本章针对上述问题补充七项评估与改进，所用数据为 iPinYou 与 ML-1M（不含 Criteo），方法完全可复现。
-其中 6.3 至 6.5 节先量化问题，6.6 至 6.8 节分别针对"上游故障""兴趣漂移""冷启动"三个真实问题
-给出改进尝试，并如实报告其中的负结果。
+本章的评估按问题分组，所用数据为 iPinYou 与 ML-1M（不含 Criteo）。
+6.2 节讨论上游特征缺失及其改进，6.3 节讨论数据时效性与冷启动，
+6.4 节讨论校准在流量分配与决策中的作用，6.5 节讨论统计效力、分群与随机种子稳定性。
+除训练期字段丢弃外，其余改进尝试均未观察到稳定收益，本文如实报告。
 
-\section{流量分配：校准不改变分配，模型替换才改变}
+数据口径说明。本章部分实验在 iPinYou 上进行。该数据集的 \texttt{valid.h5} 与 \texttt{test.h5} 逐元素相同，早停与模型选择因此实际上使用了测试集。凡基于 iPinYou 的测试指标、校准收益与置信区间，均不能按独立测试集结果解释，本文将其定位为方法演示而非性能结论。
 
-按 eCPM 排序分配流量时，若将 pCTR 替换为其单调校准结果，排序完全不变。
-在 iPinYou 上实测：对 Top-1\%、5\%、10\%、20\% 四档，原始 pCTR 与校准后 pCTR 选出的集合
-重叠率为 0.92--1.00，期望点击捕获率均为 1.000。这与单调变换不改变排序的性质一致。
+\section{上游特征缺失的测量与改进}
 
-因此 \textbf{校准的价值不在流量分配，而在出价的数值本身}（以及据此计算的成本与 ROI）；
-只有当模型本身被替换、排序发生变化时，分配效率才会改变。
-
-\section{上游特征缺失的鲁棒性}
+\subsection{缺失对指标的影响}
 
 真实系统中特征由上游服务提供，任一字段可能因故障而不可用。实验在推理时把单个字段整体置为 OOV，
 模拟该字段缺失，结果见表~\ref{tab:missing-feature}。
@@ -1299,11 +1179,135 @@ $r=0.25$ 的单轮中位耗时最低，为 258.24 秒；$r=0.75$ 的单轮中位
   \end{tabular}
 \end{table}
 
-\textbf{结论}：\texttt{slotid} 与 \texttt{useragent} 是不可缺失字段，缺失时 AUC 分别下降 0.061 与 0.041；
+结论：\texttt{slotid} 与 \texttt{useragent} 是不可缺失字段，缺失时 AUC 分别下降 0.061 与 0.041；
 而 \texttt{IP} 缺失仅下降 0.0006。降级策略应优先保障前两者的可用性，同时 \texttt{IP} 可以整列不取，
-以节省一次上游调用与约 87\% 的嵌入参数（见 5.4 节）。
+以节省一次上游调用与约 87\% 的嵌入参数（见前期实验记录）。
 
-\section{重训周期：历史窗口的影响}
+\subsection{训练期字段丢弃}
+
+6.2.1 节的测量表明，字段缺失会显著降低 AUC；下面针对该问题修改训练过程：
+训练阶段以概率 $p$ 对每个字段独立地整列置为 OOV，使 OOV 嵌入被真正训练成"缺失默认值"，
+并迫使模型学会用其他字段兜底；推理阶段不做任何改动。
+
+实现见 \texttt{code/FCN\_repo/src/FCNv1\_fielddrop.py} 的 \texttt{FCNv1FieldDrop}，不改动原 \texttt{FCNv1}。
+实验在 iPinYou 上进行，$p\in\{0,0.1,0.2\}$，每档 3 个随机种子，评估在完整测试集（410 万条）上完成，结果见表~\ref{tab:field-drop}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{字段丢弃训练的权衡（iPinYou；括号内为种子数）}
+  \label{tab:field-drop}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{3.4cm}>{\centering\arraybackslash}p{3.2cm}>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.0cm}}
+    \toprule
+    \textbf{配置} & \textbf{完整特征 AUC（括号内为配对差）} & \textbf{缺 slotid 的降幅} & \textbf{缺 useragent 的降幅} \\
+    \midrule
+    不做丢弃（基线，5 种子） & $0.783214 \pm 0.001556$ & 0.0647 & 0.0302 \\
+    $p=0.1$ 恒定丢弃（3 种子） & 0.783235（$-0.0007$） & 0.0307（$-53\%$） & 0.0198（$-34\%$） \\
+    $p=0.2$ 恒定丢弃（3 种子） & 0.780396（$-0.0036$） & 0.0239（$-63\%$） & 0.0184（$-39\%$） \\
+    \textbf{$p=0.1$ + 后段微调（5 种子）} & $\mathbf{0.784075 \pm 0.000777}$ & $\mathbf{0.0327 \pm 0.0014}$（$-49\%$） & $\mathbf{0.0217 \pm 0.0020}$（$-28\%$） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+恒定丢弃的两个档位：
+
+1. $p=0.1$ 时，三个种子的平均配对差为 $-7\times10^{-4}$（$-0.0019$、$-0.0005$、$+0.0002$，
+   $t=-1.19$，不显著）。该行 AUC 均值略高于基线（$+2\times10^{-5}$），均值差与配对差方向不同，
+   正文统一按配对差口径报告，表中均值只作参考；缺 \texttt{slotid} 的降幅从 0.0647 降到 0.0307，缺 \texttt{useragent}
+   从 0.0302 降到 0.0198，三个种子方向一致。
+2. $p=0.2$ 进一步改善鲁棒性（0.0239 / 0.0184），但完整特征下降 $3.6\times10^{-3}$，边际收益递减。
+
+分阶段字段丢弃（先丢弃、后微调）：
+
+恒定丢弃的精度损失来自"始终在损坏数据上训练"。为此把丢弃限制在前 45,000 个训练步
+（约 12 个 epoch，占总训练步数的 63\%），之后关闭丢弃、用完整特征微调剩余轮次，
+使 OOV 嵌入保持被训练过的状态，同时让模型在干净数据上收敛。
+
+结果见上表末行（5 个种子）：\textbf{完整特征 AUC 为 $0.784075\pm0.000777$，与基线的 $0.783214\pm0.001556$
+相比差异为 $+8.6\times10^{-4}$，配对 $t=1.09$（$df=4$），统计上不显著}；
+而缺 \texttt{slotid} 的降幅为 $0.0327\pm0.0014$（相对基线 $-49\%$）、
+缺 \texttt{useragent} 为 $0.0217\pm0.0020$（$-28\%$），五个种子全部落在基线的两个观测值（0.0564 / 0.0729）之下。
+
+值得注意的是，分阶段字段丢弃把种子间的波动从基线的 $1.56\times10^{-3}$ 降到 $7.8\times10^{-4}$，
+与前期实验中"去掉 IP 后方差降到 1/3.7"的现象一致：对噪声字段的鲁棒训练同时降低了训练的不稳定性。
+
+推荐配置：$p=0.1$ 且在前 63\% 的训练步后关闭丢弃。
+它在不付出可测精度代价的前提下，把上游字段故障时的 AUC 降幅近乎减半。
+
+这一改进直接对应 6.2.1 节识别出的工程风险：在不更换模型结构、不改变推理逻辑的前提下，
+使模型在上游字段故障时的 AUC 降幅从 0.06 降到 0.03。
+
+\textbf{（1）对单样本字段缺失的泛化能力}
+
+前述实验只考察"整列故障"（服务挂掉）。但线上更常见的是单条缺失：
+某些请求因超时或缓存未命中而丢掉部分字段，影响分散且不易察觉。
+
+为检验训练是否也能泛化到这种形态，在测试时对每条样本、每个字段独立地以概率 $q$ 置为 OOV
+（$q=0.2$ 与 $0.4$），结果见表~\ref{tab:sample-missing}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{单条缺失下的鲁棒性（iPinYou，80 万条测试样本）}
+  \label{tab:sample-missing}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{4.2cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.8cm}>{\centering\arraybackslash}p{2.8cm}}
+    \toprule
+    \textbf{模型} & \textbf{完整 AUC} & \textbf{$q=0.2$ 的降幅} & \textbf{$q=0.4$ 的降幅} \\
+    \midrule
+    基线（1 种子） & 0.780302 & 0.0795 & 0.1460 \\
+    分阶段字段丢弃（2 种子） & 0.779 / 0.777 & 0.0533 / 0.0488 & 0.1148 / 0.1130 \\
+    \midrule
+    相对改善 & --- & \textbf{$-36\%$} & \textbf{$-22\%$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+结论：尽管训练时只模拟了整列丢弃，模型对单条缺失同样更稳健——
+$q=0.2$ 时降幅从 0.0795 降到约 0.051，$q=0.4$ 时从 0.146 降到约 0.114。
+这说明字段丢弃训练学到的是"某些字段不可靠时如何组合其余信息"这一通用能力，
+而不只是记住了训练时的特定缺失模式。
+
+\textbf{（2）与字段裁剪的组合效果}
+
+前期实验表明删除 \texttt{IP} 字段可减少 87.1\% 的参数而精度不降。一个自然的问题是：
+在已裁剪的模型上，字段丢弃是否仍然有效？
+
+实验在去掉 \texttt{IP} 的数据上重复分阶段字段丢弃（$p=0.1$，前 45,000 步），结果见表~\ref{tab:combo}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{字段裁剪与字段丢弃的组合效果（iPinYou）}
+  \label{tab:combo}
+  \zihao{5}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{4.4cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.8cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.6cm}}
+    \toprule
+    \textbf{配置} & \textbf{参数量} & \textbf{完整 AUC} & \textbf{缺 slotid} & \textbf{缺 useragent} \\
+    \midrule
+    完整特征（5 种子） & 21,537,982 & 0.783214 & 0.0647 & 0.0302 \\
+    完整特征 + 丢弃（5 种子） & 21,537,982 & 0.784075 & 0.0327 & 0.0217 \\
+    删除 IP（5 种子） & \textbf{2,772,894} & 0.782810 & 0.0601 & 0.0289 \\
+    \textbf{删除 IP + 丢弃（2 种子）} & \textbf{2,772,894} & \textbf{0.784011} & \textbf{0.0383} & \textbf{0.0233} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+两项改进可以叠加：删除 \texttt{IP} 把参数量降到 1/7.8，叠加丢弃后
+完整特征 AUC 反而比未丢弃时高 $1.2\times10^{-3}$，缺 \texttt{slotid} 的降幅从 0.0601 降到 0.0383（$-36\%$）。
+
+但组合后的鲁棒性略弱于"保留 IP + 丢弃"（0.0383 对 0.0327）：去掉一个字段后，
+模型在故障时可供兜底的信号也随之减少。这构成一个明确的部署权衡：
+
+\begin{itemize}
+  \item 若内存/体积是主要约束：删除 \texttt{IP} + 丢弃，参数 2.77M，鲁棒性仍优于任何未丢弃的配置；
+  \item 若线上稳定性是主要约束：保留 \texttt{IP} + 丢弃，鲁棒性最好，代价是 7.8 倍的参数量。
+\end{itemize}
+
+\section{数据时效性与冷启动}
+
+\subsection{训练数据时间窗口的影响}
 
 用 ML-1M 的时间轴构造实验：训练集取时间轴的前 40\%、60\%、80\%，以及近期但不完整的 40\%--80\%，
 测试集统一为最后 10\%。结果见表~\ref{tab:retrain-window}。
@@ -1326,173 +1330,25 @@ $r=0.25$ 的单轮中位耗时最低，为 258.24 秒；$r=0.75$ 的单轮中位
   \end{tabular}
 \end{table}
 
-\textbf{结论}：在本数据上，\textbf{累积全部历史优于只用近期数据}。
+结论：在本数据上，累积全部历史优于只用近期数据。
 "较新但较少"的 40\%--80\% 窗口（0.7529）明显差于 0--80\%（0.7718），
 说明在数据量尚未饱和时，时效性不能替代样本量。
-同时，从 0--40\% 到 0--80\%，\textbf{重训带来的 AUC 提升约 0.041}，
+同时，从 0--40\% 到 0--80\%，重训带来的 AUC 提升约 0.041，
 比本文测得的任何模型结构改动（约 0.002）高一个数量级。
 
-\section{在线 A/B 的样本量需求}
+\subsection{时间衰减加权}
 
-模型改进通常只有 $10^{-3}$ 量级的 AUC 提升。为回答"需要多少曝光才能验证"，
-对测试集做不同规模的 bootstrap，实测 AUC 估计的标准误，再按
-$\mathrm{SE}\propto n^{-1/2}$ 外推达到 80\% 检验功效所需的样本量
-（$\alpha=0.05$ 双侧，$\Delta_{\mathrm{AUC}}=0.001$），结果见表~\ref{tab:ab-power}。
-
-\begin{table}[htbp]
-  \centering
-  \caption{AUC 估计的标准误与检出 $\Delta=0.001$ 所需曝光量（每组）}
-  \label{tab:ab-power}
-  \zihao{5}
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{3.2cm}}
-    \toprule
-    \textbf{数据集} & \textbf{CTR 水平} & \textbf{AUC 标准误（样本量）} & \textbf{所需曝光/组} \\
-    \midrule
-    iPinYou & 0.073\% & 0.0090（100 万） & $\approx1.3\times10^{9}$ \\
-    ML-1M & 57.7\% & 0.0011（5 万） & $\approx9\times10^{5}$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\textbf{结论}：在 0.07\% 这种低 CTR 场景下，检出 0.001 的 AUC 提升需要约 \textbf{12 亿次曝光}每组——
-这在多数业务中不可行。因此\textbf{以 0.001 量级的 AUC 为优化目标并不现实}：
-要么追求更大的效应（如重训带来的 0.04），要么改用方差更小的决策层指标。
-
-\section{训练时字段丢弃：针对上游故障的模型改进}
-
-第 6.3 节表明，字段缺失会让模型显著退化。本节针对该问题修改训练过程：
-\textbf{训练阶段以概率 $p$ 对每个字段独立地整列置为 OOV}，使 OOV 嵌入被真正训练成"缺失默认值"，
-并迫使模型学会用其他字段兜底；推理阶段不做任何改动。
-
-实现见 \texttt{code/FCN\_repo/src/FCNv1\_fielddrop.py} 的 \texttt{FCNv1FieldDrop}，不改动原 \texttt{FCNv1}。
-实验在 iPinYou 上进行，$p\in\{0,0.1,0.2\}$，每档 3 个随机种子，评估在完整测试集（410 万条）上完成，结果见表~\ref{tab:field-drop}。
-
-\begin{table}[htbp]
-  \centering
-  \caption{字段丢弃训练的权衡（iPinYou，3 种子均值）}
-  \label{tab:field-drop}
-  \zihao{5}
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{3.4cm}>{\centering\arraybackslash}p{3.2cm}>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.0cm}}
-    \toprule
-    \textbf{配置} & \textbf{完整特征 AUC} & \textbf{缺 slotid 的降幅} & \textbf{缺 useragent 的降幅} \\
-    \midrule
-    不做丢弃（基线，5 种子） & $0.783214 \pm 0.001556$ & 0.0647 & 0.0302 \\
-    $p=0.1$ 恒定丢弃（3 种子） & 0.783235（$-0.0007$） & 0.0307（$-53\%$） & 0.0198（$-34\%$） \\
-    $p=0.2$ 恒定丢弃（3 种子） & 0.780396（$-0.0036$） & 0.0239（$-63\%$） & 0.0184（$-39\%$） \\
-    \textbf{$p=0.1$ + 后段微调（5 种子）} & $\mathbf{0.784075 \pm 0.000777}$ & $\mathbf{0.0327 \pm 0.0014}$（$-49\%$） & $\mathbf{0.0217 \pm 0.0020}$（$-28\%$） \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\textbf{恒定丢弃的两个档位}：
-
-1. $p=0.1$ 时，完整特征 AUC 下降 $7\times10^{-4}$（三个种子配对差 $-0.0019$、$-0.0005$、$+0.0002$，
-   $t=-1.19$，不显著）；缺 \texttt{slotid} 的降幅从 0.0647 降到 0.0307，缺 \texttt{useragent}
-   从 0.0302 降到 0.0198，三个种子方向一致。
-2. $p=0.2$ 进一步改善鲁棒性（0.0239 / 0.0184），但完整特征下降 $3.6\times10^{-3}$，边际收益递减。
-
-\textbf{课程式丢弃（先丢弃、后微调）}：
-
-恒定丢弃的精度损失来自"始终在损坏数据上训练"。为此把丢弃限制在前 45,000 个训练步
-（约 12 个 epoch，占总训练步数的 63\%），之后关闭丢弃、用完整特征微调剩余轮次，
-使 OOV 嵌入保持被训练过的状态，同时让模型在干净数据上收敛。
-
-结果见上表末行（5 个种子）：\textbf{完整特征 AUC 为 $0.784075\pm0.000777$，与基线的 $0.783214\pm0.001556$
-相比差异为 $+8.6\times10^{-4}$，配对 $t=1.09$（$df=4$），统计上不显著}；
-而缺 \texttt{slotid} 的降幅为 $0.0327\pm0.0014$（相对基线 $-49\%$）、
-缺 \texttt{useragent} 为 $0.0217\pm0.0020$（$-28\%$），五个种子全部落在基线的两个观测值（0.0564 / 0.0729）之下。
-
-值得注意的是，课程式丢弃把种子间的波动从基线的 $1.56\times10^{-3}$ 降到 $7.8\times10^{-4}$，
-与第 5.4 节"去掉 IP 后方差降到 1/3.7"的现象一致：\textbf{对噪声字段的鲁棒训练同时降低了训练的不稳定性}。
-
-\textbf{推荐配置}：$p=0.1$ 且在前 63\% 的训练步后关闭丢弃。
-它在不付出可测精度代价的前提下，把上游字段故障时的 AUC 降幅近乎减半。
-
-这一改进直接对应 6.3 节识别出的工程风险：在不更换模型结构、不改变推理逻辑的前提下，
-使模型在上游字段故障时的退化幅度从"灾难性"（AUC 掉 0.06）降到"可接受"（掉 0.03）。
-
-\subsection{对"单条缺失"的泛化}
-
-前述实验只考察"整列故障"（服务挂掉）。但线上更常见的是\textbf{单条缺失}：
-某些请求因超时或缓存未命中而丢掉部分字段，影响分散且不易察觉。
-
-为检验训练是否也能泛化到这种形态，在测试时对每条样本、每个字段独立地以概率 $q$ 置为 OOV
-（$q=0.2$ 与 $0.4$），结果见表~\ref{tab:sample-missing}。
-
-\begin{table}[htbp]
-  \centering
-  \caption{单条缺失下的鲁棒性（iPinYou，80 万条测试样本）}
-  \label{tab:sample-missing}
-  \zihao{5}
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{4.2cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.8cm}>{\centering\arraybackslash}p{2.8cm}}
-    \toprule
-    \textbf{模型} & \textbf{完整 AUC} & \textbf{$q=0.2$ 的降幅} & \textbf{$q=0.4$ 的降幅} \\
-    \midrule
-    基线（1 种子） & 0.780302 & 0.0795 & 0.1460 \\
-    课程式丢弃（2 种子） & 0.779 / 0.777 & 0.0533 / 0.0488 & 0.1148 / 0.1130 \\
-    \midrule
-    相对改善 & --- & \textbf{$-36\%$} & \textbf{$-22\%$} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\textbf{结论}：尽管训练时只模拟了整列丢弃，模型对单条缺失同样更稳健——
-$q=0.2$ 时降幅从 0.0795 降到约 0.051，$q=0.4$ 时从 0.146 降到约 0.114。
-这说明字段丢弃训练学到的是"某些字段不可靠时如何组合其余信息"这一通用能力，
-而不只是记住了训练时的特定缺失模式。
-
-\subsection{与字段裁剪的组合效果}
-
-第 5.4 节表明删除 \texttt{IP} 字段可减少 87.1\% 的参数而精度不降。一个自然的问题是：
-\textbf{在已裁剪的模型上，字段丢弃是否仍然有效？}
-
-实验在去掉 \texttt{IP} 的数据上重复课程式丢弃（$p=0.1$，前 45,000 步），结果见表~\ref{tab:combo}。
-
-\begin{table}[htbp]
-  \centering
-  \caption{字段裁剪与字段丢弃的组合效果（iPinYou）}
-  \label{tab:combo}
-  \zihao{5}
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{4.4cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.8cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.6cm}}
-    \toprule
-    \textbf{配置} & \textbf{参数量} & \textbf{完整 AUC} & \textbf{缺 slotid} & \textbf{缺 useragent} \\
-    \midrule
-    完整特征（5 种子） & 21,537,982 & 0.783214 & 0.0647 & 0.0302 \\
-    完整特征 + 丢弃（5 种子） & 21,537,982 & 0.784075 & 0.0327 & 0.0217 \\
-    删除 IP（5 种子） & \textbf{2,772,894} & 0.782810 & 0.0601 & 0.0289 \\
-    \textbf{删除 IP + 丢弃（2 种子）} & \textbf{2,772,894} & \textbf{0.784011} & \textbf{0.0383} & \textbf{0.0233} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-两项改进\textbf{可以叠加}：删除 \texttt{IP} 把参数量降到 1/7.8，叠加丢弃后
-完整特征 AUC 反而比未丢弃时高 $1.2\times10^{-3}$，缺 \texttt{slotid} 的降幅从 0.0601 降到 0.0383（$-36\%$）。
-
-但组合后的鲁棒性略弱于"保留 IP + 丢弃"（0.0383 对 0.0327）：去掉一个字段后，
-模型在故障时可供兜底的信号也随之减少。这构成一个明确的部署权衡：
-
-\begin{itemize}
-  \item 若\textbf{内存/体积是主要约束}：删除 \texttt{IP} + 丢弃，参数 2.77M，鲁棒性仍优于任何未丢弃的配置；
-  \item 若\textbf{线上稳定性是主要约束}：保留 \texttt{IP} + 丢弃，鲁棒性最好，代价是 7.8 倍的参数量。
-\end{itemize}
-
-\section{兴趣漂移：时间衰减加权的对照实验}
-
-广告系统中用户与物料的点击倾向随时间变化。第 6.4 节已表明，只用早期数据训练的模型在最新时段
+广告系统中用户与物料的点击倾向随时间变化。6.3.1 节已表明，只用早期数据训练的模型在最新时段
 明显退化（0--40\% 训练时测试 AUC 仅 0.7305），因此一个自然的想法是
-\textbf{对训练样本按时间衰减加权}，让近期样本占更大比重。
+对训练样本按时间衰减加权，让近期样本占更大比重。
 
 本节用两组实验回答该问题，训练窗口固定为前 80\%，测试集固定为最后 10\%。
 
-\subsection{实现方式一：按权重重采样}
+\textbf{（1）按权重重采样}
 
 第一组用"按 $w=\exp(\lambda\cdot \mathrm{age})$ 重采样"实现衰减，总条数固定 800,167。
 该实现会减少实际出现过的不同样本数，为区分"衰减的作用"与"多样性损失的作用"，
-额外设置一组\textbf{等权重采样的对照}（衰减系数趋近于 0，但仍执行有放回重采样），结果见表~\ref{tab:time-decay}。
+额外设置一组等权重采样的对照（衰减系数趋近于 0，但仍执行有放回重采样），结果见表~\ref{tab:time-decay}。
 
 \begin{table}[htbp]
   \centering
@@ -1513,10 +1369,10 @@ $q=0.2$ 时降幅从 0.0795 降到约 0.051，$q=0.4$ 时从 0.146 降到约 0.1
 \end{table}
 
 两个衰减配置都低于不重采样的等权训练（差距 $2.0\times10^{-2}$ 与 $2.3\times10^{-2}$），
-但\textbf{等权 bootstrap 对照同样只有 0.7483}，与衰减组处于同一水平。
-这说明掉点\textbf{并非来自衰减本身，而是来自重采样造成的样本多样性损失}。
+但等权 bootstrap 对照同样只有 0.7483，与衰减组处于同一水平。
+这说明掉点并非来自衰减本身，而是来自重采样造成的样本多样性损失。
 
-\subsection{实现方式二：保留全量样本，只额外重复近期样本}
+\textbf{（2）保留全量样本并额外重复近期样本}
 
 第二组避免多样性损失：训练集恒为"80 万全量样本 + 20 万额外重复"（共 100 万条），
 两组的不同样本数都是 80 万，唯一差别是额外重复来自"均匀随机"还是"最近 25\%"，结果见表~\ref{tab:time-dup}。
@@ -1538,22 +1394,22 @@ $q=0.2$ 时降幅从 0.0795 降到约 0.051，$q=0.4$ 时从 0.146 降到约 0.1
 \end{table}
 
 差值 $-4.7\times10^{-4}$，两个种子方向相反（$+1.6\times10^{-3}$ 与 $-2.5\times10^{-3}$），
-$t=-0.23$，\textbf{统计上不显著}。
+$t=-0.23$，统计上不显著。
 
-\subsection{小结：本数据规模下时间衰减无效}
+\textbf{（3）小结}
 
 两组实验指向同一结论：
 
-1. \textbf{重采样实现}看似有害，但根因是多样性损失，不是衰减；
-2. \textbf{保留全量样本}后，衰减带来的差异缩小到 $5\times10^{-4}$ 以内且不显著；
-3. 因此\textbf{在本数据规模（约 100 万条）下，时间衰减加权没有可测量的收益}。
+1. 重采样实现看似有害，更可能源于重采样造成的多样性损失；等权对照支持这一解释，但不足以排除衰减本身的影响；
+2. 保留全量样本后，衰减带来的差异缩小到 $5\times10^{-4}$ 以内且不显著；
+3. 因此在本数据规模（约 100 万条）下，时间衰减加权没有可测量的收益。
 
-这与第 6.4 节的观察一致：该数据上\textbf{数据量是瓶颈，时效性不是}。
+这与 6.3.1 节的观察一致：该数据上数据量是瓶颈，时效性不是。
 实践中应优先"累积全量历史并按周期重训"，而不是在样本配比上做文章。
 
-\section{冷启动：问题测量与哈希分桶尝试}
+\subsection{冷启动与哈希分桶}
 
-\subsection{问题有多严重}
+\textbf{（1）冷启动样本的规模与性能}
 
 测试集中某字段的取值若在训练时未出现（或出现次数低于阈值），会被映射为 OOV。
 这些样本对应"新广告位、新域名"，是冷启动的真实形态。
@@ -1578,9 +1434,9 @@ $t=-0.23$，\textbf{统计上不显著}。
 \end{table}
 
 新广告位上的 AUC 只有 0.600，接近随机猜测；而它在测试集中占 4.54\%，是真实存在的流量。
-\texttt{IP} 的冷启动几乎无影响，与第 6.2 节"IP 无信息量"的结论一致。
+\texttt{IP} 的冷启动几乎无影响，与 6.4.1 节"IP 无信息量"的结论一致。
 
-\subsection{改进尝试：低频值哈希分桶}
+\textbf{（2）低频值哈希分桶}
 
 直观想法是：所有新值共享同一个 OOV 向量，无法互相区分。若把低频值映射到 $K=256$ 个哈希桶，
 新值就能落到"训练中见过的桶"里，从而获得一个有先验的表示。
@@ -1604,25 +1460,38 @@ $t=-0.23$，\textbf{统计上不显著}。
   \end{tabular}
 \end{table}
 
-\textbf{结论：哈希分桶没有改善冷启动}（0.5959 对 0.5999），整体 AUC 还下降了 $1.3\times10^{-3}$。
-参数虽然减少 20.8\%，但第 5.4 节的"删除 IP"方案以 $-87\%$ 的参数换取了统计上不显著的精度变化，
-显然更优。
+结论：哈希分桶没有改善冷启动（0.5959 对 0.5999），整体 AUC 还下降了 $1.3\times10^{-3}$。
+参数虽然减少 20.8\%，但前期实验中的"删除 IP"方案以 $-87\%$ 的参数换取了统计上不显著的精度变化，
+在本实验的两种方案中代价更低。
 
-\subsection{为什么失败}
+\textbf{（3）结果分析}
 
-冷启动样本上 AUC 为 0.60 而非 0.50，说明模型仍在利用\textbf{其他字段}做判断；
-而哈希分桶只是改变了 \texttt{slotid} 这一列的编码方式，
-\textbf{并没有为新广告位引入任何新信息}。因此它在原理上不可能改善冷启动性能。
+冷启动样本上 AUC 为 0.60 而非 0.50，说明模型仍在利用其他字段做判断。
+需要说明的是，该实验未限定字段，实际对全部字段的低频取值做了哈希分桶，并非只改变 \texttt{slotid} 一列；
+因此这里的结果对应“全字段、256 桶、低频阈值 5”这一组设置，不能单独归因于 slotid 的编码方式。
+在这一设置下，哈希没有为冷启动样本引入新的判别信息，实验中未观察到改善。
 
-这一结果给出明确的工程判断：\textbf{在只有 ID 类特征的 CTR 数据上，冷启动问题无法靠 ID 编码技巧解决}，
-必须引入内容侧信号（素材文本、图片、落地页结构等）。这也解释了工业界为何普遍为冷启动物料单独建内容模型。
+该结果说明，在本文的数据与编码方式下，单靠低频值的哈希重编码未能改善冷启动。
+若要进一步改善，需要引入内容侧信号（素材文本、图片、落地页结构等），这与工业界为冷启动物料单独建内容模型的常见做法一致。
 
-\section{决策层：校准在什么条件下真正带来收益}
+\section{校准对分配与决策的影响}
 
-第 6.2 节表明，单调校准不改变排序，因此\textbf{不改变流量分配}。
+\subsection{校准对流量分配的影响}
+
+按 eCPM 排序分配流量时，若将 pCTR 替换为其单调校准结果，样本之间的相对次序不变；
+但校准会引入并列，实际选出的 Top 集合因此可能不完全重合。
+在 iPinYou 上实测：对 Top-1\%、5\%、10\%、20\% 四档，原始 pCTR 与校准后 pCTR 选出的集合重叠率为 0.92--1.00。
+期望点击捕获率为 1.000，该数值由 6.4.2 节的评价定义决定，不作为独立发现。
+
+因此 校准的价值不在流量分配，而在出价的数值本身（以及据此计算的成本与 ROI）；
+只有当模型本身被替换、排序发生变化时，分配效率才会改变。
+
+\subsection{校准收益与决策阈值}
+
+6.4.1 节表明，单调校准不改变排序，因此不改变流量分配。
 但如果业务是按绝对阈值做"投/不投"的决策，情形就不同了：
 每次投放成本为 $c$、一次点击价值为 $v$ 时，最优规则是 $v\cdot p>c$，即 $p>c/v$。
-该阈值是\textbf{绝对数值}，因此概率刻度不准会直接把决策判错。
+该阈值是绝对数值，因此概率刻度不准会直接把决策判错。
 
 本节以 $\rho=v/c$ 为成本比扫描阈值，用真实点击计算收益，并对测试集做 bootstrap（150--200 次）
 给出"校准前后收益差"的 95\% 置信区间。校准器在留出集上拟合，测试集只用于评估。
@@ -1648,25 +1517,55 @@ $t=-0.23$，\textbf{统计上不显著}。
   \end{tabular}
 \end{table}
 
-\textbf{结论}：
+结论：
 
-1. 校准的收益\textbf{只在 $\rho\approx180$--$250$ 区间可测}，该区间内提升 2\%--25\%，置信区间均不含 0；
+1. 校准的收益只在 $\rho\approx180$--$250$ 区间可测，该区间内提升 2\%--25\%，置信区间均不含 0；
 2. 其余区间（150、300、500）的收益差与 0 无法区分；
 3. 原因是决策阈值 $p=c/v$ 落在不同的概率区间：只有当局部门槛恰好落在模型刻度偏差最大的位置时，
    校准才会改变大量决策。
 
-这一结果与第 6.2 节合起来构成完整判断：
+这一结果与 6.4.1 节合起来构成完整判断：
 
 \begin{itemize}
-  \item \textbf{校准不改变"投给谁"}（排序不变，分配效率不变）；
-  \item \textbf{校准会改变"投不投"}（阈值是绝对数值），且这种影响\textbf{是局部的}——
+  \item 校准不改变"投给谁"（排序不变，分配效率不变）；
+  \item 校准会改变"投不投"（阈值是绝对数值），且这种影响是局部的——
         只在特定成本比区间显著，不能笼统宣称"校准提升收益"。
 \end{itemize}
 
 实践含义：是否值得做概率校准，取决于业务的实际成本比是否落在敏感区间；
 应先离线定位该区间，再决定是否投入。
 
-\section{分群评估：段内 AUC 低是否意味着模型失效}
+\section{统计效力、分群与稳定性}
+
+\subsection{在线 A/B 实验的样本量估算}
+
+模型改进通常只有 $10^{-3}$ 量级的 AUC 提升。为回答“需要多少曝光才能验证”，
+本文在测试集上按不同规模做无放回子采样，估计 AUC 的标准误，再按
+$\mathrm{SE}\propto n^{-1/2}$ 外推达到 80\% 检验功效所需的样本量
+（$\alpha=0.05$ 双侧，$\Delta_{\mathrm{AUC}}=0.001$），结果见表~\ref{tab:ab-power}。
+该估算基于固定测试集，与线上 A/B 的方差结构不同，数值只作量级参考。
+
+\begin{table}[htbp]
+  \centering
+  \caption{AUC 估计的标准误与检出 $\Delta=0.001$ 所需曝光量（每组）}
+  \label{tab:ab-power}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{3.2cm}}
+    \toprule
+    \textbf{数据集} & \textbf{CTR 水平} & \textbf{AUC 标准误（样本量）} & \textbf{所需曝光/组} \\
+    \midrule
+    iPinYou & 0.073\% & 0.0090（100 万） & $\approx1.3\times10^{9}$ \\
+    ML-1M & 57.7\% & 0.0011（5 万） & $\approx9\times10^{5}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+结论：在 0.07\% 这种低 CTR 场景下，检出 0.001 的 AUC 提升需要约 12 亿次曝光每组——
+这在多数业务中不可行。因此以 0.001 量级的 AUC 为优化目标并不现实：
+要么追求更大的效应（如重训带来的 0.04），要么改用方差更小的决策层指标。
+
+\subsection{分群评估}
 
 整体 AUC 会掩盖局部分化。按广告交易平台（\texttt{adexchange}）分组评估，
 得到表~\ref{tab:segment} 的结果：不同交易平台之间的段内 AUC 相差可达 0.26。
@@ -1690,12 +1589,13 @@ $t=-0.23$，\textbf{统计上不显著}。
   \end{tabular}
 \end{table}
 
-单看 AUC，会得出"模型在 705409 与 705410 上接近失效"的结论。但表中最后一列给出另一种解释：
-\textbf{这两个段的预测分散度极低}（$p_{95}/p_5$ 仅 6--7 倍，而其他段为 31--53 倍）。
-AUC 衡量的是段内排序能力，若段内样本的点击率本就接近同一水平，AUC 必然被压低，
-这与模型好坏无关。
+单看 AUC，会得出“模型在 705409 与 705410 上接近失效”的结论。表中最后一列给出补充信息：
+这两个段的预测分散度明显偏低（$p_{95}/p_5$ 仅 6--7 倍，其他段为 31--53 倍）。
+AUC 只取决于段内正负样本的排序，分数的整体缩放不会改变 AUC；
+分散度低说明模型在这些样本上给出的分数差别很小，可作为该段可区分信息有限的旁证，
+但单独看分散度并不足以解释 AUC 的绝对水平。
 
-\subsection{分群建模的尝试与否定}
+\textbf{（1）分群建模的效果}
 
 为判断这是"模型没学好这个段"还是"段内信息不足"，本文在
 \texttt{adexchange}$\in\{705409,705410\}$ 的子集上单独训练一个 FCN（81 万训练样本、词表 16.2 万）。
@@ -1717,17 +1617,18 @@ AUC 衡量的是段内排序能力，若段内样本的点击率本就接近同�
   \end{tabular}
 \end{table}
 
-\textbf{分群建模没有带来任何改善}，段内 AUC 甚至更低。这说明该现象\textbf{不是优化问题而是信息问题}：
-这两个交易平台的样本中，可用于区分点击的字段信息本就稀少。
+分群建模没有带来改善，两个段的段内 AUC 反而更低。
+这说明在当前的分群方式与训练配置下，单独建模并未利用到额外信息；
+但仅凭一次实验，不能断定该现象完全源于信息不足。
 
-\textbf{工程结论}：
+工程结论：
 
-1. \textbf{不要仅凭段内 AUC 判定模型失效}，应与预测分散度对照——分散度低时 AUC 低是必然的；
-2. 对这类"同质"流量段，\textbf{分群建模不是解}，全局模型依靠跨段的基础率差异反而更有效
+1. 不要仅凭段内 AUC 判定模型失效，应与预测分散度对照，判断段内是否还存在可区分的信息；
+2. 对这类"同质"流量段，分群建模未带来收益，全局模型依靠跨段的基础率差异反而更有效
    （合并 AUC 0.7375 明显高于两段各自的段内 AUC）；
-3. 若要在这些段上真正提升，需要\textbf{补充该段专属的特征}，而不是换模型或分群训练。
+3. 若要在这些段上提升，更可能需要补充该段专属的特征，而不仅是更换模型或分群训练。
 
-\section{重训稳定性：策略会不会因随机种子而抖动}
+\subsection{随机种子与策略稳定性}
 
 模型按周期重训。即使配置完全相同，随机种子不同也会让排序发生变化，
 进而导致流量分配与出价决策抖动。这在运营上意味着"每次重训都要重新适应"。
@@ -1753,14 +1654,14 @@ AUC 衡量的是段内排序能力，若段内样本的点击率本就接近同�
   \end{tabular}
 \end{table}
 
-\textbf{结论一：策略层面相当稳定}。即使用户级 AUC 在种子间相差 $4\times10^{-3}$，
-Top-1\% 的流量仍有 92.9\% 被一致选中，只有 0.46\% 的投放决策发生翻转。
+结论一：在本文的测试子集与阈值下，策略层面较为稳定。即使用户级 AUC 在种子间相差 $4\times10^{-3}$，
+Top-1\% 的流量仍有 92.9\% 被一致选中，在阈值 0.005 下只有 0.46\% 的投放决策发生翻转。
 
-\textbf{结论二：存在偶发异常种子}。种子 2027 与其余种子的 Top-1\% 重合度只有 88.0\%，
+结论二：存在偶发异常种子。种子 2027 与其余种子的 Top-1\% 重合度只有 88.0\%，
 其 AUC 也是五个种子中最低的（在当前 80 万子样本上为 0.776275）。
 这说明个别训练运行会明显偏离，属需要监控的异常，而非普遍现象。
 
-\subsection{种子集成是否值得}
+\textbf{（1）种子集成的收益与开销}
 
 既然存在抖动，一个自然的做法是把多个种子的预测平均。实验直接比较：
 
@@ -1784,11 +1685,11 @@ Top-1\% 的流量仍有 92.9\% 被一致选中，只有 0.46\% 的投放决策�
 \end{table}
 
 \textbf{5 种子集成只比单模型均值高 $8\times10^{-4}$，小于种子标准差 $1.6\times10^{-3}$}，
-即提升落在噪声范围内；而推理成本是单模型的 5 倍。
-"单模型最优"看似更高，但那是在测试集上挑选种子得到的，含选择偏差，不能作为部署依据。
+该幅度不足以视为稳定增益；推理开销按模型数量推算为单模型的 5 倍（未实测延迟）。
+“单模型最优”看似更高，但那是在测试集上挑选种子得到的，含选择偏差，不能作为部署依据。
 
-\textbf{工程结论}：本数据规模下\textbf{不必为稳定性做种子集成}——单模型的策略抖动已经很小（0.46\%），
-集成的收益不足以抵消多倍的推理开销。更有效的做法是\textbf{监控异常种子}
+工程结论：在本数据规模与当前阈值下不必为稳定性做种子集成——单模型的策略抖动较小（0.46\%），
+集成的收益不足以抵消多倍的推理开销。更有效的做法是监控异常种子
 （如 2027 这类明显偏离的运行）并在重训后做一致性抽检。
 
 \section{本章小结}
@@ -1819,27 +1720,41 @@ Top-1\% 的流量仍有 92.9\% 被一致选中，只有 0.46\% 的投放决策�
 
 复现方面，Criteo 四个种子与 Avazu 单次复现的参数量均通过训练前校验，词表总量与字段数均与预期一致。
 
-改进方面，压缩率改为可调参数后在 5 层与 9 层两种深度下完成六档扫描；有界软权重损失由同种子配对给出四项指标的改善方向。
+改进方面，压缩率改为可调参数后在 5 层与 9 层两种深度下完成六档扫描；有界软权重损失由同种子配对给出四项指标的变化方向。
 
-iPinYou、KKBox 与 ML-1M 亦已完成复现，验证 AUC 分别为 0.779366、0.857593 与 0.810288。
+部署侧评估方面，本文在 iPinYou 与 ML-1M 上考察了特征缺失、训练窗口、冷启动、校准、分群与重训稳定性。其中分阶段字段丢弃训练在字段缺失条件下降低了 AUC 降幅；时间衰减加权、低频值哈希分桶与分群建模均未观察到收益。
+
+iPinYou、KKBox 与 ML-1M 亦已运行同一实现，验证 AUC 分别为 0.784826、0.856695 与 0.810288。其中 ML-1M 与原论文报告值存在明显差距，仅用于趋势复验。
 
 \section{主要实验结论}
 
-第一，压缩率对参数量与显存的影响方向不一致。0.25 档参数减少 5.91\%，显存下降 61.09 MiB；而 1.00 档参数增加 11.74\%，显存反而下降 76.27 MiB。这说明在以低代价聚合压缩模型时，参数量不能作为显存占用的代理指标。
+第一，压缩率对参数量与显存的影响方向不一致。0.25 档参数减少 5.91\%，显存下降 61.09 MiB；而 1.00 档参数增加 11.74\%，显存反而下降 76.27 MiB。这两项结果说明，在本文四种实现路径中，参数量与显存占用之间没有单调对应关系。
 
 第二，在本次实验中，0.75 档相对 0.50 档增加参数量和显存，同时降低验证与测试 AUC。
 
 第三，四档中只有 0.50 档与原架构逐位相同；0.25 和 0.75 需要宽度恢复，1.00 则进入完整投影路径。
 
-第四，跨层数对照给出了加深网络的成本—收益比。结构从 4 层指数 + 1 层线性改为 4 层指数 + 5 层线性，总层数由 5 增至 9，在 r=0.25 下增加 786,240 个参数（+5.05\%）与 409.02 MiB 峰值显存（+47.62\%），对应验证 AUC 提高 0.000299，单轮耗时从 258.5 秒增至 313.5 秒。三项成本与一项收益的比值，与 5.4 节四档扫描方向一致：在该数据集上，调整压缩率的性价比高于堆叠深度。
+第四，跨层数对照给出了加深网络的成本—收益比。结构从 4 层指数 + 1 层线性改为 4 层指数 + 5 层线性，总层数由 5 增至 9，在 r=0.25 下增加 786,240 个参数（+5.05\%）与 409.02 MiB 峰值显存（+47.62\%），对应验证 AUC 提高 0.000299，单轮耗时从 258.5 秒增至 313.5 秒。三项成本合计与 0.000299 的 AUC 提升并不对等，说明在该数据集上加深网络的收益有限。
 
 第五，结构消融比较了不同交叉层分配。总层数固定为 5 时，线性交互配置（0 层指数、5 层线性）的验证与测试 AUC 分别比基准低 $6.1\times10^{-4}$ 和 $6.9\times10^{-4}$；指数交互配置（5 层指数、0 层线性）分别低 $1.6\times10^{-4}$ 和 $2.3\times10^{-4}$。在本次配置下，指数交互配置更接近完整模型。
 
-第六，有界软权重损失带来四项指标的同向改善。在数据、划分、实现、种子与参数量（16,532,562）全部相同的条件下，仅把权重函数从无上界硬截断改为有界饱和形式，验证 AUC 提升 $1.5\times10^{-4}$、验证 LogLoss 下降 $2.2\times10^{-4}$，测试 AUC 提升 $6.7\times10^{-5}$、测试 LogLoss 下降 $1.5\times10^{-4}$。
+第六，在单种子配对实验中，有界软权重损失使四项指标同向变化。在数据、划分、实现、种子与参数量（16,532,562）全部相同的条件下，仅把权重函数从无上界硬截断改为有界饱和形式，验证 AUC 提升 $1.5\times10^{-4}$、验证 LogLoss 下降 $2.2\times10^{-4}$，测试 AUC 提升 $6.7\times10^{-5}$、测试 LogLoss 下降 $1.5\times10^{-4}$。
+
+\section{实验局限}
+
+本文的结论受四点限制。
+
+第一，本文未完成外部基线对比。受单卡训练预算限制，DCN、DeepFM 等基线未在相同口径下重跑，因此本文不给出 FCN 与主流模型相对性能的结论。
+
+第二，iPinYou 的验证集与测试集逐元素相同，早停与模型选择实际使用了测试集。基于该数据集的测试指标、校准收益与置信区间不能按独立测试集结果解释，相关结论只作流程演示。
+
+第三，改进方案 B 只有单个种子的配对结果。四项指标的同向变化可作为初步证据，幅度仍需多随机种子确认。
+
+第四，ML-1M 由官方发布包重建，验证 AUC 与原论文报告值相差约 0.096，数据构造口径与原文不同，相关结果只作趋势复验。
 
 \section{后续工作}
 
-目前压缩率的四档效应已在 5 层完整覆盖、在 9 层以两个档位验证；权重函数的效应已由配对设计确认方向，幅度仍可用更多种子收紧。后续工作沿两条线推进：补齐 9 层组余下的两个压缩率档位，并扩大种子数量。
+后续工作沿四条线推进：补齐外部基线模型，使 FCN 与主流模型在同一口径下可比；重新划分 iPinYou 的验证集与测试集，重跑该数据集上的全部实验；扩大方案 B 的随机种子数量，收紧权重函数的效应幅度；补齐 9 层组余下的两个压缩率档位。
 
 \chapter*{致\hspace{1em}谢}
 \addcontentsline{toc}{chapter}{致\hspace{1em}谢}
@@ -1856,6 +1771,8 @@ iPinYou、KKBox 与 ML-1M 亦已完成复现，验证 AUC 分别为 0.779366、0
 
 \begin{table}[htbp]
   \centering
+  \caption{项目文件与模块清单}
+  \label{tab:project-files}
   \zihao{5}
   \setlength{\tabcolsep}{2pt}
   \begin{tabular}{>{\centering\arraybackslash}p{7.19cm}>{\centering\arraybackslash}p{7.19cm}}
@@ -1874,12 +1791,14 @@ iPinYou、KKBox 与 ML-1M 亦已完成复现，验证 AUC 分别为 0.779366、0
 
 \chapter{补充实验结果}
 
-附录 B 给出正文未展开的补充读数与核心实现代码。
+本附录给出正文未展开的补充读数与两段核心实现代码。
 
-{\zihao{5}\noindent 注：四项总参数完全相同，差异仅来自层数分配与损失形式。基准的轮次为早停轮次；每轮耗时以该实现的训练循环为准，含数据加载。\par}
+\section{组件消融的完整读数}
 
 \begin{table}[htbp]
   \centering
+  \caption{组件消融各配置的参数与损失}
+  \label{tab:ablation-detail}
   \zihao{5}
   \setlength{\tabcolsep}{2pt}
   \begin{tabular}{>{\centering\arraybackslash}p{1.95cm}>{\centering\arraybackslash}p{1.95cm}>{\centering\arraybackslash}p{1.95cm}>{\centering\arraybackslash}p{1.95cm}>{\centering\arraybackslash}p{1.95cm}>{\centering\arraybackslash}p{1.95cm}>{\centering\arraybackslash}p{1.95cm}}
@@ -1892,48 +1811,55 @@ iPinYou、KKBox 与 ML-1M 亦已完成复现，验证 AUC 分别为 0.779366、0
     普通 BCE（4+1） & 16,532,562 & 1,960,610 & 0.437225 & 0.436807 & 14 & 352.8 \\
     \bottomrule
   \end{tabular}
+  \parbox{\linewidth}{\zihao{5}\raggedright 注：四项总参数完全相同，差异仅来自层数分配与损失形式。基准的轮次为早停轮次；每轮耗时以该实现的训练循环为准，含数据加载。\par}
 \end{table}
 
-同种子下的轨迹可重现性。5 层 r=0.25 两次独立运行的前 11 轮验证 AUC 与 LogLoss，在日志保留的六位小数上逐轮相同，说明同种子下训练轨迹可完全复现。
+同种子下的训练轨迹可复现：5 层 $r=0.25$ 的两次独立运行在前 11 轮的验证 AUC 与 LogLoss 上，于日志保留的六位小数处逐轮相同。
 
-核心实现一：压缩率到投影宽度的换算
+\section{核心实现}
+
+\subsection{压缩率到投影宽度的换算}
 
 \begin{lstlisting}[language=Python]
 def resolve_projection_dim(input_dim, ratio):
-ratio = float(ratio)
-if not (0.0 < ratio <= 1.0):
-raise ValueError("lca_compress_ratio 必须落在 (0, 1]")
-if abs(ratio - 0.5) < 1e-12:
-return input_dim // 2      # 与原仓库字面一致
-d = int(round(input_dim * ratio))
-return max(1, min(d, input_dim))
+    ratio = float(ratio)
+    if not (0.0 < ratio <= 1.0):
+        raise ValueError("lca_compress_ratio must fall in (0, 1]")
+    if abs(ratio - 0.5) < 1e-12:
+        return input_dim // 2      # 与原仓库字面一致
+    d = int(round(input_dim * ratio))
+    return max(1, min(d, input_dim))
 \end{lstlisting}
 
 对 r=0.5 单独走整除分支，是“开关取默认值时与原版逐位一致”这条验收要求的直接后果：原版写的就是整除，而 round() 遇到 .5 会走四舍六入五成双，对奇数宽度会差一维。
 
-核心实现二：宽度恢复（零参数）
+\subsection{宽度恢复（零参数）}
 
 \begin{lstlisting}[language=Python]
 def resize_last_dim(x, dst_dim):
-src_dim = x.shape[-1]
-if src_dim == dst_dim:
-return x                    # 恒等，不执行任何算子
-if src_dim < dst_dim:           # tile：周期复制
-k = int(math.ceil(dst_dim / float(src_dim)))
-return torch.cat([x] * k, dim=-1)[..., :dst_dim]
-rem = src_dim % dst_dim         # fold：补零后分组求和
-if rem:
-x = F.pad(x, (0, dst_dim - rem))
-k = x.shape[-1] // dst_dim
-return x.reshape(*x.shape[:-1], dst_dim, k).sum(dim=-1)
+    src_dim = x.shape[-1]
+    if src_dim == dst_dim:
+        return x                    # 恒等，不执行任何算子
+    if src_dim < dst_dim:           # tile：周期复制
+        k = int(math.ceil(dst_dim / float(src_dim)))
+        return torch.cat([x] * k, dim=-1)[..., :dst_dim]
+    rem = src_dim % dst_dim         # fold：补零后分组求和
+    if rem:
+        x = F.pad(x, (0, dst_dim - rem))
+    k = x.shape[-1] // dst_dim
+    return x.reshape(*x.shape[:-1], dst_dim, k).sum(dim=-1)
 \end{lstlisting}
 
 当 \texttt{src\_dim} 等于 \texttt{dst\_dim} 时，函数直接返回输入。在本文设置中，$r=0.50$ 不执行宽度恢复，$r=0.25$ 和 $r=0.75$ 分别进入重复与分组求和分支；$r=1.00$ 由完整投影路径单独处理，不调用该函数。
 
-各数据集的复现结果：
+\section{各数据集的复现读数}
+
+各数据集的复现结果见表~\ref{tab:all-datasets}。
 
 \begin{table}[htbp]
   \centering
+  \caption{各数据集的复现结果}
+  \label{tab:all-datasets}
   \zihao{5}
   \setlength{\tabcolsep}{2pt}
   \begin{tabular}{>{\centering\arraybackslash}p{3.52cm}>{\centering\arraybackslash}p{3.52cm}>{\centering\arraybackslash}p{3.52cm}>{\centering\arraybackslash}p{3.52cm}}
@@ -1942,23 +1868,24 @@ return x.reshape(*x.shape[:-1], dst_dim, k).sum(dim=-1)
     \midrule
     Criteo & 0.8163 / 0.4357 & 0.815652 / 0.436456 & 0.816189 / 0.435970 \\
     Avazu & 0.7972 / 0.3693 & 0.796968 / 0.369531 & 0.797100 / 0.369447 \\
-    iPinYou & 0.7852 / 0.005529 & 0.779366 / 0.005561 & 0.779366 / 0.005561 \\
-    KKBox & 0.8574 / 0.4754 & 0.857593 / 0.476330 & 0.857264 / 0.476760 \\
+    iPinYou & 0.7852 / 0.005529 & 0.784826 / 0.005534 & 未单独评测 \\
+    KKBox & 0.8574 / 0.4754 & 0.856695 / 0.476330 & 0.857264 / 0.476760 \\
     ML-1M & 0.9067 / 0.3017 & 0.810288 / 0.407620 & 0.811975 / 0.406668 \\
     KDD12 & 0.8096 / 0.1494 & 未复现（数据不可得） & 未复现 \\
     \bottomrule
   \end{tabular}
+  \parbox{\linewidth}{\zihao{5}\raggedright 注：ML-1M 由 MovieLens-1M 官方发布包重建，为 6 个类别字段加 1 个序列字段（Genres，最大长度 5），校验点为实例数 739,012 行。iPinYou 的验证与测试同值，源于验证集被复用为测试集。\par}
 \end{table}
 
-{\zihao{5}\noindent 注：ML-1M 由 MovieLens-1M 官方发布包重建，为 6 个类别字段加 1 个序列字段（Genres，最大长度 5），校验点为实例数 739,012 行。iPinYou 的验证与测试同值，源于验证集被复用为测试集。\par}
-
-压缩率扫描的补充指标（LogLoss 与相对差值）：
+5 层组压缩率扫描的 LogLoss 与显存读数见表~\ref{tab:compress-logloss}。
 
 \begin{table}[htbp]
   \centering
+  \caption{5 层组压缩率扫描的 LogLoss 与显存读数}
+  \label{tab:compress-logloss}
   \zihao{5}
   \setlength{\tabcolsep}{2pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}}
+  \begin{tabular}{>{\centering\arraybackslash}p{2.05cm}>{\centering\arraybackslash}p{2.05cm}>{\centering\arraybackslash}p{2.05cm}>{\centering\arraybackslash}p{2.05cm}>{\centering\arraybackslash}p{2.05cm}>{\centering\arraybackslash}p{2.75cm}}
     \toprule
     \textbf{压缩率} & \textbf{验证LogLoss} & \textbf{$\Delta$验证LogLoss} & \textbf{测试LogLoss} & \textbf{$\Delta$测试LogLoss} & \textbf{预留显存/MiB} \\
     \midrule
@@ -1970,13 +1897,15 @@ return x.reshape(*x.shape[:-1], dst_dim, k).sum(dim=-1)
   \end{tabular}
 \end{table}
 
-9 层组已完成的档位：
+9 层组目前完成两个压缩率档位，结果见表~\ref{tab:nine-layer}。
 
 \begin{table}[htbp]
   \centering
+  \caption{9 层组两个压缩率档位的参数、精度与显存}
+  \label{tab:nine-layer}
   \zihao{5}
   \setlength{\tabcolsep}{2pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.30cm}}
+  \begin{tabular}{>{\centering\arraybackslash}p{1.9cm}>{\centering\arraybackslash}p{2.1cm}>{\centering\arraybackslash}p{2.1cm}>{\centering\arraybackslash}p{2.1cm}>{\centering\arraybackslash}p{2.7cm}>{\centering\arraybackslash}p{2.0cm}}
     \toprule
     \textbf{压缩率} & \textbf{总参数} & \textbf{验证AUC} & \textbf{测试AUC} & \textbf{分配显存/MiB} & \textbf{早停轮次} \\
     \midrule
@@ -1986,19 +1915,20 @@ return x.reshape(*x.shape[:-1], dst_dim, k).sum(dim=-1)
   \end{tabular}
 \end{table}
 
-\chapter*{组内成员贡献与自评分}
-\addcontentsline{toc}{chapter}{组内成员贡献与自评分}
+\chapter*{组内成员贡献}
+\addcontentsline{toc}{chapter}{组内成员贡献}
 
 \begin{table}[htbp]
   \centering
+  \caption*{组内成员贡献}
   \zihao{5}
-  \setlength{\tabcolsep}{2pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{1.71cm}>{\centering\arraybackslash}p{2.05cm}>{\centering\arraybackslash}p{4.17cm}>{\centering\arraybackslash}p{4.53cm}>{\centering\arraybackslash}p{1.50cm}}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{11.2cm}}
     \toprule
-    \textbf{序号} & \textbf{成员姓名} & \textbf{主要完成工作} & \textbf{完成情况} & \textbf{自评分} \\
+    \textbf{成员} & \textbf{主要工作} \\
     \midrule
-    1 & 黄海军 & 复现链路搭建与校验、压缩率参数化改造、有界软权重损失实现、四档扫描与消融实验执行、结果分析与报告撰写 & 完成 Criteo 四种子与 Avazu 复现，参数量逐项命中；实现 2 个改进开关并通过 16 项测试与 5 项变异测试；完成 6 档压缩率扫描与 3 项组件消融；完成全文撰写与图表制作 & 100 \\
-    2 & 待填写 & 待填写 & 待填写 & 待填写 \\
+    陈艳 & Criteo、Avazu、iPinYou、KKBox 与 ML-1M 复现；LCA 压缩率参数化与六档扫描（方案 A）；16 小时改进扫描；第 6 章部署侧六组离线评估；全文 LaTeX 撰写与图表 \\
+    黄海军 & BSW-Tri 有界软权重损失的设计与实现（方案 B）；环境与数据集章节；报告初稿撰写 \\
     \bottomrule
   \end{tabular}
 \end{table}
