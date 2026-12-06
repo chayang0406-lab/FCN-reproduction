@@ -1413,6 +1413,37 @@ $\mathrm{SE}\propto n^{-1/2}$ 外推达到 80\% 检验功效所需的样本量
 这一改进直接对应 6.3 节识别出的工程风险：在不更换模型结构、不改变推理逻辑的前提下，
 使模型在上游字段故障时的退化幅度从"灾难性"（AUC 掉 0.06）降到"可接受"（掉 0.03）。
 
+\subsection{对"单条缺失"的泛化}
+
+前述实验只考察"整列故障"（服务挂掉）。但线上更常见的是\textbf{单条缺失}：
+某些请求因超时或缓存未命中而丢掉部分字段，影响分散且不易察觉。
+
+为检验训练是否也能泛化到这种形态，在测试时对每条样本、每个字段独立地以概率 $q$ 置为 OOV
+（$q=0.2$ 与 $0.4$），结果见表~\ref{tab:sample-missing}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{单条缺失下的鲁棒性（iPinYou，80 万条测试样本）}
+  \label{tab:sample-missing}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{4.2cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.8cm}>{\centering\arraybackslash}p{2.8cm}}
+    \toprule
+    \textbf{模型} & \textbf{完整 AUC} & \textbf{$q=0.2$ 的降幅} & \textbf{$q=0.4$ 的降幅} \\
+    \midrule
+    基线（1 种子） & 0.780302 & 0.0795 & 0.1460 \\
+    课程式丢弃（2 种子） & 0.779 / 0.777 & 0.0533 / 0.0488 & 0.1148 / 0.1130 \\
+    \midrule
+    相对改善 & --- & \textbf{$-36\%$} & \textbf{$-22\%$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{结论}：尽管训练时只模拟了整列丢弃，模型对单条缺失同样更稳健——
+$q=0.2$ 时降幅从 0.0795 降到约 0.051，$q=0.4$ 时从 0.146 降到约 0.114。
+这说明字段丢弃训练学到的是"某些字段不可靠时如何组合其余信息"这一通用能力，
+而不只是记住了训练时的特定缺失模式。
+
 \subsection{与字段裁剪的组合效果}
 
 第 5.4 节表明删除 \texttt{IP} 字段可减少 87.1\% 的参数而精度不降。一个自然的问题是：
