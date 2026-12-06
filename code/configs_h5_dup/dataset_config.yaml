@@ -1,0 +1,42 @@
+ml1m_u80:
+    data_format: h5
+    data_root: /tmp/
+    train_data: /tmp/ml1m_u80/train.h5
+    valid_data: /tmp/ml1m_u80/valid.h5
+    test_data: /tmp/ml1m_u80/test.h5
+    min_categr_count: 2
+ml1m_d10:
+    data_format: h5
+    data_root: /tmp/
+    train_data: /tmp/ml1m_d10/train.h5
+    valid_data: /tmp/ml1m_d10/valid.h5
+    test_data: /tmp/ml1m_d10/test.h5
+    min_categr_count: 2
+ml1m_d30:
+    data_format: h5
+    data_root: /tmp/
+    train_data: /tmp/ml1m_d30/train.h5
+    valid_data: /tmp/ml1m_d30/valid.h5
+    test_data: /tmp/ml1m_d30/test.h5
+    min_categr_count: 2
+ml1m_boot:
+    data_format: h5
+    data_root: /tmp/
+    train_data: /tmp/ml1m_boot/train.h5
+    valid_data: /tmp/ml1m_boot/valid.h5
+    test_data: /tmp/ml1m_boot/test.h5
+    min_categr_count: 2
+ml1m_dupU:
+    data_format: h5
+    data_root: /tmp/
+    train_data: /tmp/ml1m_dupU/train.h5
+    valid_data: /tmp/ml1m_dupU/valid.h5
+    test_data: /tmp/ml1m_dupU/test.h5
+    min_categr_count: 2
+ml1m_dupR:
+    data_format: h5
+    data_root: /tmp/
+    train_data: /tmp/ml1m_dupR/train.h5
+    valid_data: /tmp/ml1m_dupR/valid.h5
+    test_data: /tmp/ml1m_dupR/test.h5
+    min_categr_count: 2

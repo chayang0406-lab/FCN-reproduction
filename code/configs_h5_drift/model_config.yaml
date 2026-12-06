@@ -154,3 +154,122 @@ ml1m_d30:
     monitor_mode: 'max'
 
 # 完全照抄仓库 FCNv2_KKBox_csv
+ml1m_dupU:
+
+    model: FCNv1
+    dataset_id: ml1m_dupU
+    loss: binary_crossentropy
+    metrics: ['logloss', 'AUC']
+    task: binary_classification
+    optimizer: adam
+    learning_rate: 1.e-3
+    embedding_regularizer: 5.0e-4
+    net_regularizer: 0
+    batch_size: 4096
+    embedding_dim: 16
+    exp_num_layers: 4
+    lin_num_layers: 4
+    net_dropout: 0.2
+    batch_norm: True
+    num_heads: 1
+    epochs: 30
+    seed: 2025
+    monitor: {'AUC': 1, 'logloss': 0}
+    monitor_mode: 'max'
+
+# 完全照抄仓库 FCNv2_KKBox_csv
+ml1m_dupR:
+
+    model: FCNv1
+    dataset_id: ml1m_dupR
+    loss: binary_crossentropy
+    metrics: ['logloss', 'AUC']
+    task: binary_classification
+    optimizer: adam
+    learning_rate: 1.e-3
+    embedding_regularizer: 5.0e-4
+    net_regularizer: 0
+    batch_size: 4096
+    embedding_dim: 16
+    exp_num_layers: 4
+    lin_num_layers: 4
+    net_dropout: 0.2
+    batch_norm: True
+    num_heads: 1
+    epochs: 30
+    seed: 2025
+    monitor: {'AUC': 1, 'logloss': 0}
+    monitor_mode: 'max'
+
+# 完全照抄仓库 FCNv2_KKBox_csv
+ml1m_dupU_s2026:
+
+    model: FCNv1
+    dataset_id: ml1m_dupU
+    loss: binary_crossentropy
+    metrics: ['logloss', 'AUC']
+    task: binary_classification
+    optimizer: adam
+    learning_rate: 1.e-3
+    embedding_regularizer: 5.0e-4
+    net_regularizer: 0
+    batch_size: 4096
+    embedding_dim: 16
+    exp_num_layers: 4
+    lin_num_layers: 4
+    net_dropout: 0.2
+    batch_norm: True
+    num_heads: 1
+    epochs: 30
+    seed: 2026
+    monitor: {'AUC': 1, 'logloss': 0}
+    monitor_mode: 'max'
+
+# 完全照抄仓库 FCNv2_KKBox_csvml1m_dupR_s2026:
+
+    model: FCNv1
+    dataset_id: ml1m_dupR
+    loss: binary_crossentropy
+    metrics: ['logloss', 'AUC']
+    task: binary_classification
+    optimizer: adam
+    learning_rate: 1.e-3
+    embedding_regularizer: 5.0e-4
+    net_regularizer: 0
+    batch_size: 4096
+    embedding_dim: 16
+    exp_num_layers: 4
+    lin_num_layers: 4
+    net_dropout: 0.2
+    batch_norm: True
+    num_heads: 1
+    epochs: 30
+    seed: 2026
+    monitor: {'AUC': 1, 'logloss': 0}
+    monitor_mode: 'max'
+
+# 完全照抄仓库 FCNv2_KKBox_csv
+ml1m_dupR_s2026:
+
+    model: FCNv1
+    dataset_id: ml1m_dupR
+    loss: binary_crossentropy
+    metrics: ['logloss', 'AUC']
+    task: binary_classification
+    optimizer: adam
+    learning_rate: 1.e-3
+    embedding_regularizer: 5.0e-4
+    net_regularizer: 0
+    batch_size: 4096
+    embedding_dim: 16
+    exp_num_layers: 4
+    lin_num_layers: 4
+    net_dropout: 0.2
+    batch_norm: True
+    num_heads: 1
+    epochs: 30
+    seed: 2026
+    monitor: {'AUC': 1, 'logloss': 0}
+    monitor_mode: 'max'
+
+# 完全照抄仓库 FCNv2_KKBox_csv
