@@ -14,19 +14,23 @@ from .FCNv1 import FCNv1
 
 
 class FCNv1FieldDrop(FCNv1):
-    def __init__(self, feature_map, field_drop_prob=0.0, **kwargs):
+    def __init__(self, feature_map, field_drop_prob=0.0, field_drop_until_step=0, **kwargs):
         super(FCNv1FieldDrop, self).__init__(feature_map, **kwargs)
         self.field_drop_prob = float(field_drop_prob)
+        # >0 表示只在前 field_drop_until_step 个训练步做丢弃，之后用干净数据微调
+        self.field_drop_until_step = int(field_drop_until_step)
+        self._train_step = 0
         self.model_to_device()
 
     def forward(self, inputs):
         X = self.get_inputs(inputs)
         if self.training and self.field_drop_prob > 0:
-            dropped = []
-            for k in list(X.keys()):
-                if torch.rand(1).item() < self.field_drop_prob:
-                    X[k] = torch.zeros_like(X[k])
-                    dropped.append(k)
+            self._train_step += 1
+            active = (self.field_drop_until_step <= 0) or (self._train_step <= self.field_drop_until_step)
+            if active:
+                for k in list(X.keys()):
+                    if torch.rand(1).item() < self.field_drop_prob:
+                        X[k] = torch.zeros_like(X[k])
         feature_emb = self.embedding_layer(X)
         ecn_logit = self.ECN(feature_emb).mean(dim=1)
         lcn_logit = self.LCN(feature_emb).mean(dim=1)

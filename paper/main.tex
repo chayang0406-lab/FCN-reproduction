@@ -1370,25 +1370,36 @@ $\mathrm{SE}\propto n^{-1/2}$ 外推达到 80\% 检验功效所需的样本量
   \label{tab:field-drop}
   \zihao{5}
   \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.4cm}>{\centering\arraybackslash}p{3.4cm}}
+  \begin{tabular}{>{\centering\arraybackslash}p{3.4cm}>{\centering\arraybackslash}p{2.8cm}>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.0cm}}
     \toprule
-    \textbf{丢弃概率 $p$} & \textbf{完整特征 AUC} & \textbf{缺 slotid 的降幅} & \textbf{缺 useragent 的降幅} \\
+    \textbf{配置} & \textbf{完整特征 AUC} & \textbf{缺 slotid 的降幅} & \textbf{缺 useragent 的降幅} \\
     \midrule
-    0（基线） & 0.783955 & 0.0647 & 0.0302 \\
-    \textbf{0.1} & \textbf{0.783235}（$-0.0007$） & \textbf{0.0307}（$-53\%$） & \textbf{0.0198}（$-34\%$） \\
-    0.2 & 0.780396（$-0.0036$） & 0.0239（$-63\%$） & 0.0184（$-39\%$） \\
+    不做丢弃（基线） & 0.783955 & 0.0647 & 0.0302 \\
+    $p=0.1$ 恒定丢弃 & 0.783235（$-0.0007$） & 0.0307（$-53\%$） & 0.0198（$-34\%$） \\
+    $p=0.2$ 恒定丢弃 & 0.780396（$-0.0036$） & 0.0239（$-63\%$） & 0.0184（$-39\%$） \\
+    \textbf{$p=0.1$ + 后段微调} & \textbf{0.784378}（$+0.0004$） & \textbf{0.0336}（$-48\%$） & \textbf{0.0221}（$-27\%$） \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\textbf{结论}：
+\textbf{恒定丢弃的两个档位}：
 
-1. $p=0.1$ 时，完整特征 AUC 仅下降 $7\times10^{-4}$，三个种子配对差为 $-0.0019$、$-0.0005$、$+0.0002$，
-   $t=-1.19$（$df=2$），\textbf{统计上不显著}；而缺 \texttt{slotid} 时的降幅从 0.0647 降到 0.0307，
-   缺 \texttt{useragent} 时从 0.0302 降到 0.0198，\textbf{三个种子方向一致}。
-2. $p=0.2$ 进一步改善鲁棒性（0.0239 / 0.0184），但完整特征下降 $3.6\times10^{-3}$，
-   边际收益明显递减，\textbf{不建议}。
-3. 因此推荐 \textbf{$p=0.1$}：用一个统计上不显著的精度代价，换取缺失场景下降幅减半。
+1. $p=0.1$ 时，完整特征 AUC 下降 $7\times10^{-4}$（三个种子配对差 $-0.0019$、$-0.0005$、$+0.0002$，
+   $t=-1.19$，不显著）；缺 \texttt{slotid} 的降幅从 0.0647 降到 0.0307，缺 \texttt{useragent}
+   从 0.0302 降到 0.0198，三个种子方向一致。
+2. $p=0.2$ 进一步改善鲁棒性（0.0239 / 0.0184），但完整特征下降 $3.6\times10^{-3}$，边际收益递减。
+
+\textbf{课程式丢弃（先丢弃、后微调）}：
+
+恒定丢弃的精度损失来自"始终在损坏数据上训练"。为此把丢弃限制在前 45,000 个训练步
+（约 12 个 epoch，占总训练步数的 63\%），之后关闭丢弃、用完整特征微调剩余轮次，
+使 OOV 嵌入保持被训练过的状态，同时让模型在干净数据上收敛。
+
+结果见上表末行：\textbf{完整特征 AUC 回到 0.784378，略高于基线（$+4\times10^{-4}$，在种子噪声内）}，
+而缺 \texttt{slotid} 的降幅仍为 0.0336（相对基线 $-48\%$）、缺 \texttt{useragent} 为 0.0221（$-27\%$）。
+
+\textbf{推荐配置}：$p=0.1$ 且在前 63\% 的训练步后关闭丢弃。
+它在不付出可测精度代价的前提下，把上游字段故障时的 AUC 降幅近乎减半。
 
 这一改进直接对应 6.3 节识别出的工程风险：在不更换模型结构、不改变推理逻辑的前提下，
 使模型在上游字段故障时的退化幅度从"灾难性"（AUC 掉 0.06）降到"可接受"（掉 0.03）。
