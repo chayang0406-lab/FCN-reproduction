@@ -1413,6 +1413,42 @@ $\mathrm{SE}\propto n^{-1/2}$ 外推达到 80\% 检验功效所需的样本量
 这一改进直接对应 6.3 节识别出的工程风险：在不更换模型结构、不改变推理逻辑的前提下，
 使模型在上游字段故障时的退化幅度从"灾难性"（AUC 掉 0.06）降到"可接受"（掉 0.03）。
 
+\subsection{与字段裁剪的组合效果}
+
+第 5.4 节表明删除 \texttt{IP} 字段可减少 87.1\% 的参数而精度不降。一个自然的问题是：
+\textbf{在已裁剪的模型上，字段丢弃是否仍然有效？}
+
+实验在去掉 \texttt{IP} 的数据上重复课程式丢弃（$p=0.1$，前 45,000 步）：
+
+\begin{table}[htbp]
+  \centering
+  \caption{字段裁剪与字段丢弃的组合效果（iPinYou）}
+  \label{tab:combo}
+  \zihao{5}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{4.4cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.8cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.6cm}}
+    \toprule
+    \textbf{配置} & \textbf{参数量} & \textbf{完整 AUC} & \textbf{缺 slotid} & \textbf{缺 useragent} \\
+    \midrule
+    完整特征（5 种子） & 21,537,982 & 0.783214 & 0.0647 & 0.0302 \\
+    完整特征 + 丢弃（5 种子） & 21,537,982 & 0.784075 & 0.0327 & 0.0217 \\
+    删除 IP（5 种子） & \textbf{2,772,894} & 0.782810 & 0.0601 & 0.0289 \\
+    \textbf{删除 IP + 丢弃（2 种子）} & \textbf{2,772,894} & \textbf{0.784011} & \textbf{0.0383} & \textbf{0.0233} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+两项改进\textbf{可以叠加}：删除 \texttt{IP} 把参数量降到 1/7.8，叠加丢弃后
+完整特征 AUC 反而比未丢弃时高 $1.2\times10^{-3}$，缺 \texttt{slotid} 的降幅从 0.0601 降到 0.0383（$-36\%$）。
+
+但组合后的鲁棒性略弱于"保留 IP + 丢弃"（0.0383 对 0.0327）：去掉一个字段后，
+模型在故障时可供兜底的信号也随之减少。这构成一个明确的部署权衡：
+
+\begin{itemize}
+  \item 若\textbf{内存/体积是主要约束}：删除 \texttt{IP} + 丢弃，参数 2.77M，鲁棒性仍优于任何未丢弃的配置；
+  \item 若\textbf{线上稳定性是主要约束}：保留 \texttt{IP} + 丢弃，鲁棒性最好，代价是 7.8 倍的参数量。
+\end{itemize}
+
 \section{兴趣漂移：时间衰减加权的对照实验}
 
 广告系统中用户与物料的点击倾向随时间变化。第 6.4 节已表明，只用早期数据训练的模型在最新时段
