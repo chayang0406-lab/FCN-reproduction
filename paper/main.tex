@@ -1727,6 +1727,70 @@ AUC 衡量的是段内排序能力，若段内样本的点击率本就接近同�
    （合并 AUC 0.7375 明显高于两段各自的段内 AUC）；
 3. 若要在这些段上真正提升，需要\textbf{补充该段专属的特征}，而不是换模型或分群训练。
 
+\section{重训稳定性：策略会不会因随机种子而抖动}
+
+模型按周期重训。即使配置完全相同，随机种子不同也会让排序发生变化，
+进而导致流量分配与出价决策抖动。这在运营上意味着"每次重训都要重新适应"。
+
+本节用同配置的 5 个随机种子（2024--2028）在 80 万测试样本上度量两两之间的差异。
+
+\begin{table}[htbp]
+  \centering
+  \caption{同配置不同种子之间的策略一致性（iPinYou，10 对比较）}
+  \label{tab:stability}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{4.6cm}>{\centering\arraybackslash}p{3.2cm}>{\centering\arraybackslash}p{3.2cm}}
+    \toprule
+    \textbf{指标} & \textbf{均值} & \textbf{最差} \\
+    \midrule
+    Spearman 秩相关 & 0.989 & 0.978 \\
+    Top-1\% 集合重合度 & 92.9\% & 88.0\% \\
+    Top-5\% 集合重合度 & 93.8\% & 90.3\% \\
+    Top-10\% 集合重合度 & 91.9\% & 88.7\% \\
+    决策翻转率（阈值 0.005） & 0.46\% & 0.71\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{结论一：策略层面相当稳定}。即使用户级 AUC 在种子间相差 $4\times10^{-3}$，
+Top-1\% 的流量仍有 92.9\% 被一致选中，只有 0.46\% 的投放决策发生翻转。
+
+\textbf{结论二：存在偶发异常种子}。种子 2027 与其余种子的 Top-1\% 重合度只有 88.0\%，
+其 AUC 也是五个种子中最低的（在当前 80 万子样本上为 0.776275）。
+这说明个别训练运行会明显偏离，属需要监控的异常，而非普遍现象。
+
+\subsection{种子集成是否值得}
+
+既然存在抖动，一个自然的做法是把多个种子的预测平均。实验直接比较：
+
+\begin{table}[htbp]
+  \centering
+  \caption{种子集成的效果（iPinYou，80 万测试样本）}
+  \label{tab:ensemble}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{4.8cm}>{\centering\arraybackslash}p{3.4cm}>{\centering\arraybackslash}p{3.4cm}}
+    \toprule
+    \textbf{配置} & \textbf{AUC} & \textbf{相对单模型均值} \\
+    \midrule
+    单模型均值（5 个） & $0.777548 \pm 0.001617$ & 基准 \\
+    单模型最优（选择后） & 0.780302 & $+0.0028$（含选择偏差） \\
+    2 种子集成（10 组均值） & 0.778070 & $+0.0005$ \\
+    3 种子集成（10 组均值） & 0.778243 & $+0.0007$ \\
+    \textbf{5 种子集成} & \textbf{0.778382} & $\mathbf{+0.0008}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{5 种子集成只比单模型均值高 $8\times10^{-4}$，小于种子标准差 $1.6\times10^{-3}$}，
+即提升落在噪声范围内；而推理成本是单模型的 5 倍。
+"单模型最优"看似更高，但那是在测试集上挑选种子得到的，含选择偏差，不能作为部署依据。
+
+\textbf{工程结论}：本数据规模下\textbf{不必为稳定性做种子集成}——单模型的策略抖动已经很小（0.46\%），
+集成的收益不足以抵消多倍的推理开销。更有效的做法是\textbf{监控异常种子}
+（如 2027 这类明显偏离的运行）并在重训后做一致性抽检。
+
 \section{本章小结}
 
 本章各项结论汇总于表~\ref{tab:deploy-summary}。
