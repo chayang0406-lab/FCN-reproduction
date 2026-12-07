@@ -1,0 +1,44 @@
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=1.5mm]}, line width=0.4pt,
+    block/.style={align=center,inner sep=4pt,minimum height=0.68cm},
+    stage/.style={font=\small\bfseries,anchor=west}]
+\definecolor{inputFill}{HTML}{DCE9F5}
+\definecolor{inputEdge}{HTML}{7E99B8}
+\definecolor{changeFill}{HTML}{F7E7D9}
+\definecolor{changeEdge}{HTML}{BE946E}
+\definecolor{outputFill}{HTML}{DDEEE3}
+\definecolor{outputEdge}{HTML}{789987}
+
+\node[stage] at (0,0) {训练阶段};
+\node[block,draw=inputEdge,fill=inputFill,minimum width=4.18cm,minimum height=1.18cm]
+  (fields) at (2.10,-1.02) {完整输入字段\\\texttt{slotid}、\texttt{useragent}、IP 等};
+\node[block,draw=changeEdge,fill=changeFill,minimum width=4.18cm,minimum height=1.18cm]
+  (mask) at (7.15,-1.02) {以概率 $p$ 独立选择字段\\选中字段整列替换为 OOV};
+\node[block,draw=outputEdge,fill=outputFill,minimum width=4.18cm,minimum height=1.18cm]
+  (train) at (12.20,-1.02) {训练 FCN};
+\draw[->] (fields.east) -- (mask.west);
+\draw[->] (mask.east) -- (train.west);
+
+\node[block,draw=gray!60,fill=black!5,minimum width=4.18cm,minimum height=1.63cm]
+  at (2.10,-2.64) {不遮蔽\\对照组};
+\node[block,draw=gray!60,fill=black!5,minimum width=4.18cm,minimum height=1.63cm]
+  at (7.15,-2.64) {全程遮蔽\\$p=0.1$ 或 $0.2$};
+\node[block,draw=gray!60,fill=black!5,minimum width=4.18cm,minimum height=1.63cm]
+  at (12.20,-2.64) {分阶段训练\\前 45,000 步以 $p=0.1$ 遮蔽\\随后用完整字段微调};
+\draw[densely dotted,gray] (0,-3.72) -- (14.30,-3.72);
+
+\node[stage] at (0,-4.14) {推理阶段};
+\node[block,draw=inputEdge,fill=inputFill,minimum width=4.18cm,minimum height=0.83cm]
+  (complete) at (2.10,-4.95) {完整输入};
+\node[block,draw=inputEdge,fill=inputFill,minimum width=4.18cm,minimum height=0.83cm]
+  (missing) at (2.10,-6.10) {关键字段缺失（如 \texttt{slotid}）};
+\node[block,draw=outputEdge,fill=outputFill,minimum width=4.18cm,minimum height=1.98cm]
+  (predict) at (7.15,-5.525) {同一已训练 FCN\\推理时关闭随机遮蔽};
+\node[block,draw=gray!60,fill=black!5,minimum width=4.18cm,minimum height=1.98cm]
+  (auc) at (12.20,-5.525) {完整输入 AUC\\字段缺失时 AUC\\AUC 下降幅度};
+
+\coordinate (join) at (4.62,-5.525);
+\draw (complete.east) -| (join);
+\draw (missing.east) -| (join);
+\draw[->] (join) -- (predict.west);
+\draw[->] (predict.east) -- node[above,font=\scriptsize] {$\hat p$} (auc.west);
+\end{tikzpicture}

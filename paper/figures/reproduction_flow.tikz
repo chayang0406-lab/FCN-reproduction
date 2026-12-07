@@ -1,0 +1,32 @@
+%% 图 3-1 FCN 模型复现实验流程
+\begin{tikzpicture}[font=\footnotesize,
+    >={Stealth[length=1.5mm]},
+    line width=0.4pt,
+    stage/.style={font=\small\bfseries},
+    block/.style={align=center, minimum width=3.05cm,
+                  minimum height=1.58cm, inner sep=3pt}]
+
+\definecolor{fillA}{HTML}{E4EEF9}
+\definecolor{fillB}{HTML}{FAEADC}
+\definecolor{edgeA}{HTML}{7E99B8}
+\definecolor{edgeB}{HTML}{BE946E}
+
+\node[stage] at (1.60,1.25) {数据准备};
+\node[stage] at (5.35,1.25) {配置核对};
+\node[stage] at (9.10,1.25) {训练与选模};
+\node[stage] at (12.85,1.25) {结果比较};
+
+\node[block,draw=edgeA,fill=fillA] (data) at (1.60,0)
+  {读取数据与特征映射\\核对字段和词表};
+\node[block,draw=edgeA,fill=fillA] (config) at (5.35,0)
+  {沿用公开训练配置\\核对交叉层与参数量};
+\node[block,draw=edgeB,fill=fillB] (training) at (9.10,0)
+  {在训练集上训练\\按验证集 AUC 早停\\保留最佳模型};
+\node[block,draw=edgeB,fill=fillB] (result) at (12.85,0)
+  {计算验证与测试指标\\汇总多种子结果\\与已有记录对照};
+
+\draw[->] (data.east) -- (config.west);
+\draw[->] (config.east) -- (training.west);
+\draw[->] (training.east) -- (result.west);
+
+\end{tikzpicture}

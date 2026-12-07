@@ -1,0 +1,618 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="417.6pt" height="183.6pt" viewBox="0 0 417.6 183.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-07T18:41:41.567043</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 183.6 
+L 417.6 183.6 
+L 417.6 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 33.62399 154.37601 
+L 203.657963 154.37601 
+L 203.657963 16.74024 
+L 33.62399 16.74024 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m5a53acec49" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.6"/>
+      </defs>
+      <g>
+       <use xlink:href="#m5a53acec49" x="41.352807" y="154.37601" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="41.352807" y="167.39601" transform="rotate(-0 41.352807 167.39601)">0.0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m5a53acec49" x="72.268075" y="154.37601" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="72.268075" y="167.39601" transform="rotate(-0 72.268075 167.39601)">0.2</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m5a53acec49" x="103.183343" y="154.37601" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="103.183343" y="167.39601" transform="rotate(-0 103.183343 167.39601)">0.4</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m5a53acec49" x="134.09861" y="154.37601" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="134.09861" y="167.39601" transform="rotate(-0 134.09861 167.39601)">0.6</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#m5a53acec49" x="165.013878" y="154.37601" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="165.013878" y="167.39601" transform="rotate(-0 165.013878 167.39601)">0.8</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m5a53acec49" x="195.929146" y="154.37601" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="195.929146" y="167.39601" transform="rotate(-0 195.929146 167.39601)">1.0</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 8px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="118.640977" y="179.25601" transform="rotate(-0 118.640977 179.25601)">归一化时间秩（早 → 近）</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <path d="M 33.62399 138.285945 
+L 203.657963 138.285945 
+" clip-path="url(#p7344a01c28)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <defs>
+       <path id="m45ff53ad57" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.6"/>
+      </defs>
+      <g>
+       <use xlink:href="#m45ff53ad57" x="33.62399" y="138.285945" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="26.62399" y="141.295945" transform="rotate(-0 26.62399 141.295945)">2.5</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_9">
+      <path d="M 33.62399 121.896122 
+L 203.657963 121.896122 
+" clip-path="url(#p7344a01c28)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="33.62399" y="121.896122" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="26.62399" y="124.906122" transform="rotate(-0 26.62399 124.906122)">5.0</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_11">
+      <path d="M 33.62399 105.506299 
+L 203.657963 105.506299 
+" clip-path="url(#p7344a01c28)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="33.62399" y="105.506299" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="26.62399" y="108.516299" transform="rotate(-0 26.62399 108.516299)">7.5</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_13">
+      <path d="M 33.62399 89.116477 
+L 203.657963 89.116477 
+" clip-path="url(#p7344a01c28)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="33.62399" y="89.116477" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="26.62399" y="92.126477" transform="rotate(-0 26.62399 92.126477)">10.0</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_15">
+      <path d="M 33.62399 72.726654 
+L 203.657963 72.726654 
+" clip-path="url(#p7344a01c28)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="33.62399" y="72.726654" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="26.62399" y="75.736654" transform="rotate(-0 26.62399 75.736654)">12.5</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_17">
+      <path d="M 33.62399 56.336831 
+L 203.657963 56.336831 
+" clip-path="url(#p7344a01c28)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="33.62399" y="56.336831" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="26.62399" y="59.346831" transform="rotate(-0 26.62399 59.346831)">15.0</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_19">
+      <path d="M 33.62399 39.947008 
+L 203.657963 39.947008 
+" clip-path="url(#p7344a01c28)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="33.62399" y="39.947008" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_14">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="26.62399" y="42.957008" transform="rotate(-0 26.62399 42.957008)">17.5</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_21">
+      <path d="M 33.62399 23.557185 
+L 203.657963 23.557185 
+" clip-path="url(#p7344a01c28)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="33.62399" y="23.557185" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_15">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="26.62399" y="26.567185" transform="rotate(-0 26.62399 26.567185)">20.0</text>
+     </g>
+    </g>
+    <g id="text_16">
+     <!-- 未归一化权重 $w$ -->
+     <g transform="translate(9.88024 113.238125) rotate(-90)">
+      <text>
+       <tspan x="0" y="-0.703125" style="font-size: 8px; font-family: 'Songti SC'">未</tspan>
+       <tspan x="7.999893" y="-0.703125" style="font-size: 8px; font-family: 'Songti SC'">归</tspan>
+       <tspan x="15.999786" y="-0.703125" style="font-size: 8px; font-family: 'Songti SC'">一</tspan>
+       <tspan x="23.99968" y="-0.703125" style="font-size: 8px; font-family: 'Songti SC'">化</tspan>
+       <tspan x="31.999573" y="-0.703125" style="font-size: 8px; font-family: 'Songti SC'">权</tspan>
+       <tspan x="39.999466" y="-0.703125" style="font-size: 8px; font-family: 'Songti SC'">重</tspan>
+       <tspan x="47.999359" y="-0.703125" style="font-size: 8px; font-family: 'Songti SC'"> </tspan>
+       <tspan x="49.999329" y="-0.703125" style="font-style: italic; font-size: 8px; font-family: 'STIXGeneral'">w</tspan>
+      </text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_23">
+    <path d="M 41.352807 148.119839 
+L 195.929146 148.119839 
+L 195.929146 148.119839 
+" clip-path="url(#p7344a01c28)" style="fill: none; stroke: #667e94; stroke-width: 1.25; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_24">
+    <path d="M 41.352807 148.119839 
+L 69.176548 146.826896 
+L 94.681644 145.418862 
+L 117.868095 143.920778 
+L 139.508782 142.304584 
+L 159.603706 140.587113 
+L 178.925749 138.71123 
+L 195.929146 136.854905 
+L 195.929146 136.854905 
+" clip-path="url(#p7344a01c28)" style="fill: none; stroke: #518bb3; stroke-width: 1.25; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_25">
+    <path d="M 41.352807 148.119839 
+L 50.627387 146.826896 
+L 59.129086 145.418862 
+L 66.857903 143.920778 
+L 73.813838 142.366286 
+L 80.769773 140.587113 
+L 86.952827 138.790854 
+L 93.135881 136.765577 
+L 98.546052 134.782729 
+L 103.956224 132.580359 
+L 109.366396 130.134163 
+L 114.776568 127.417146 
+L 119.413858 124.850085 
+L 124.051148 122.041273 
+L 128.688439 118.967943 
+L 133.325729 115.605184 
+L 137.963019 111.92574 
+L 141.827427 108.59619 
+L 145.691836 105.007321 
+L 149.556244 101.138937 
+L 153.420653 96.969266 
+L 157.285061 92.474844 
+L 161.14947 87.630378 
+L 165.013878 82.408605 
+L 168.878287 76.780138 
+L 172.742695 70.713303 
+L 176.607104 64.173958 
+L 180.471512 57.125301 
+L 184.335921 49.527666 
+L 188.200329 41.338295 
+L 192.064738 32.511103 
+L 195.929146 22.996411 
+L 195.929146 22.996411 
+" clip-path="url(#p7344a01c28)" style="fill: none; stroke: #57967f; stroke-width: 1.25; stroke-linecap: square"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 33.62399 154.37601 
+L 33.62399 16.74024 
+" style="fill: none; stroke: #657583; stroke-width: 0.65; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 33.62399 154.37601 
+L 203.657963 154.37601 
+" style="fill: none; stroke: #657583; stroke-width: 0.65; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 9px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="118.640977" y="10.74024" transform="rotate(-0 118.640977 10.74024)">(a) 指数采样权重</text>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_26">
+     <path d="M 39.92399 26.61024 
+L 46.92399 26.61024 
+L 53.92399 26.61024 
+" style="fill: none; stroke: #667e94; stroke-width: 1.25; stroke-linecap: square"/>
+    </g>
+    <g id="text_18">
+     <!-- $\lambda=0$ -->
+     <g transform="translate(59.52399 29.06024)">
+      <text>
+       <tspan x="0" y="-0.25" style="font-style: italic; font-size: 7px; font-family: 'STIXGeneral'">λ</tspan>
+       <tspan x="4.605994" y="-0.25" style="font-size: 7px; font-family: 'STIXGeneral'">=</tspan>
+       <tspan x="10.800977" y="-0.25" style="font-size: 7px; font-family: 'STIXGeneral'">0</tspan>
+      </text>
+     </g>
+    </g>
+    <g id="line2d_27">
+     <path d="M 39.92399 37.11024 
+L 46.92399 37.11024 
+L 53.92399 37.11024 
+" style="fill: none; stroke: #518bb3; stroke-width: 1.25; stroke-linecap: square"/>
+    </g>
+    <g id="text_19">
+     <!-- $\lambda=1$ -->
+     <g transform="translate(59.52399 39.56024)">
+      <text>
+       <tspan x="0" y="-0.25" style="font-style: italic; font-size: 7px; font-family: 'STIXGeneral'">λ</tspan>
+       <tspan x="4.605994" y="-0.25" style="font-size: 7px; font-family: 'STIXGeneral'">=</tspan>
+       <tspan x="10.800977" y="-0.25" style="font-size: 7px; font-family: 'STIXGeneral'">1</tspan>
+      </text>
+     </g>
+    </g>
+    <g id="line2d_28">
+     <path d="M 39.92399 47.61024 
+L 46.92399 47.61024 
+L 53.92399 47.61024 
+" style="fill: none; stroke: #57967f; stroke-width: 1.25; stroke-linecap: square"/>
+    </g>
+    <g id="text_20">
+     <!-- $\lambda=3$ -->
+     <g transform="translate(59.52399 50.06024)">
+      <text>
+       <tspan x="0" y="-0.25" style="font-style: italic; font-size: 7px; font-family: 'STIXGeneral'">λ</tspan>
+       <tspan x="4.605994" y="-0.25" style="font-size: 7px; font-family: 'STIXGeneral'">=</tspan>
+       <tspan x="10.800977" y="-0.25" style="font-size: 7px; font-family: 'STIXGeneral'">3</tspan>
+      </text>
+     </g>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_5">
+    <path d="M 244.565787 154.37601 
+L 414.59976 154.37601 
+L 414.59976 16.74024 
+L 244.565787 16.74024 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_7">
+     <g id="line2d_29">
+      <g>
+       <use xlink:href="#m5a53acec49" x="265.531804" y="154.37601" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_21">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(255.031804 167.90001)">全历史</text>
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(258.531804 176.089573)">等权</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_30">
+      <g>
+       <use xlink:href="#m5a53acec49" x="308.23245" y="154.37601" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_22">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(301.23245 167.90001)">等权</text>
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(297.73245 176.15301)">重采样</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_31">
+      <g>
+       <use xlink:href="#m5a53acec49" x="350.933097" y="154.37601" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_23">
+      <!-- $\lambda=1$ -->
+      <g transform="translate(343.758097 167.39601)">
+       <text>
+        <tspan x="0" y="-0.25" style="font-style: italic; font-size: 7px; font-family: 'STIXGeneral'">λ</tspan>
+        <tspan x="4.605994" y="-0.25" style="font-size: 7px; font-family: 'STIXGeneral'">=</tspan>
+        <tspan x="10.800977" y="-0.25" style="font-size: 7px; font-family: 'STIXGeneral'">1</tspan>
+       </text>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_32">
+      <g>
+       <use xlink:href="#m5a53acec49" x="393.633743" y="154.37601" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_24">
+      <!-- $\lambda=3$ -->
+      <g transform="translate(386.458743 167.39601)">
+       <text>
+        <tspan x="0" y="-0.25" style="font-style: italic; font-size: 7px; font-family: 'STIXGeneral'">λ</tspan>
+        <tspan x="4.605994" y="-0.25" style="font-size: 7px; font-family: 'STIXGeneral'">=</tspan>
+        <tspan x="10.800977" y="-0.25" style="font-size: 7px; font-family: 'STIXGeneral'">3</tspan>
+       </text>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_9">
+     <g id="line2d_33">
+      <path d="M 244.565787 154.37601 
+L 414.59976 154.37601 
+" clip-path="url(#pdbf288efca)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_34">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="244.565787" y="154.37601" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_25">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="237.565787" y="157.38601" transform="rotate(-0 237.565787 157.38601)">0%</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_35">
+      <path d="M 244.565787 131.812769 
+L 414.59976 131.812769 
+" clip-path="url(#pdbf288efca)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_36">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="244.565787" y="131.812769" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_26">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="237.565787" y="134.822769" transform="rotate(-0 237.565787 134.822769)">20%</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_37">
+      <path d="M 244.565787 109.249528 
+L 414.59976 109.249528 
+" clip-path="url(#pdbf288efca)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_38">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="244.565787" y="109.249528" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_27">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="237.565787" y="112.259528" transform="rotate(-0 237.565787 112.259528)">40%</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_39">
+      <path d="M 244.565787 86.686287 
+L 414.59976 86.686287 
+" clip-path="url(#pdbf288efca)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_40">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="244.565787" y="86.686287" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_28">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="237.565787" y="89.696287" transform="rotate(-0 237.565787 89.696287)">60%</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_41">
+      <path d="M 244.565787 64.123046 
+L 414.59976 64.123046 
+" clip-path="url(#pdbf288efca)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_42">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="244.565787" y="64.123046" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_29">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="237.565787" y="67.133046" transform="rotate(-0 237.565787 67.133046)">80%</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_43">
+      <path d="M 244.565787 41.559805 
+L 414.59976 41.559805 
+" clip-path="url(#pdbf288efca)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_44">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="244.565787" y="41.559805" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_30">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="237.565787" y="44.569805" transform="rotate(-0 237.565787 44.569805)">100%</text>
+     </g>
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_45">
+      <path d="M 244.565787 18.996564 
+L 414.59976 18.996564 
+" clip-path="url(#pdbf288efca)" style="fill: none; stroke: #dde5ec; stroke-width: 0.55; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_46">
+      <g>
+       <use xlink:href="#m45ff53ad57" x="244.565787" y="18.996564" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_31">
+      <text style="font-size: 7px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: end" x="237.565787" y="22.006564" transform="rotate(-0 237.565787 22.006564)">120%</text>
+     </g>
+    </g>
+    <g id="text_32">
+     <text style="font-size: 8px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="216.538443" y="85.558125" transform="rotate(-90 216.538443 85.558125)">不同样本覆盖率</text>
+    </g>
+   </g>
+   <g id="patch_6">
+    <path d="M 252.294604 154.37601 
+L 278.769004 154.37601 
+L 278.769004 41.559805 
+L 252.294604 41.559805 
+z
+" clip-path="url(#pdbf288efca)" style="fill: #667e94; opacity: 0.82"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 294.99525 154.37601 
+L 321.469651 154.37601 
+L 321.469651 83.175644 
+L 294.99525 83.175644 
+z
+" clip-path="url(#pdbf288efca)" style="fill: #be8153; opacity: 0.82"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 337.695896 154.37601 
+L 364.170297 154.37601 
+L 364.170297 84.810291 
+L 337.695896 84.810291 
+z
+" clip-path="url(#pdbf288efca)" style="fill: #518bb3; opacity: 0.82"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 380.396542 154.37601 
+L 406.870943 154.37601 
+L 406.870943 94.794839 
+L 380.396542 94.794839 
+z
+" clip-path="url(#pdbf288efca)" style="fill: #57967f; opacity: 0.82"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 244.565787 154.37601 
+L 244.565787 16.74024 
+" style="fill: none; stroke: #657583; stroke-width: 0.65; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 244.565787 154.37601 
+L 414.59976 154.37601 
+" style="fill: none; stroke: #657583; stroke-width: 0.65; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 6.8px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(255.609648 30.082681)">100.0%</text>
+    <text style="font-size: 6.8px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(255.218117 37.861881)">800,167</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 6.8px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(297.994732 71.500895)">约 63%</text>
+    <text style="font-size: 6.8px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(297.918763 79.47772)">505,000</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 6.8px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(342.605753 73.333167)">61.7%</text>
+    <text style="font-size: 6.8px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(340.619409 81.112367)">493,406</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 6.8px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(385.306399 83.317714)">52.8%</text>
+    <text style="font-size: 6.8px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(383.320055 91.096914)">422,589</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 9px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="329.582773" y="10.74024" transform="rotate(-0 329.582773 10.74024)">(b) 不同样本覆盖率</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p7344a01c28">
+   <rect x="33.62399" y="16.74024" width="170.033973" height="137.63577"/>
+  </clipPath>
+  <clipPath id="pdbf288efca">
+   <rect x="244.565787" y="16.74024" width="170.033973" height="137.63577"/>
+  </clipPath>
+ </defs>
+</svg>

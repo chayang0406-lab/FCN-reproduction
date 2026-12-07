@@ -8,8 +8,13 @@
 
 %% ---------- 页面（沿用数模模板：上 30 下 25 左右 31.7 mm） ----------
 %% SimSun/SimHei 无真粗体，用伪粗体保证加粗效果
-\setCJKfamilyfont{zhsong}[AutoFakeBold=2.5]{SimSun}
-\setCJKfamilyfont{zhhei}[AutoFakeBold=2.5]{SimHei}
+%% 跨平台：按系统字体文件是否存在判断平台，避免直接探测缺失字体导致报错
+%% macOS 存在 Songti.ttc；Windows 无此路径，使用 SimSun/SimHei
+\IfFileExists{/System/Library/Fonts/Supplemental/Songti.ttc}
+  {\setCJKfamilyfont{zhsong}[AutoFakeBold=2.5]{Songti SC}
+   \setCJKfamilyfont{zhhei}[AutoFakeBold=2.5]{Heiti SC}}
+  {\setCJKfamilyfont{zhsong}[AutoFakeBold=2.5]{SimSun}
+   \setCJKfamilyfont{zhhei}[AutoFakeBold=2.5]{SimHei}}
 
 \RequirePackage[a4paper,top=30mm,bottom=25mm,left=31.7mm,right=31.7mm,
                 headsep=8mm,headheight=15pt]{geometry}

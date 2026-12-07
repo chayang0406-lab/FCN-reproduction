@@ -1,0 +1,48 @@
+\begin{tikzpicture}[font=\footnotesize, line width=0.45pt]
+\definecolor{seriesA}{HTML}{6588AA}
+\definecolor{seriesB}{HTML}{C08B69}
+\definecolor{lightA}{HTML}{DCE9F5}
+\draw[gray!25] (0,0.3600) -- (11,0.3600);
+\node[left] at (0,0.3600) {0};
+\draw[gray!25] (0,1.1600) -- (11,1.1600);
+\node[left] at (0,1.1600) {4};
+\draw[gray!25] (0,1.9600) -- (11,1.9600);
+\node[left] at (0,1.9600) {8};
+\draw[gray!25] (0,2.7600) -- (11,2.7600);
+\node[left] at (0,2.7600) {12};
+\draw[gray!25] (0,3.5600) -- (11,3.5600);
+\node[left] at (0,3.5600) {16};
+\draw[dashed,gray] (0,.36) -- (11,.36);
+\draw[seriesA] (1.0,0.4448) -- (1.0,0.8490);
+\draw[seriesA] (0.89,0.4448) -- (1.11,0.4448);
+\draw[seriesA] (0.89,0.8490) -- (1.11,0.8490);
+\fill[seriesA] (1.0,0.6820) circle[radius=2.1pt];
+\node[below] at (1.0,0) {100};
+\draw[seriesB] (2.125,0.3456) -- (2.125,1.2306);
+\draw[seriesB] (2.015,0.3456) -- (2.235,0.3456);
+\draw[seriesB] (2.015,1.2306) -- (2.235,1.2306);
+\fill[seriesB] (2.125,0.8234) circle[radius=2.1pt];
+\node[below] at (2.125,0) {150};
+\draw[seriesA] (3.25,2.1018) -- (3.25,3.6348);
+\draw[seriesA] (3.14,2.1018) -- (3.36,2.1018);
+\draw[seriesA] (3.14,3.6348) -- (3.36,3.6348);
+\fill[seriesA] (3.25,2.8156) circle[radius=2.1pt];
+\node[below] at (3.25,0) {200};
+\draw[seriesB] (4.375,0.2654) -- (4.375,1.3442);
+\draw[seriesB] (4.265,0.2654) -- (4.485,0.2654);
+\draw[seriesB] (4.265,1.3442) -- (4.485,1.3442);
+\fill[seriesB] (4.375,0.8126) circle[radius=2.1pt];
+\node[below] at (4.375,0) {250};
+\draw[seriesA] (5.5,0.7826) -- (5.5,2.2236);
+\draw[seriesA] (5.39,0.7826) -- (5.61,0.7826);
+\draw[seriesA] (5.39,2.2236) -- (5.61,2.2236);
+\fill[seriesA] (5.5,1.3988) circle[radius=2.1pt];
+\node[below] at (5.5,0) {300};
+\draw[seriesB] (10.0,0.2744) -- (10.0,2.6312);
+\draw[seriesB] (9.89,0.2744) -- (10.11,0.2744);
+\draw[seriesB] (9.89,2.6312) -- (10.11,2.6312);
+\fill[seriesB] (10.0,1.5142) circle[radius=2.1pt];
+\node[below] at (10.0,0) {500};
+\node[above right] at (0,3.67) {收益差（千）};
+\node at (5.5,-.62) {价值成本比 $\rho$};
+\end{tikzpicture}

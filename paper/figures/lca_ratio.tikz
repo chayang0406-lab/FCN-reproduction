@@ -1,0 +1,47 @@
+%% 图 3-2 不同压缩率下的 LCA 投影与宽度恢复过程
+\begin{tikzpicture}[font=\footnotesize,
+    >={Stealth[length=1.5mm]},
+    line width=0.4pt,
+    stage/.style={font=\small\bfseries},
+    block/.style={align=center, minimum height=0.77cm, inner sep=3pt}]
+
+\definecolor{fillA}{HTML}{E4EEF9}
+\definecolor{fillB}{HTML}{FAEADC}
+\definecolor{edgeA}{HTML}{7E99B8}
+\definecolor{edgeB}{HTML}{BE946E}
+
+\node[stage] at (1.15,1.03) {压缩率};
+\node[stage] at (4.60,1.03) {投影与拼接};
+\node[stage] at (9.12,1.03) {宽度处理};
+\node[stage] at (13.15,1.03) {输出};
+
+\foreach \row/\ratio/\width/\operation in {
+  0/0.25/{拼接后 $2d<D$}/{重复并截取至 $D$ 维},
+  1/0.50/{拼接后 $2d=D$}/{直接保留拼接结果},
+  2/0.75/{拼接后 $2d>D$}/{补零后按组求和}} {
+  \node[block,draw=edgeA,fill=fillA,minimum width=1.85cm]
+    (ratio\row) at (1.15,-1.02*\row) {$r=\ratio$};
+  \node[block,draw=edgeA,fill=fillA,minimum width=3.65cm]
+    (project\row) at (4.60,-1.02*\row) {两路各投影至 $d$ 维\\\width};
+  \node[block,draw=edgeB,fill=fillB,minimum width=3.55cm]
+    (restore\row) at (9.12,-1.02*\row) {\operation};
+  \node[block,draw=edgeB,fill=fillB,minimum width=1.85cm]
+    (out\row) at (13.15,-1.02*\row) {$D$ 维};
+  \draw[->] (ratio\row.east) -- (project\row.west);
+  \draw[->] (project\row.east) -- (restore\row.west);
+  \draw[->] (restore\row.east) -- (out\row.west);
+}
+
+\node[block,draw=edgeA,fill=fillA,minimum width=1.85cm]
+  (full) at (1.15,-3.06) {$r=1.00$};
+\node[block,draw=edgeA,fill=fillA,minimum width=3.65cm]
+  (matrix) at (4.60,-3.06) {单路 $D\times D$ 完整投影};
+\node[block,draw=edgeB,fill=fillB,minimum width=1.85cm]
+  (outfull) at (13.15,-3.06) {$D$ 维};
+\draw[->] (full.east) -- (matrix.west);
+\draw[->] (matrix.east) -- node[above,font=\scriptsize] {直接输出，无需拼接或恢复} (outfull.west);
+
+\node[font=\scriptsize] at (7.15,-3.84)
+  {图中维度关系对应本实验配置。宽度恢复不增加可学习参数。};
+
+\end{tikzpicture}

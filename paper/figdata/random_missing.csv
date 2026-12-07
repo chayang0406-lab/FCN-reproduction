@@ -1,0 +1,10 @@
+model,seed,q,auc
+clean_base,2024,0,0.781066
+clean_base,2024,0.2,0.706433
+clean_base,2024,0.4,0.638356
+clean_drop,2024,0,0.779835
+clean_drop,2024,0.2,0.725076
+clean_drop,2024,0.4,0.656843
+clean_drop,2025,0,0.778294
+clean_drop,2025,0.2,0.721449
+clean_drop,2025,0.4,0.656806
