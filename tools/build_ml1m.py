@@ -1,90 +1,83 @@
-#!/usr/bin/env python3
-"""Build ML-1M into the CTR form expected by FCN's ML_1M_7_x1 config.
+"""把 MovieLens-1M 构造成 CTR 格式并转成 FuxiCTR h5。
 
-Why this exists: reczoo's prebuilt ML_1M_7_x1 zip returns HTTP 401 for this
-account, so the CTR form is reconstructed from the public MovieLens-1M
-release (files.grouplens.org, 5.7 MB).
-
-Calibration against the paper (Table 2) is the point of this script. Three
-candidate constructions were checked:
-
-  all 1,000,209 ratings                       -> 1,000,209 rows (no)
-  rating>=4 only                              ->   575,281 rows (no)
-  rating>=4 plus sampled negatives at 163,731 ->   739,012 rows (matches)
-
-The third reproduces the paper's instance count exactly, so it is used.
-Features: the paper reports 9,751; this build yields 9,800 on the sampled
-frame, a 0.5% difference attributable to vocabulary counting convention
-(padding/OOV entries per field). That residual is reported, not hidden.
+CTR 形式（常用）：每条 (user, movie) 评分视为一次曝光，
+label = 1 if rating >= 4 else 0。
+特征：user_id / movie_id / gender / age / occupation / genre(多热) / year
 """
-import argparse
-from pathlib import Path
+import argparse, gc, json, os, sys, time
+import numpy as np
+if not hasattr(np, "Inf"): np.Inf = np.inf
 
-import pandas as pd
+ap = argparse.ArgumentParser()
+ap.add_argument("--raw", default="/tmp/ml-1m/ml-1m")
+ap.add_argument("--csv-dir", default="/tmp/ml1m_csv")
+ap.add_argument("--out", default="data/ml1m_h5")
+ap.add_argument("--seed", type=int, default=2025)
+a = ap.parse_args()
 
-USER_COLS = ["UserID", "Gender", "Age", "Occupation", "Zip"]
-MOVIE_COLS = ["MovieID", "Title", "Genres"]
-RATING_COLS = ["UserID", "MovieID", "Rating", "Timestamp"]
-OUT_COLS = ["UserID", "Gender", "Age", "Occupation", "MovieID", "Release", "Genres", "Label"]
-PAPER_ROWS = 739012
+os.makedirs(a.csv_dir, exist_ok=True)
+users = {}
+for line in open(os.path.join(a.raw, "users.dat"), encoding="latin-1"):
+    uid, g, age, occ, _zip = line.rstrip("\n").split("::")
+    users[uid] = (g, age, occ)
 
+movies = {}
+for line in open(os.path.join(a.raw, "movies.dat"), encoding="latin-1"):
+    mid, title, genres = line.rstrip("\n").split("::")
+    year = title.strip()[-5:-1] if title.strip().endswith(")") else "0"
+    movies[mid] = (genres.split("|"), year)
 
-def build(raw: Path, seed: int) -> pd.DataFrame:
-    users = pd.read_csv(raw / "users.dat", sep="::", engine="python",
-                        names=USER_COLS, encoding="latin-1")
-    movies = pd.read_csv(raw / "movies.dat", sep="::", engine="python",
-                         names=MOVIE_COLS, encoding="latin-1")
-    ratings = pd.read_csv(raw / "ratings.dat", sep="::", engine="python",
-                          names=RATING_COLS)
-    movies["Release"] = movies["Title"].str.extract(r"\((\d{4})\)\s*$").astype(float)
-    frame = (ratings.merge(users[["UserID", "Gender", "Age", "Occupation"]], on="UserID")
-                    .merge(movies[["MovieID", "Genres", "Release"]], on="MovieID"))
-    frame["Genres"] = frame["Genres"].str.replace("|", "^", regex=False)
+rows = []
+for line in open(os.path.join(a.raw, "ratings.dat"), encoding="latin-1"):
+    uid, mid, rating, _ts = line.rstrip("\n").split("::")
+    if uid not in users or mid not in movies: continue
+    g, age, occ = users[uid]; genres, year = movies[mid]
+    rows.append((uid, mid, g, age, occ, "|".join(genres), year, 1 if int(rating) >= 4 else 0))
+print("样本数:", len(rows))
 
-    positive = frame[frame["Rating"] >= 4].copy()
-    negative = frame[frame["Rating"] < 4]
-    need = PAPER_ROWS - len(positive)
-    if not 0 < need <= len(negative):
-        raise SystemExit(f"cannot reach {PAPER_ROWS} rows: {len(positive)} positive, "
-                         f"{len(negative)} negative available")
-    sampled = negative.sample(n=need, random_state=seed)
-    out = pd.concat([positive, sampled])
-    out["Label"] = (out["Rating"] >= 4).astype(int)
-    return out.sample(frac=1.0, random_state=seed).reset_index(drop=True)
+rng = np.random.default_rng(a.seed); idx = rng.permutation(len(rows))
+n = len(rows); n_tr, n_va = int(n*0.8), int(n*0.1)
+splits = {"train": idx[:n_tr], "valid": idx[n_tr:n_tr+n_va], "test": idx[n_tr+n_va:]}
+hdr = "user_id,movie_id,gender,age,occupation,genre,year,label\n"
+for name, ids in splits.items():
+    with open(os.path.join(a.csv_dir, name + ".csv"), "w") as f:
+        f.write(hdr)
+        for i in ids:
+            r = rows[i]
+            f.write("%s,%s,%s,%s,%s,%s,%s,%d\n" % r)
+    print("  %-6s %d 条" % (name, len(ids)))
 
+pos = sum(r[7] for r in rows)
+print("正例率: %.2f%%" % (pos/len(rows)*100))
 
-def verify(frame: pd.DataFrame) -> None:
-    vocab = {
-        "UserID": frame["UserID"].nunique(), "Gender": frame["Gender"].nunique(),
-        "Age": frame["Age"].nunique(), "Occupation": frame["Occupation"].nunique(),
-        "MovieID": frame["MovieID"].nunique(), "Release": frame["Release"].nunique(),
-        "Genres": len({g for s in frame["Genres"] for g in s.split("^")}),
-    }
-    print(f"rows={len(frame)} (paper {PAPER_ROWS})  label_rate={frame['Label'].mean():.6f}")
-    print(f"vocab={vocab} sum={sum(vocab.values())} (paper 9,751)")
+spec = dict(
+    label_col={"dtype": "float", "name": "label"},
+    min_categr_count=2,
+    feature_cols=[
+        {"active": True, "dtype": "str", "type": "categorical",
+         "name": ["user_id", "movie_id", "gender", "age", "occupation", "year"]},
+        {"active": True, "dtype": "str", "type": "sequence", "encoder": "MaskedSumPooling",
+         "max_len": 3, "name": "genre"},
+    ],
+    processor="fuxictr.preprocess")
+p = dict(data_format="csv", data_root=os.path.dirname(a.csv_dir.rstrip("/")) + "/",
+         dataset_id="ml1m", train_data=os.path.join(a.csv_dir, "train.csv"),
+         valid_data=os.path.join(a.csv_dir, "valid.csv"),
+         test_data=os.path.join(a.csv_dir, "test.csv"),
+         label_col=spec["label_col"], min_categr_count=spec["min_categr_count"],
+         feature_cols=spec["feature_cols"], data_block_size=0, verbose=0)
 
-
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--raw", type=Path, default=Path("data/ML_1M_raw/ml-1m"))
-    ap.add_argument("--out", type=Path, default=Path("data/ML_1M"))
-    ap.add_argument("--seed", type=int, default=2025)
-    ap.add_argument("--train-ratio", type=float, default=0.8)
-    ap.add_argument("--valid-ratio", type=float, default=0.1)
-    args = ap.parse_args()
-
-    frame = build(args.raw, args.seed)
-    verify(frame)
-    n = len(frame)
-    n_tr, n_va = int(n * args.train_ratio), int(n * args.valid_ratio)
-    args.out.mkdir(parents=True, exist_ok=True)
-    for name, part in (("train", frame.iloc[:n_tr]),
-                       ("valid", frame.iloc[n_tr:n_tr + n_va]),
-                       ("test", frame.iloc[n_tr + n_va:])):
-        path = args.out / f"{name}.csv"
-        part[OUT_COLS].to_csv(path, index=False)
-        print(f"{name}: {len(part):>7} rows  label_rate={part['Label'].mean():.6f}  -> {path}")
-
-
-if __name__ == "__main__":
-    main()
+from fuxictr.preprocess import FeatureProcessor, build_dataset
+from fuxictr.features import FeatureMap
+os.makedirs(a.out, exist_ok=True)
+fmj = os.path.join(a.out, "feature_map.json")
+if os.path.exists(fmj): os.remove(fmj)
+fe = FeatureProcessor(**p)
+p["train_data"], p["valid_data"], p["test_data"] = build_dataset(fe, **p)
+fm = FeatureMap("ml1m", a.out); fm.load(fmj, {"embedding_dim": 16})
+got = {k: v["vocab_size"] for k, v in fm.features.items()}
+print("vocab_sum =", sum(got.values()), "| n_fields =", fm.num_fields)
+json.dump({"vocab_all": got, "n_fields": int(fm.num_fields)}, open(os.path.join(a.out,"build_summary.json"),"w"), indent=2)
+for f in sorted(os.listdir(a.out)):
+    fp = os.path.join(a.out, f)
+    if os.path.isfile(fp): print("  %-24s %8.1f MB" % (f, os.path.getsize(fp)/1e6))

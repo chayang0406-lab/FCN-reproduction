@@ -1,0 +1,33 @@
+\begin{tikzpicture}[font=\footnotesize, line width=0.45pt]
+\definecolor{seriesA}{HTML}{6588AA}
+\definecolor{seriesB}{HTML}{C08B69}
+\definecolor{lightA}{HTML}{DCE9F5}
+\draw[gray!25] (0,0.0000) -- (11,0.0000);
+\node[left] at (0,0.0000) {0.72};
+\draw[gray!25] (0,1.2000) -- (11,1.2000);
+\node[left] at (0,1.2000) {0.74};
+\draw[gray!25] (0,2.4000) -- (11,2.4000);
+\node[left] at (0,2.4000) {0.76};
+\draw[gray!25] (0,3.6000) -- (11,3.6000);
+\node[left] at (0,3.6000) {0.78};
+\draw[seriesA] (2,0.5460) -- (2,0.6900);
+\draw[seriesA] (1.89,0.5460) -- (2.11,0.5460);
+\draw[seriesA] (1.89,0.6900) -- (2.11,0.6900);
+\fill[seriesA] (2,0.6180) circle[radius=2.1pt];
+\node[below] at (2,0) {0--40\%};
+\node[above] at (2,0.7699999999999972) {0.7303};
+\draw[seriesA] (5.5,1.8480) -- (5.5,2.0040);
+\draw[seriesA] (5.39,1.8480) -- (5.61,1.8480);
+\draw[seriesA] (5.39,2.0040) -- (5.61,2.0040);
+\fill[seriesA] (5.5,1.9260) circle[radius=2.1pt];
+\node[below] at (5.5,0) {40\%--80\%};
+\node[above] at (5.5,2.083999999999999) {0.7521};
+\draw[seriesA] (9,3.0480) -- (9,3.0840);
+\draw[seriesA] (8.89,3.0480) -- (9.11,3.0480);
+\draw[seriesA] (8.89,3.0840) -- (9.11,3.0840);
+\fill[seriesA] (9,3.0660) circle[radius=2.1pt];
+\node[below] at (9,0) {0--80\%};
+\node[above] at (9,3.164) {0.7711};
+\node[above right] at (0,3.6) {测试 AUC};
+\node at (5.5,-.65) {训练窗口};
+\end{tikzpicture}

@@ -1,0 +1,35 @@
+\begin{tikzpicture}[font=\footnotesize, line width=0.45pt]
+\definecolor{seriesA}{HTML}{6588AA}
+\definecolor{seriesB}{HTML}{C08B69}
+\definecolor{lightA}{HTML}{DCE9F5}
+\begin{scope}[xshift=0.0cm]
+\node[anchor=west,font=\footnotesize\bfseries] at (0,3.25) {ECE（$10^{-5}$）};
+\node[left] at (0,2.55) {不校准};
+\fill[seriesA] (0,2.3899999999999997) rectangle (3.7667,2.71);
+\node[right] at (3.7667,2.55) {11.3};
+\node[left] at (0,1.8499999999999999) {温度缩放};
+\fill[seriesA] (0,1.69) rectangle (1.9333,2.01);
+\node[right] at (1.9333,1.8499999999999999) {5.8};
+\node[left] at (0,1.15) {等渗回归};
+\fill[seriesA] (0,0.9899999999999999) rectangle (2.3333,1.3099999999999998);
+\node[right] at (2.3333,1.15) {7.0};
+\node[left] at (0,0.4500000000000002) {Beta 校准};
+\fill[seriesB] (0,0.29000000000000015) rectangle (1.5667,0.6100000000000002);
+\node[right] at (1.5667,0.4500000000000002) {4.7};
+\end{scope}
+\begin{scope}[xshift=7.15cm]
+\node[anchor=west,font=\footnotesize\bfseries] at (0,3.25) {MCE};
+\node[left] at (0,2.55) {不校准};
+\fill[seriesA] (0,2.3899999999999997) rectangle (2.4067,2.71);
+\node[right] at (2.4067,2.55) {0.1083};
+\node[left] at (0,1.8499999999999999) {温度缩放};
+\fill[seriesA] (0,1.69) rectangle (2.3600,2.01);
+\node[right] at (2.3600,1.8499999999999999) {0.1062};
+\node[left] at (0,1.15) {等渗回归};
+\fill[seriesA] (0,0.9899999999999999) rectangle (3.7044,1.3099999999999998);
+\node[right] at (3.7044,1.15) {0.1667};
+\node[left] at (0,0.4500000000000002) {Beta 校准};
+\fill[seriesB] (0,0.29000000000000015) rectangle (0.4756,0.6100000000000002);
+\node[right] at (0.4756,0.4500000000000002) {0.0214};
+\end{scope}
+\end{tikzpicture}

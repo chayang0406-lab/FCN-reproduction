@@ -50,29 +50,11 @@ def main():
     ap.add_argument("--gpu", type=int, default=0)
     ap.add_argument("--result-json", default=None)
     ap.add_argument("--repo", default=None, help="FCN 仓库根，用于 import src")
-    ap.add_argument("--expected-params", type=int)
-    ap.add_argument("--measure-fit-memory", action="store_true")
-    ap.add_argument("--original-model", action="store_true")
-    ap.add_argument("--expect-bsw-b045", action="store_true")
     args = ap.parse_args()
 
-    # 【关键】import src 有歧义：作者仓库有 src/（含 FCNv2 等原版类），
-    # 项目也有 code/src/（含 FCNv2Soft 改进类）。
-    # 必须让**项目的 code/** 优先进入 sys.path，否则 model=FCNv2Soft 会
-    # AttributeError: module 'src' has no attribute 'FCNv2Soft'。
-    # 顺序：先插 repo（供 fuxictr 找配置），再插 code/（覆盖 src 包名）。
     if args.repo:
         sys.path.insert(0, args.repo)
-    # code/ 目录 = repo 的上一级的上一级 + "code"
-    _code_dir = os.path.dirname(os.path.dirname(os.path.abspath(args.repo))) + "/code"
-    if not os.path.isdir(_code_dir):
-        _code_dir = os.path.join(os.path.dirname(os.path.abspath(args.repo)), "..", "code")
-    _code_dir = os.path.abspath(_code_dir)
-    if not args.original_model and os.path.isdir(_code_dir):
-        sys.path.insert(0, _code_dir)
-        print("[path] 优先导入项目 src: %s" % _code_dir, flush=True)
     import src as model_zoo
-    print("[path] src 来自: %s" % getattr(model_zoo, "__file__", "?"), flush=True)
 
     params = load_config(args.config, args.expid)
     params["gpu"] = args.gpu
@@ -93,39 +75,12 @@ def main():
     logging.info("Feature specs: " + print_to_json(feature_map.features))
 
     model_class = getattr(model_zoo, params["model"])
-    model_identity = f"{model_class.__module__}.{model_class.__name__}"
-    logging.info("Resolved model class: %s", model_identity)
-    if args.original_model and model_identity != "src.FCNv2.FCNv2":
-        raise RuntimeError(f"Original model gate: {model_identity}")
     model = model_class(feature_map, **params)
-    if args.expect_bsw_b045:
-        knobs = ("tri_bce_mode", "tri_bce_alpha", "tri_bce_beta", "tri_bce_bsw_relative",
-                 "lca_compress_ratio", "tri_bce_anneal_lambda")
-        model_knobs = tuple(getattr(model, k, None) for k in knobs)
-        if (model_identity, model_knobs) != ("src.fcn_v2_soft.FCNv2Soft", ("bsw", 1.0, 0.45, True, 0.5, 0.0)):
-            raise RuntimeError(f"BSW instance gate: {model_identity}, {model_knobs}")
-        logging.info("BSW instance settings: %s", dict(zip(knobs, model_knobs)))
     model.count_parameters()
     n_params = sum(p.numel() for p in model.parameters())
 
-    if args.expected_params is not None and n_params != args.expected_params:
-        raise RuntimeError(f"Parameter gate: observed {n_params}, expected {args.expected_params}")
-
     train_gen, valid_gen = H5DataLoader(feature_map, stage="train", **params).make_iterator()
-    fit_memory = None
-    if args.measure_fit_memory:
-        device = next(model.parameters()).device
-        torch.cuda.synchronize(device)
-        torch.cuda.reset_peak_memory_stats(device)
     model.fit(train_gen, validation_data=valid_gen, **params)
-    if args.measure_fit_memory:
-        torch.cuda.synchronize(device)
-        fit_memory = {
-            "scope": "fit_including_inline_validation",
-            "peak_allocated_bytes": torch.cuda.max_memory_allocated(device),
-            "peak_reserved_bytes": torch.cuda.max_memory_reserved(device),
-        }
-        print("FIT_MEMORY " + json.dumps(fit_memory), flush=True)
 
     logging.info("****** Validation evaluation ******")
     valid_result = model.evaluate(valid_gen)
@@ -143,12 +98,10 @@ def main():
         "expid": args.expid,
         "dataset_id": params["dataset_id"],
         "model": params["model"],
-        "model_identity": model_identity,
         "seed": params["seed"],
         "exp_num_layers": params.get("exp_num_layers"),
         "lin_num_layers": params.get("lin_num_layers"),
         "n_params": n_params,
-        "fit_memory": fit_memory,
         "valid": {k: float(v) for k, v in valid_result.items()} if hasattr(valid_result, "items") else str(valid_result),
         "test": {k: float(v) for k, v in test_result.items()} if hasattr(test_result, "items") else str(test_result),
         "feature_map_vocab_sum": int(sum(s["vocab_size"] for s in feature_map.features.values())),

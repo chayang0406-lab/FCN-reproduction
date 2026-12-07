@@ -1,0 +1,48 @@
+{\songti
+\begin{tikzpicture}[font=\small, line width=0.46pt, >={Stealth[length=1.6mm]},
+    flow/.style={draw=black!48, rounded corners=1pt, minimum height=.60cm, inner xsep=8pt}]
+\definecolor{rawpanel}{HTML}{EEF4F9}
+\definecolor{calpanel}{HTML}{F3EDF7}
+\definecolor{rawedge}{HTML}{819BB1}
+\definecolor{caledge}{HTML}{A28AB1}
+\definecolor{accepted}{HTML}{437E6C}
+\definecolor{rejected}{HTML}{75889D}
+\definecolor{threshold}{HTML}{98664B}
+
+\node[flow,fill=rawpanel] (fcn) at (6.90,6.12) {广告候选样本 $\longrightarrow$ FCN 预测};
+\draw (fcn.south) -- (6.90,5.50);
+\draw (3.25,5.50) -- (10.55,5.50);
+\draw[->] (3.25,5.50) -- (3.25,5.20);
+\draw[->] (10.55,5.50) -- (10.55,5.20);
+
+\foreach \shift/\fillcolor/\edgecolor/\title/\choices in {
+  0/rawpanel/rawedge/{原始预测概率 $\hat p$}/{投放 C、D、E},
+  7.30/calpanel/caledge/{Beta 校准后概率 $\tilde p$}/{投放 D、E}
+} {
+  \begin{scope}[xshift=\shift cm]
+    \draw[draw=\edgecolor,fill=\fillcolor,rounded corners=2pt] (0,1.05) rectangle (6.50,5.20);
+    \node[font=\small\bfseries] at (3.25,4.83) {\title};
+    \fill[white] (.59,1.59) rectangle (6.17,4.49);
+    \draw[black!35] (.59,4.49) -- (.59,1.59) -- (6.17,1.59);
+    \draw[threshold,dashed] (.59,2.78) -- (6.17,2.78);
+    \node[font=\footnotesize,text=threshold,fill=white,inner sep=1.5pt,anchor=south west]
+      at (.68,2.82) {阈值 $1/\rho=0.005$};
+    \foreach \i/\rawy/\caly in {0/1.95/1.73,1/2.30/2.02,2/3.02/2.53,3/3.48/2.97,4/3.84/3.35} {
+      \pgfmathsetmacro{\height}{\shift == 0 ? \rawy : \caly}
+      \pgfmathsetmacro{\xp}{1.27+1.025*\i}
+      \ifdim\height pt>2.78pt
+        \fill[accepted] (\xp,\height) circle[radius=2.5pt];
+      \else
+        \draw[rejected,fill=white] (\xp,\height) circle[radius=2.5pt];
+      \fi
+    }
+    \foreach \letter [count=\i from 0] in {A,B,C,D,E}
+      \node[font=\footnotesize] at (1.27+1.025*\i,1.41) {\letter};
+    \node[font=\footnotesize,anchor=north west] at (.74,4.40) {预测点击概率（示意）};
+  \end{scope}
+  \node[font=\small\bfseries] at (\shift+3.25,.81) {\choices};
+}
+\draw (3.25,.55) -- (3.25,.28) -- (10.55,.28) -- (10.55,.55);
+\draw[->] (6.90,.28) -- (6.90,-.11);
+\node[flow,fill=black!4,anchor=north] at (6.90,-.11) {按真实点击标签计算两组离线收益};
+\end{tikzpicture}}

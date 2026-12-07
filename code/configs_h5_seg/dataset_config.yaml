@@ -1,0 +1,7 @@
+ipy_seg:
+    data_format: h5
+    data_root: /tmp/
+    train_data: /tmp/ipy_seg/train.h5
+    valid_data: /tmp/ipy_seg/valid.h5
+    test_data: /tmp/ipy_seg/test.h5
+    min_categr_count: 2

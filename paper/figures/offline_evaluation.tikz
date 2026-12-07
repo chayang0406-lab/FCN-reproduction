@@ -1,0 +1,36 @@
+\begin{tikzpicture}[font=\footnotesize, line width=0.4pt, >={Stealth[length=1.5mm]},
+    panel/.style={minimum width=3.36cm,minimum height=3.20cm},
+    banner/.style={draw=black!55,fill=black!4,minimum height=0.66cm,inner xsep=9pt}]
+\definecolor{paleBlue}{HTML}{E4EEF9}
+\definecolor{edgeBlue}{HTML}{7E99B8}
+\definecolor{paleGreen}{HTML}{DDEEE3}
+\definecolor{edgeGreen}{HTML}{789987}
+\definecolor{paleYellow}{HTML}{FAF0D9}
+\definecolor{edgeYellow}{HTML}{AB925E}
+\definecolor{palePurple}{HTML}{ECE7F5}
+\definecolor{edgePurple}{HTML}{9789AC}
+
+\node[banner] (input) at (0,2.86) {FCN 离线评估};
+\node[banner] (summary) at (0,-2.83) {综合评价 FCN 的应用价值与局限性};
+
+\foreach \x/\id/\bg/\edge/\title/\first/\second/\third/\metrics in {
+    -5.46/robust/paleBlue/edgeBlue/{输入鲁棒性}/{关键字段缺失}/{随机字段缺失}/{字段裁剪与遮蔽组合}/{完整输入 AUC、AUC 降幅\\模型参数量},
+    -1.82/data/paleGreen/edgeGreen/{数据适应性}/{训练时间窗口}/{时间衰减加权}/{冷启动与哈希分桶}/{测试与冷启动子集 AUC\\LogLoss},
+     1.82/decision/paleYellow/edgeYellow/{业务决策能力}/{概率校准}/{Top-$K$ 流量分配}/{投放阈值与收益}/{ECE、MCE\\集合重合度、离线收益差},
+     5.46/reliable/palePurple/edgePurple/{模型可靠性}/{分群性能评估}/{重训与策略稳定性}/{A/B 实验样本量估算}/{组内 AUC、决策翻转率\\AUC 标准误与样本量}} {
+  \node[panel,draw=\edge,fill=\bg] (\id) at (\x,0) {};
+  \node[font=\small\bfseries] at (\x,1.20) {\title};
+  \draw[\edge] (\x-1.46,.86) -- (\x+1.46,.86);
+  \node at (\x,.52) {\first};
+  \node at (\x,.13) {\second};
+  \node at (\x,-.26) {\third};
+  \draw[\edge] (\x-1.46,-.57) -- (\x+1.46,-.57);
+  \node[align=center,font=\scriptsize] at (\x,-1.06) {\metrics};
+  \draw[->] (\x,2.12) -- (\id.north);
+  \draw (\id.south) -- (\x,-2.05);
+}
+\draw (input.south) -- (0,2.12);
+\draw (-5.46,2.12) -- (5.46,2.12);
+\draw (-5.46,-2.05) -- (5.46,-2.05);
+\draw[->] (0,-2.05) -- (summary.north);
+\end{tikzpicture}

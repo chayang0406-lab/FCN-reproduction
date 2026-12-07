@@ -39,5 +39,3 @@ data/KKBox_x1/
 # 本地备份
 *.bak_*
 *.bak
-docs/
-report/任务B_*.md

@@ -1,0 +1,7 @@
+ml1m:
+    data_format: h5
+    data_root: /public/home/ligroupprotein/chenyan/My_project/fcn_cy/data/
+    train_data: /public/home/ligroupprotein/chenyan/My_project/fcn_cy/data/ml1m/train.h5
+    valid_data: /public/home/ligroupprotein/chenyan/My_project/fcn_cy/data/ml1m/valid.h5
+    test_data: /public/home/ligroupprotein/chenyan/My_project/fcn_cy/data/ml1m/test.h5
+    min_categr_count: 2

@@ -1,0 +1,42 @@
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=1.5mm]},
+    line width=0.4pt, block/.style={align=center,inner sep=4pt,minimum height=0.70cm}]
+\definecolor{inputFill}{HTML}{DCE9F5}
+\definecolor{inputEdge}{HTML}{7E99B8}
+\definecolor{changeFill}{HTML}{F7E7D9}
+\definecolor{changeEdge}{HTML}{BE946E}
+\definecolor{outputFill}{HTML}{DDEEE3}
+\definecolor{outputEdge}{HTML}{789987}
+
+\node[font=\small\bfseries] at (3.2,0.12) {原始 Tri-BCE};
+\node[font=\small\bfseries] at (10.8,0.12) {BSW-Tri};
+\draw[densely dotted,gray] (7,0.23) -- (7,-3.88);
+
+\foreach \side/\center in {hard/3.2,soft/10.8} {
+  \node[block,draw=inputEdge,fill=inputFill,text width=1.82cm,inner xsep=1pt]
+    (\side-main) at (\center,-0.81) {融合预测\\$\mathcal L$};
+  \node[block,draw=inputEdge,fill=inputFill,text width=1.82cm,inner xsep=1pt]
+    (\side-exp) at (\center-2.17,-0.81) {ECN 分支\\$\mathcal L_{\mathrm{exp}}$};
+  \node[block,draw=inputEdge,fill=inputFill,text width=1.82cm,inner xsep=1pt]
+    (\side-lin) at (\center+2.17,-0.81) {LCN 分支\\$\mathcal L_{\mathrm{lin}}$};
+  \node[block,draw=outputEdge,fill=outputFill,minimum width=6.02cm]
+    (\side-total) at (\center,-3.49)
+    {$\mathcal L + w_{\mathrm{exp}}\mathcal L_{\mathrm{exp}}
+                      + w_{\mathrm{lin}}\mathcal L_{\mathrm{lin}}$};
+}
+\node[block,draw=inputEdge,fill=black!5,minimum width=5.55cm,minimum height=0.94cm]
+  (hard-weight) at (3.2,-2.18) {$w_j=\max(0,\Delta_j)$};
+\node[block,draw=changeEdge,fill=changeFill,minimum width=5.55cm,minimum height=0.94cm]
+  (soft-weight) at (10.8,-2.18)
+  {$w_j=\alpha\tanh\!\left(\dfrac{\beta\operatorname{ReLU}(\Delta_j)}{\max(\mathcal L,\varepsilon)}\right)$};
+
+\foreach \side in {hard,soft} {
+  \draw[->] (\side-exp.south) -- (\side-weight.north -| \side-exp.south);
+  \draw[->] (\side-main.south) -- (\side-weight.north);
+  \draw[->] (\side-lin.south) -- (\side-weight.north -| \side-lin.south);
+  \draw[->] (\side-weight.south) -- node[right,font=\scriptsize]
+    {$w_{\mathrm{exp}},\,w_{\mathrm{lin}}$} (\side-total.north);
+}
+
+\node[font=\scriptsize] at (7,-4.14)
+  {$\Delta_j=\mathcal L_j-\mathcal L$，$j\in\{\mathrm{exp},\mathrm{lin}\}$。融合主损失在两种方法中的系数均为 1。};
+\end{tikzpicture}

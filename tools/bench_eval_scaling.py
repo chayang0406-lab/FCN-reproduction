@@ -1,9 +1,11 @@
 """正确测量 eval 的规模扩展：分离固定开销与每样本边际成本。
 
-实现约束：生成随机索引时，词表上界必须取自 feature_map.json 的 vocab_size
-字段，不能用 h5 dataset 的 shape[0]。后者是行数（本数据为 50000），与列的
-vocab_size 无关；若误用，索引会超出嵌入表范围，在 DCU 上触发硬件级 VMFault
-（非 Python 异常，进程直接终止）。
+【踩坑记录（重要，会再踩）】
+前一版为了造大 valid 集，用 `src[c].shape[0]` 当 vocab 上界生成随机索引。
+但 h5 里每个 dataset 的 shape[0] 是**行数**（50000），不是该列的 vocab_size。
+于是给 vocab=1446 的列生成了 [0,50000) 的索引 -> DCU embedding 查表越界
+-> 触发 HW KERNEL VMFault（不是 Python 异常，是硬件级报错，进程直接崩）。
+正确做法：vocab 上界必须从 feature_map.json 的 vocab_size 字段读。
 
 本脚本：
   1. 从 feature_map 读真实 vocab_size，安全生成多规模 valid h5

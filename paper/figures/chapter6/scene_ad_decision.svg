@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="417.6pt" height="178.56pt" viewBox="0 0 417.6 178.56" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-07T18:41:43.666888</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 178.56 
+L 417.6 178.56 
+L 417.6 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 5.940237 102.600384 
+L 57.684176 102.600384 
+L 57.684176 72.326784 
+L 5.940237 72.326784 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #e5eef7; stroke: #8495a3; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 67.974164 102.600384 
+L 128.538094 102.600384 
+L 128.538094 72.326784 
+L 67.974164 72.326784 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #e5eef7; stroke: #8495a3; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 139.710081 102.600384 
+L 199.98001 102.600384 
+L 199.98001 72.326784 
+L 139.710081 72.326784 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #eee7f5; stroke: #8495a3; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 211.445997 102.600384 
+L 275.537922 102.600384 
+L 275.537922 72.326784 
+L 211.445997 72.326784 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #f8ecdd; stroke: #8495a3; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 292.001903 68.996688 
+L 330.221858 68.996688 
+L 330.221858 43.8696 
+L 292.001903 43.8696 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #e4f0e9; stroke: #8495a3; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 292.001903 131.057568 
+L 330.221858 131.057568 
+L 330.221858 105.93048 
+L 292.001903 105.93048 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #e8edf1; stroke: #8495a3; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 346.685839 102.600384 
+L 409.307766 102.600384 
+L 409.307766 72.326784 
+L 346.685839 72.326784 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #e4f0e9; stroke: #8495a3; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 57.684176 87.463584 
+Q 62.82917 87.463584 67.135639 87.463584 
+" clip-path="url(#p9c0acf4a6d)" style="fill: none; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 63.535639 85.663584 
+L 67.135639 87.463584 
+L 63.535639 89.263584 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #445967; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 128.538094 87.463584 
+Q 134.124087 87.463584 138.871555 87.463584 
+" clip-path="url(#p9c0acf4a6d)" style="fill: none; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 135.271555 85.663584 
+L 138.871555 87.463584 
+L 135.271555 89.263584 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #445967; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 199.98001 87.463584 
+Q 205.713004 87.463584 210.607471 87.463584 
+" clip-path="url(#p9c0acf4a6d)" style="fill: none; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 207.007471 85.663584 
+L 210.607471 87.463584 
+L 207.007471 89.263584 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #445967; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 275.537922 87.463584 
+Q 283.769913 71.87268 291.610385 57.023287 
+" clip-path="url(#p9c0acf4a6d)" style="fill: none; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 288.337755 59.366339 
+L 291.610385 57.023287 
+L 291.521249 61.047222 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #445967; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 275.537922 87.463584 
+Q 283.769913 103.054488 291.610385 117.903881 
+" clip-path="url(#p9c0acf4a6d)" style="fill: none; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 291.521249 113.879946 
+L 291.610385 117.903881 
+L 288.337755 115.560829 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #445967; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 330.221858 56.281776 
+Q 338.453849 67.785744 346.197873 78.607793 
+" clip-path="url(#p9c0acf4a6d)" style="fill: none; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 345.566735 74.632662 
+L 346.197873 78.607793 
+L 342.639085 76.727625 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #445967; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 330.221858 118.645392 
+Q 338.453849 106.990056 346.202092 96.019638 
+" clip-path="url(#p9c0acf4a6d)" style="fill: none; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+    <path d="M 342.654979 97.92174 
+L 346.202092 96.019638 
+L 345.595505 99.99859 
+z
+" clip-path="url(#p9c0acf4a6d)" style="fill: #445967; stroke: #445967; stroke-width: 0.75; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 7.6px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(16.612206 84.411709)">广告候选</text>
+    <text style="font-size: 7.6px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(24.212206 95.090303)">样本</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 7.6px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(82.205285 84.522147)">FCN 预测</text>
+    <!-- $\hat p$ -->
+    <g transform="translate(96.166129 94.797584)">
+     <text>
+      <tspan x="3.972656" y="-0.875" style="font-size: 7.6px; font-family: 'STIXGeneral'">̂</tspan>
+      <tspan x="0" y="-0.425" style="font-style: italic; font-size: 7.6px; font-family: 'STIXGeneral'">p</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 7.6px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(154.166483 84.458022)">Beta 校准</text>
+    <!-- $\tilde p$ -->
+    <g transform="translate(167.755045 94.569584)">
+     <text>
+      <tspan x="4.035156" y="-1.15625" style="font-size: 7.6px; font-family: 'STIXGeneral'">̃</tspan>
+      <tspan x="0" y="-0.909375" style="font-style: italic; font-size: 7.6px; font-family: 'STIXGeneral'">p</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7.6px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(228.29196 84.476428)">阈值判断</text>
+    <!-- $\tilde p&gt;1/\rho$ -->
+    <g transform="translate(232.39596 94.569584)">
+     <text>
+      <tspan x="4.035156" y="-1.10625" style="font-size: 7.6px; font-family: 'STIXGeneral'">̃</tspan>
+      <tspan x="5.660625" y="-0.859375" style="font-size: 7.6px; font-family: 'STIXGeneral'">&gt;</tspan>
+      <tspan x="12.38227" y="-0.859375" style="font-size: 7.6px; font-family: 'STIXGeneral'">1</tspan>
+      <tspan x="16.179084" y="-0.859375" style="font-size: 7.6px; font-family: 'STIXGeneral'">/</tspan>
+      <tspan x="0" y="-0.859375" style="font-style: italic; font-size: 7.6px; font-family: 'STIXGeneral'">p</tspan>
+      <tspan x="18.290107" y="-0.859375" style="font-style: italic; font-size: 7.6px; font-family: 'STIXGeneral'">ρ</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7.6px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="311.111881" y="58.782019" transform="rotate(-0 311.111881 58.782019)">投放</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.6px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="311.111881" y="120.842899" transform="rotate(-0 311.111881 120.842899)">不投放</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7.6px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(362.796803 84.461584)">离线收益</text>
+    <text style="font-size: 7.6px; font-family: 'Songti SC', 'DejaVu Serif'" transform="translate(370.396803 95.017865)">评价</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8px; font-family: 'Songti SC', 'DejaVu Serif'; text-anchor: middle" x="208.8" y="18.742512" transform="rotate(-0 208.8 18.742512)">基于预测点击概率的阈值决策示意</text>
+   </g>
+   <g id="text_9">
+    <!-- $\rho=$ 点击价值 / 投放成本。投放时按 $\rho y-1$ 计收益，未投放时计 0。 -->
+    <g transform="translate(90.4 155.579184)">
+     <text>
+      <tspan x="0" y="-0.734375" style="font-style: italic; font-size: 8px; font-family: 'STIXGeneral'">ρ</tspan>
+      <tspan x="128.71033" y="-0.734375" style="font-style: italic; font-size: 8px; font-family: 'STIXGeneral'">ρ</tspan>
+      <tspan x="132.742282" y="-0.734375" style="font-style: italic; font-size: 8px; font-family: 'STIXGeneral'">y</tspan>
+      <tspan x="5.631952" y="-0.734375" style="font-size: 8px; font-family: 'STIXGeneral'">=</tspan>
+      <tspan x="137.894238" y="-0.734375" style="font-size: 8px; font-family: 'STIXGeneral'">−</tspan>
+      <tspan x="144.974173" y="-0.734375" style="font-size: 8px; font-family: 'STIXGeneral'">1</tspan>
+      <tspan x="12.711887" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'"> </tspan>
+      <tspan x="14.711856" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">点</tspan>
+      <tspan x="22.711749" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">击</tspan>
+      <tspan x="30.711642" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">价</tspan>
+      <tspan x="38.711536" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">值</tspan>
+      <tspan x="46.711429" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'"> </tspan>
+      <tspan x="48.711398" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">/</tspan>
+      <tspan x="52.711353" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'"> </tspan>
+      <tspan x="54.711322" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">投</tspan>
+      <tspan x="62.711215" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">放</tspan>
+      <tspan x="70.711108" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">成</tspan>
+      <tspan x="78.711002" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">本</tspan>
+      <tspan x="86.710895" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">。</tspan>
+      <tspan x="94.710788" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">投</tspan>
+      <tspan x="102.710681" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">放</tspan>
+      <tspan x="110.710574" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">时</tspan>
+      <tspan x="118.710468" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">按</tspan>
+      <tspan x="126.710361" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'"> </tspan>
+      <tspan x="148.974127" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'"> </tspan>
+      <tspan x="150.974097" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">计</tspan>
+      <tspan x="158.97399" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">收</tspan>
+      <tspan x="166.973883" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">益</tspan>
+      <tspan x="174.973776" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">，</tspan>
+      <tspan x="182.973669" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">未</tspan>
+      <tspan x="190.973563" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">投</tspan>
+      <tspan x="198.973456" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">放</tspan>
+      <tspan x="206.973349" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">时</tspan>
+      <tspan x="214.973242" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">计</tspan>
+      <tspan x="222.973135" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'"> </tspan>
+      <tspan x="224.973105" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">0</tspan>
+      <tspan x="228.725058" y="-0.734375" style="font-size: 8px; font-family: 'Songti SC'">。</tspan>
+     </text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p9c0acf4a6d">
+   <rect x="3.00024" y="3.00024" width="411.59952" height="172.55952"/>
+  </clipPath>
+ </defs>
+</svg>

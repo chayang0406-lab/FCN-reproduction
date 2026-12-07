@@ -1,0 +1,40 @@
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=1.5mm]},
+    line width=0.4pt, block/.style={align=center,inner sep=4pt,minimum height=0.58cm}]
+\definecolor{inputFill}{HTML}{DCE9F5}
+\definecolor{inputEdge}{HTML}{7E99B8}
+\definecolor{changeFill}{HTML}{F7E7D9}
+\definecolor{changeEdge}{HTML}{BE946E}
+\definecolor{outputFill}{HTML}{DDEEE3}
+\definecolor{outputEdge}{HTML}{789987}
+
+\node[font=\small\bfseries] at (3.2,0) {裁剪前};
+\node[font=\small\bfseries] at (10.8,0) {裁剪后};
+\draw[densely dotted,gray] (7,0.23) -- (7,-3.98);
+
+\foreach \side/\center in {before/3.2,after/10.8} {
+  \node[block,draw=inputEdge,fill=inputFill,minimum width=2.30cm]
+    (\side-fields) at (\center-1.60,-0.81) {其余字段};
+  \node[block,draw=inputEdge,fill=inputFill,minimum width=2.30cm]
+    (\side-emb) at (\center-1.60,-1.74) {对应嵌入};
+  \node[block,draw=inputEdge,fill=black!5,minimum width=5.50cm]
+    (\side-concat) at (\center,-2.62) {特征嵌入拼接};
+  \node[block,draw=outputEdge,fill=outputFill,minimum width=5.50cm]
+    (\side-model) at (\center,-3.49) {FCN 交叉网络与预测};
+  \draw[->] (\side-fields.south) -- (\side-emb.north);
+  \draw[->] (\side-emb.south) -- (\side-concat.north -| \side-emb.south);
+  \draw[->] (\side-concat.south) -- (\side-model.north);
+}
+\node[block,draw=changeEdge,fill=changeFill,minimum width=2.30cm]
+  (ip) at (4.80,-0.81) {IP 字段};
+\node[block,draw=changeEdge,fill=changeFill,minimum width=2.30cm]
+  (ip-emb) at (4.80,-1.74) {IP 嵌入};
+\draw[->] (ip.south) -- (ip-emb.north);
+\draw[->] (ip-emb.south) -- (before-concat.north -| ip-emb.south);
+
+\node[block,dashed,draw=gray,fill=black!5,text=black!65,minimum width=2.30cm]
+  at (12.40,-0.81) {删除 IP 字段};
+\node[block,dashed,draw=gray,fill=black!5,text=black!65,minimum width=2.30cm]
+  at (12.40,-1.74) {移除 IP 嵌入};
+\node[font=\scriptsize] at (10.8,-4.13)
+  {根据保留字段重新构建数据集，并训练新的 FCN 模型。};
+\end{tikzpicture}

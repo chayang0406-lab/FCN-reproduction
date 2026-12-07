@@ -1,0 +1,15 @@
+model,seed,auc,logloss,epochs
+clean_base,2024,0.783833,0.005546,15
+clean_base,2025,0.782337,0.005541,12
+clean_base,2026,0.781996,0.005543,32
+clean_base,2027,0.782984,0.005543,13
+clean_base,2028,0.78319,0.005542,18
+clean_drop,2024,0.78433,0.005527,20
+clean_drop,2025,0.783147,0.005539,36
+clean_drop,2026,0.78431,0.00553,21
+clean_drop,2027,0.783334,0.005536,17
+clean_drop,2028,0.784047,0.005533,19
+ensemble5,-,0.779361,,
+ensemble3_mean,-,0.779228,,
+ensemble2_mean,-,0.779063,,
+single_mean,-,0.778591,,

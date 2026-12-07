@@ -141,13 +141,6 @@ def main():
     ap.add_argument("--batch-size", type=int, default=8192)
     args = ap.parse_args()
 
-    # 【关键】所有路径转绝对路径。
-    # run_expid_fixed.py 用 cwd=repo 执行（code/FCN_repo/），
-    # 若 data_root / workdir 是相对路径，会在 repo 目录下解析而找不到文件。
-    args.workdir = os.path.abspath(args.workdir)
-    args.data_root = os.path.abspath(args.data_root)
-    args.repo = os.path.abspath(args.repo)
-
     seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
     expect_params = param_formula(args.exp_layers, args.lin_layers)
     print("期望参数量（闭式公式）= %d" % expect_params, flush=True)
@@ -241,7 +234,7 @@ def main():
 
             cmd = [sys.executable, "-X", "utf8",
                    os.path.join(os.path.dirname(os.path.abspath(__file__)), "run_expid_fixed.py"),
-                   "--config", os.path.abspath(cfg_dir) + "/", "--expid", "E0_%s" % run_id,
+                   "--config", cfg_dir + "/", "--expid", "E0_%s" % run_id,
                    "--gpu", "0", "--repo", args.repo,
                    "--result-json", os.path.join(run_dir, "result.json")]
             print("[run] %s" % run_id, flush=True)

@@ -1,0 +1,38 @@
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=1.5mm]}, line width=0.4pt,
+    block/.style={align=center,inner sep=4pt,minimum height=0.78cm}]
+\definecolor{inputFill}{HTML}{DCE9F5}
+\definecolor{inputEdge}{HTML}{7E99B8}
+\definecolor{changeFill}{HTML}{F7E7D9}
+\definecolor{changeEdge}{HTML}{BE946E}
+\definecolor{outputFill}{HTML}{DDEEE3}
+\definecolor{outputEdge}{HTML}{789987}
+
+\node[block,draw=gray!60,fill=black!5,minimum width=2.54cm]
+  (valid) at (4.06,1.82) {验证集预测概率\\与真实标签};
+\node[block,draw=changeEdge,fill=changeFill,minimum width=2.45cm]
+  (fit) at (7.55,1.82) {拟合校准映射 $g$\\Beta 校准（收益评估）};
+\draw[->] (valid.east) -- (fit.west);
+
+\node[block,draw=inputEdge,fill=inputFill,minimum width=2.19cm]
+  (fcn) at (1.10,0) {已训练的 FCN\\固定模型参数};
+\node[block,draw=inputEdge,fill=inputFill,minimum width=2.58cm]
+  (raw) at (4.06,0) {测试集原始概率\\$\hat p$};
+\node[block,draw=changeEdge,fill=changeFill,minimum width=2.32cm]
+  (apply) at (7.55,0) {应用校准映射\\$\tilde p=g(\hat p)$};
+\node[block,draw=outputEdge,fill=outputFill,minimum width=2.00cm]
+  (cal) at (10.36,0) {校准后概率\\$\tilde p$};
+\node[block,draw=gray!60,fill=black!5,minimum width=2.82cm]
+  (metric) at (13.74,0.95) {概率与排序评价\\ECE、MCE、AUC};
+\node[block,draw=gray!60,fill=black!5,minimum width=2.82cm]
+  (decision) at (13.74,-0.97) {广告决策评价\\Top-$K$ 集合重合度\\实际收益差};
+\draw[->] (fcn.east) -- (raw.west);
+\draw[->] (raw.east) -- (apply.west);
+\draw[->] (fit.south) -- (apply.north);
+\draw[->] (apply.east) -- (cal.west);
+\coordinate (branch) at ([xshift=2.5mm]cal.east);
+\draw (cal.east) -- (branch);
+\draw (branch |- metric.west) -- (branch |- decision.west);
+\draw[->] (branch |- metric.west) -- (metric.west);
+\draw[->] (branch |- decision.west) -- (decision.west);
+
+\end{tikzpicture}
