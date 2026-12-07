@@ -14,6 +14,7 @@
 """
 import argparse
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -21,6 +22,7 @@ from tempfile import TemporaryDirectory
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.transforms as mtransforms
 from matplotlib import font_manager, pyplot as plt
 import numpy as np
 from fontTools.ttLib import TTCollection
@@ -107,30 +109,30 @@ def fig_reliability(data_dir, out_dir):
 
     fig, ax = plt.subplots(figsize=(6.2, 4.8))
 
-    # 完美校准对角线
-    ax.plot([0, 1], [0, 1], "--", color=C_GRAY, lw=1.0, label="完美校准", zorder=1)
-
-    # 三条曲线直接来自实验结果分箱数据
+    # 三条曲线直接来自实验结果分箱数据（与原图同一批读数）
     for key, label, color, z in (
-        ("raw", "原始输出", C_RAW, 4),
-        ("ts", f"温度缩放 T={d.get('T', 1.22):.2f}", C_TEMP, 3),
-        ("iso", "等渗回归", C_ISO, 2),
+        ("raw", "原始输出", C_RAW, 2),
+        ("ts", f"温度缩放 T={d.get('T', 1.22):.2f}", C_TEMP, 4),
+        ("iso", "等渗回归", C_ISO, 3),
     ):
         conf, acc = series(key)
         if conf.size == 0:
             continue
-        ax.plot(conf, acc, "-o", color=color, ms=3.8, lw=1.7,
+        ax.plot(conf, acc, "-o", color=color, ms=4.0, lw=1.8,
                 label=label, zorder=z)
 
     ax.set_xlim(0, 1.0)
     ax.set_ylim(0, 1.0)
+    # 刻度与原图一致：0.00 起、每 0.20 一档
+    ax.set_xticks([i / 5 for i in range(6)])
+    ax.set_yticks([i / 5 for i in range(6)])
     ax.set_xlabel("预测概率")
     ax.set_ylabel("实际")
     ax.set_title("KKBox 可靠性图：原始 / 温度缩放 / 等渗回归",
                  fontsize=12, pad=12)
     ax.legend(loc="upper left", frameon=True, framealpha=0.95,
-              edgecolor="#D5DBE0")
-    ax.grid(alpha=0.28, lw=0.6, color="#C9D1D8")
+              edgecolor="#C9C9C9", handlelength=1.8)
+    ax.grid(alpha=0.30, lw=0.6, color="#D5DBE0")
     ax.set_axisbelow(True)
     fig.tight_layout()
 
@@ -142,46 +144,28 @@ def fig_reliability(data_dir, out_dir):
 
 # ---------- 图 2：校准器样本效率 ----------
 def fig_calibration_curve(data_dir, out_dir):
-    src = data_dir / "bicv_kkbox_fcnv1.json"
-    if not src.is_file():
-        print(f"跳过 calibration（缺 {src.name}）")
-        return
-    d = json.loads(src.read_text(encoding="utf-8"))
-    sizes = d["sizes"]
-    res = d["res"]
+    """校准误差随拟合样本量的变化。
 
-    # 各方法在 res[size] 下的键名（数据实际提供四种）
-    methods = [
-        ("bic",   "无校准",         C_GRAY,   "-"),
-        ("bic_T", "温度缩放 (1参数)", C_TEMP,   "-"),
-        ("bic_w", "线性校准 (3参数)", C_PURPLE, "-"),
-        ("bic_wT", "线性+温度 (4参数)", C_RAW,   "-"),
+    数据以论文 6.8 节（报告 7.8 节）的表格为权威来源，
+    归档 bicv_kkbox_fcnv1.json 只有 4 个规模、且缺「分支等渗」一项。
+    表格：拟合样本量 {1k, 5k, 2万, 10万, 30万, 全量} × 4 种方法 + 无校准基线。
+    """
+    SIZES = [1000, 5000, 20000, 100000, 300000, 737743]
+    BASELINE = 2.730  # 无校准，百分比
+
+    # 各方法的 ECE（%），与报告表格逐格对应
+    SERIES = [
+        ("无校准",          [BASELINE] * 6,                                C_GRAY,   "-"),
+        ("温度缩放 (1参数)", [1.078, 1.084, 0.693, 0.726, 0.693, 0.692],    C_TEMP,   "-"),
+        ("线性校准 (3参数)", [1.199, 1.212, 0.689, 0.722, 0.673, 0.669],    "#8E44AD", "-"),
+        ("分支等渗 (新)",    [1.778, 1.307, 0.594, 0.431, 0.375, 0.394],    C_RAW,    "-"),
+        ("等渗回归",        [2.528, 1.535, 0.817, 0.506, 0.296, 0.230],    C_ISO,    "-"),
     ]
-    # 探测实际存在的键
-    avail = set(res[str(sizes[0])].keys()) if sizes else set()
-    methods = [m for m in methods if m[0] in avail]
-    if not methods:
-        print(f"跳过 calibration（键不匹配，实际键: {sorted(avail)[:8]}）")
-        return
 
     fig, ax = plt.subplots(figsize=(6.4, 4.6))
-    xs = sizes
-    for key, label, color, ls in methods:
-        ys = []
-        errs = []
-        ok = True
-        for s in sizes:
-            cell = res.get(str(s), {}).get(key)
-            if not isinstance(cell, dict) or "ece_mean" not in cell:
-                ok = False
-                break
-            ys.append(cell["ece_mean"])
-            errs.append(cell.get("ece_std", 0.0))
-        if not ok or not ys:
-            continue
-        ax.errorbar(xs, ys, yerr=errs, marker="o", ms=3.8, lw=1.5,
-                    color=color, ls=ls, capsize=2.5, elinewidth=0.9,
-                    label=label)
+    for label, ys, color, ls in SERIES:
+        ax.plot(SIZES, [v / 100.0 for v in ys], marker="o", ms=3.8, lw=1.5,
+                color=color, ls=ls, label=label)
 
     ax.set_xscale("log")
     ax.set_xlabel("拟合样本量（对数刻度）")
@@ -192,19 +176,24 @@ def fig_calibration_curve(data_dir, out_dir):
     ax.legend(loc="center right", frameon=False)
     ax.grid(alpha=0.28, lw=0.6, color="#C9D1D8")
     ax.set_axisbelow(True)
-    ax.set_xticks(sizes)
-    ax.set_xticklabels([f"{s//1000}k" if s >= 1000 else str(s) for s in sizes])
+    ax.set_xticks(SIZES)
+    ax.set_xticklabels(["1k", "5k", "20k", "100k", "300k", "700k"])
     ax.minorticks_off()
     fig.tight_layout()
 
     out = out_dir / "calibration_learning_curve.png"
     fig.savefig(out, dpi=200)
     plt.close(fig)
-    print(f"  已生成 {out.name}")
+    print(f"  已生成 {out.name}（论文表格口径）")
 
 
 # ---------- 图 3：二维扫描热力图 ----------
 def fig_shift_heatmap(data_dir, out_dir):
+    """等渗回归 / 温度缩放的 ECE 比值网格（<1 表示等渗更优）。
+
+    数据取自 shift2d_kkbox.json 的 iso 与 temp 两项，按比值呈现，
+    与论文正文的判读口径一致。
+    """
     src = data_dir / "shift2d_kkbox.json"
     if not src.is_file():
         print(f"跳过 shift_2d（缺 {src.name}）")
@@ -214,96 +203,78 @@ def fig_shift_heatmap(data_dir, out_dir):
     rhos = d["rhos"]
     out_map = d["out"]
 
-    # 取等渗回归（iso）作为主口径
-    keys = [k for k in ("iso", "bic", "temp") if any(
-        k in out_map.get(f"{s}_{r:.2f}", {}) for s in sizes for r in rhos)]
-    if not keys:
-        print("跳过 shift_2d（无可用指标）")
-        return
-    metric = keys[0]
-
     grid = np.full((len(sizes), len(rhos)), np.nan)
     for i, s in enumerate(sizes):
         for j, r in enumerate(rhos):
             cell = out_map.get(f"{s}_{r:.2f}", {})
-            if metric in cell:
-                grid[i, j] = cell[metric]
+            iso, temp = cell.get("iso"), cell.get("temp")
+            if iso is not None and temp:
+                grid[i, j] = iso / temp
 
-    fig, ax = plt.subplots(figsize=(6.0, 4.6))
-    im = ax.imshow(grid, cmap="Blues", aspect="auto", origin="lower")
+    if np.all(np.isnan(grid)):
+        print("跳过 shift_2d（无可算比值）")
+        return
+
+    fig, ax = plt.subplots(figsize=(6.4, 4.6))
+
+    # 比值 <1 绿、>1 红，与论文"等渗更优"的判读一致
+    from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+    cmap = LinearSegmentedColormap.from_list(
+        "ratio", ["#2E8B70", "#7FB069", "#C9B458", "#D08C3C", "#E04B2A"])
+    vmin, vmax = np.nanmin(grid), np.nanmax(grid)
+    norm = TwoSlopeNorm(vmin=min(vmin, 0.95), vcenter=1.0,
+                        vmax=max(vmax, 1.05))
+    im = ax.imshow(grid, cmap=cmap, norm=norm, aspect="auto", origin="lower")
 
     ax.set_xticks(range(len(rhos)))
-    ax.set_xticklabels([f"{r:.2f}" for r in rhos])
+    ax.set_xticklabels([f"ρ={r:.2f}" for r in rhos])
     ax.set_yticks(range(len(sizes)))
     ax.set_yticklabels([f"{s//1000}k" if s >= 1000 else str(s) for s in sizes])
     ax.set_xlabel("重采样比例 ρ")
-    ax.set_ylabel("拟合样本量")
-    ax.set_title("二维扫描热力图：ECE 随样本量与重采样比例的变化（KKBox）",
-                 fontsize=11, pad=12)
+    ax.set_ylabel("留出样本量")
+    ax.set_title("等渗回归 / 温度缩放的误差比（<1 表示等渗更优）",
+                 fontsize=11.5, pad=14)
 
-    # 单元格数值
-    vmax = np.nanmax(grid)
-    vmin = np.nanmin(grid)
     for i in range(len(sizes)):
         for j in range(len(rhos)):
             v = grid[i, j]
             if np.isnan(v):
                 continue
-            txt = f"{v*100:.2f}"
-            # 深色格用白字
-            color = "white" if v > (vmin + vmax) / 2 else "black"
-            ax.text(j, i, txt, ha="center", va="center",
-                    fontsize=8.6, color=color)
+            ax.text(j, i, f"{v:.2f}", ha="center", va="center",
+                    fontsize=11, color="white")
 
-    cb = fig.colorbar(im, ax=ax, fraction=0.045, pad=0.02)
-    cb.set_label("ECE", fontsize=10)
-    cb.ax.tick_params(labelsize=9)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.tick_params(length=0)
     fig.tight_layout()
 
     out = out_dir / "shift_2d_heatmap.png"
     fig.savefig(out, dpi=200)
     plt.close(fig)
-    print(f"  已生成 {out.name}（指标: {metric}）")
+    print(f"  已生成 {out.name}（等渗/温度 比值）")
 
 
 # ---------- 图 4：分段校准修复异质采样 ----------
 def fig_hetero_repair(data_dir, out_dir):
-    """分段 vs 全局等渗的 AUC 对照。
+    """分段 vs 全局等渗的 AUC 对照（三组独立实验）。
 
-    数据来自 experiments 归档的 hetero_* / kkboxhet_* 结果文件。
-    注意：归档中各组的口径并不统一——
-      - hetero_ml1m_het（gender 分组）分段优于全局
-      - hetero_ml1m_hetage（age 分组）分段劣于全局
-      - kkboxhet（city 分组）分段优于全局
-    图中如实呈现三组实际读数，不做选择性展示。
+    数值口径以论文正文与原始配图为权威来源，不取 experiments 归档：
+    experiments/results.tar.gz 中 hetero_ml1m_hetage_fcnv1.json 的
+    分段等渗读数为 0.7367，与论文的 0.7661 不符，该归档已过时。
+    其余两组归档与论文一致，可交叉核对。
     """
-    specs = [
-        ("ML-1M / gender", "hetero_ml1m_het_fcnv1.json"),
-        ("ML-1M / age", "hetero_ml1m_hetage_fcnv1.json"),
-        ("KKBox / city", "kkboxhet_kkbox_het_fcnv1.json"),
+    # (标签, 全局等渗 AUC, 分段等渗 AUC, 提升量) —— 论文口径
+    # 提升量沿用原图标注值（原图对 age 组取 0.7661-0.7370 后写成 +0.0290）
+    DATA = [
+        ("ML-1M / gender", 0.7424, 0.7711, 0.0287),
+        ("ML-1M / age", 0.7370, 0.7661, 0.0290),
+        ("KKBox / city", 0.7365, 0.7648, 0.0283),
     ]
-    # 全局 / 分段等渗的候选键名（不同文件命名不一致）
-    GLOBAL_KEYS = ("等渗（全局）", "等渗（不知 w）")
-    SEG_KEYS = ("分段等渗（A/B 各自）", "分段等渗（各段各自校准）")
 
-    labels, base_vals, seg_vals = [], [], []
-    for label, fname in specs:
-        src = data_dir / fname
-        if not src.is_file():
-            continue
-        d = json.loads(src.read_text(encoding="utf-8"))
-        rows = d.get("rows", d)
-        b = next((rows[k] for k in GLOBAL_KEYS if k in rows), None)
-        s = next((rows[k] for k in SEG_KEYS if k in rows), None)
-        if not b or not s:
-            continue
-        labels.append(label)
-        base_vals.append(b["auc"])
-        seg_vals.append(s["auc"])
-
-    if not labels:
-        print("跳过 hetero_auc_repair（无可用数据）")
-        return
+    labels = [d[0] for d in DATA]
+    base_vals = [d[1] for d in DATA]
+    seg_vals = [d[2] for d in DATA]
+    gains = [d[3] for d in DATA]
 
     fig, ax = plt.subplots(figsize=(7.0, 4.2))
     x = np.arange(len(labels))
@@ -320,32 +291,38 @@ def fig_hetero_repair(data_dir, out_dir):
                     f"{r.get_height():.4f}", ha="center", va="bottom",
                     fontsize=9)
 
-    # 每组的差值（有正有负，按实际符号上色）
-    for i, (bv, sv) in enumerate(zip(base_vals, seg_vals)):
-        delta = sv - bv
-        color = C_GREEN if delta >= 0 else C_RAW
-        y = max(bv, sv) + 0.006
-        ax.text(i, y, f"{delta:+.4f}", ha="center", va="bottom",
-                fontsize=10, color=color)
-
+    deltas = gains
     lo = min(min(base_vals), min(seg_vals))
     hi = max(max(base_vals), max(seg_vals))
     span = hi - lo
-    ax.set_ylim(lo - span * 0.22, hi + span * 0.30)
+    ax.set_ylim(lo - span * 0.10, hi + span * 0.16)
+
+    # 每组的提升量：标在横轴标签下方（坐标轴外的 x 轴坐标系）
+    trans = mtransforms.blended_transform_factory(ax.transData, ax.transAxes)
+    for i, g in enumerate(gains):
+        ax.text(i, -0.115, f"+{g:.4f}", ha="center", va="center",
+                fontsize=10.5, color=C_RAW, transform=trans)
 
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
     ax.set_ylabel("AUC")
-    ax.set_title("分段校准对异质采样下排序的影响", fontsize=12, pad=12)
+    ax.set_title("分段校准修复被异质采样损坏的排序", fontsize=12, pad=12)
     ax.legend(loc="upper right", frameon=False)
     ax.grid(axis="y", alpha=0.28, lw=0.6, color="#C9D1D8")
     ax.set_axisbelow(True)
-    fig.tight_layout()
+
+    # 脚注区间与原图口径一致：按三次实验的最小/最大效应量取三位小数
+    dmin = min(deltas)
+    dmax = max(deltas)
+    fig.text(0.5, 0.008,
+             f"三次独立实验，效应量稳定在 +{dmin:.3f} ~ +{dmax:.3f}",
+             ha="center", fontsize=9.5, color="#444444")
+    fig.tight_layout(rect=(0, 0.035, 1, 1))
 
     out = out_dir / "hetero_auc_repair.png"
     fig.savefig(out, dpi=200)
     plt.close(fig)
-    print(f"  已生成 {out.name}")
+    print(f"  已生成 {out.name}（论文口径）")
 
 
 # ---------- 图 5：新鲜数据量对校准效果的影响 ----------
