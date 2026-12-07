@@ -63,12 +63,12 @@ def setup_songti():
     plt.rcParams["font.family"] = [family, "DejaVu Serif"]
     plt.rcParams["mathtext.fontset"] = "stix"
     plt.rcParams.update({
-        "font.size": 10,
-        "axes.titlesize": 12,
-        "axes.labelsize": 11,
-        "xtick.labelsize": 9.5,
-        "ytick.labelsize": 9.5,
-        "legend.fontsize": 9.5,
+        "font.size": 15.5,
+        "axes.titlesize": 18.6,
+        "axes.labelsize": 17,
+        "xtick.labelsize": 14.7,
+        "ytick.labelsize": 14.7,
+        "legend.fontsize": 14.7,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "axes.edgecolor": "#4A5A66",
@@ -107,7 +107,7 @@ def fig_reliability(data_dir, out_dir):
         return (np.array([r["conf"] for r in rows]),
                 np.array([r["acc"] for r in rows]))
 
-    fig, ax = plt.subplots(figsize=(6.2, 4.8))
+    fig, ax = plt.subplots(figsize=(10.0, 7.7))
 
     # 三条曲线直接来自实验结果分箱数据（与原图同一批读数）
     for key, label, color, z in (
@@ -129,7 +129,7 @@ def fig_reliability(data_dir, out_dir):
     ax.set_xlabel("预测概率")
     ax.set_ylabel("实际")
     ax.set_title("KKBox 可靠性图：原始 / 温度缩放 / 等渗回归",
-                 fontsize=12, pad=12)
+                 fontsize=19.2, pad=12)
     ax.legend(loc="upper left", frameon=True, framealpha=0.95,
               edgecolor="#C9C9C9", handlelength=1.8)
     ax.grid(alpha=0.30, lw=0.6, color="#D5DBE0")
@@ -137,7 +137,7 @@ def fig_reliability(data_dir, out_dir):
     fig.tight_layout()
 
     out = out_dir / "reliability_kkbox.png"
-    fig.savefig(out, dpi=200)
+    fig.savefig(out, dpi=150)
     plt.close(fig)
     print(f"  已生成 {out.name}")
 
@@ -167,7 +167,7 @@ def fig_calibration_curve(data_dir, out_dir):
         ("isotonic",  "等渗回归",         C_ISO,     "-"),
     ]
 
-    fig, ax = plt.subplots(figsize=(6.4, 4.6))
+    fig, ax = plt.subplots(figsize=(10.3, 7.4))
     for key, label, color, ls in SERIES:
         if key not in curve:
             continue
@@ -187,7 +187,7 @@ def fig_calibration_curve(data_dir, out_dir):
     ax.set_ylabel("ECE")
     ax.yaxis.set_major_formatter(lambda v, p: f"{v*100:.2f}%")
     ax.set_title("校准误差随拟合样本量的变化（KKBox）",
-                 fontsize=12, pad=12)
+                 fontsize=19.2, pad=12)
     ax.legend(loc="center right", frameon=False)
     ax.grid(alpha=0.28, lw=0.6, color="#C9D1D8")
     ax.set_axisbelow(True)
@@ -197,7 +197,7 @@ def fig_calibration_curve(data_dir, out_dir):
     fig.tight_layout()
 
     out = out_dir / "calibration_learning_curve.png"
-    fig.savefig(out, dpi=200)
+    fig.savefig(out, dpi=150)
     plt.close(fig)
     print(f"  已生成 {out.name}")
 
@@ -230,7 +230,7 @@ def fig_shift_heatmap(data_dir, out_dir):
         print("跳过 shift_2d（无可算比值）")
         return
 
-    fig, ax = plt.subplots(figsize=(6.4, 4.6))
+    fig, ax = plt.subplots(figsize=(10.3, 7.4))
 
     # 比值 <1 绿、>1 红，与论文"等渗更优"的判读一致
     from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
@@ -248,7 +248,7 @@ def fig_shift_heatmap(data_dir, out_dir):
     ax.set_xlabel("重采样比例 ρ")
     ax.set_ylabel("留出样本量")
     ax.set_title("等渗回归 / 温度缩放的误差比（<1 表示等渗更优）",
-                 fontsize=11.5, pad=14)
+                 fontsize=18.4, pad=14)
 
     for i in range(len(sizes)):
         for j in range(len(rhos)):
@@ -256,7 +256,7 @@ def fig_shift_heatmap(data_dir, out_dir):
             if np.isnan(v):
                 continue
             ax.text(j, i, f"{v:.2f}", ha="center", va="center",
-                    fontsize=11, color="white")
+                    fontsize=17.6, color="white")
 
     for sp in ax.spines.values():
         sp.set_visible(False)
@@ -264,7 +264,7 @@ def fig_shift_heatmap(data_dir, out_dir):
     fig.tight_layout()
 
     out = out_dir / "shift_2d_heatmap.png"
-    fig.savefig(out, dpi=200)
+    fig.savefig(out, dpi=150)
     plt.close(fig)
     print(f"  已生成 {out.name}（等渗/温度 比值）")
 
@@ -315,7 +315,7 @@ def fig_hetero_repair(data_dir, out_dir):
 
     gains = [round(s - b, 4) for s, b in zip(seg_vals, base_vals)]
 
-    fig, ax = plt.subplots(figsize=(7.0, 4.2))
+    fig, ax = plt.subplots(figsize=(11.3, 6.8))
     x = np.arange(len(labels))
     w = 0.34
 
@@ -328,7 +328,7 @@ def fig_hetero_repair(data_dir, out_dir):
         for r in bars:
             ax.text(r.get_x() + r.get_width() / 2, r.get_height() + 0.0012,
                     f"{r.get_height():.4f}", ha="center", va="bottom",
-                    fontsize=9)
+                    fontsize=14.4)
 
     lo = min(min(base_vals), min(seg_vals))
     hi = max(max(base_vals), max(seg_vals))
@@ -339,23 +339,23 @@ def fig_hetero_repair(data_dir, out_dir):
     trans = mtransforms.blended_transform_factory(ax.transData, ax.transAxes)
     for i, g in enumerate(gains):
         ax.text(i, -0.115, f"+{g:.4f}", ha="center", va="center",
-                fontsize=10.5, color=C_RAW, transform=trans)
+                fontsize=16.8, color=C_RAW, transform=trans)
 
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
     ax.set_ylabel("AUC")
-    ax.set_title("分段校准修复被异质采样损坏的排序", fontsize=12, pad=12)
+    ax.set_title("分段校准修复被异质采样损坏的排序", fontsize=19.2, pad=12)
     ax.legend(loc="upper right", frameon=False)
     ax.grid(axis="y", alpha=0.28, lw=0.6, color="#C9D1D8")
     ax.set_axisbelow(True)
 
     fig.text(0.5, 0.008,
              f"三次独立实验，效应量稳定在 +{min(gains):.3f} ~ +{max(gains):.3f}",
-             ha="center", fontsize=9.5, color="#444444")
+             ha="center", fontsize=15.2, color="#444444")
     fig.tight_layout(rect=(0, 0.035, 1, 1))
 
     out = out_dir / "hetero_auc_repair.png"
-    fig.savefig(out, dpi=200)
+    fig.savefig(out, dpi=150)
     plt.close(fig)
     print(f"  已生成 {out.name}")
 
@@ -406,7 +406,7 @@ def fig_fresh_sweep(log_dir, out_dir):
     # 5% 对应约 5k 条（按 10 万条测试流估算）
     counts = [f"{int(round(f * 100))}k" for f in fractions]
 
-    fig, ax = plt.subplots(figsize=(6.8, 4.4))
+    fig, ax = plt.subplots(figsize=(11.0, 7.1))
     x = np.arange(len(fractions))
     w = 0.34
 
@@ -417,24 +417,24 @@ def fig_fresh_sweep(log_dir, out_dir):
         for r in bars:
             ax.text(r.get_x() + r.get_width() / 2, r.get_height() + 1.2,
                     f"{r.get_height():.1f}%", ha="center", va="bottom",
-                    fontsize=9.3)
+                    fontsize=14.9)
 
     ax.set_xticks(x)
     ax.set_xticklabels([f"{int(f*100)}%\n{c}" for f, c in zip(fractions, counts)],
-                       fontsize=9.3)
+                       fontsize=14.9)
     ax.set_xlabel("校准段占测试流的比例")
     ax.set_ylabel("ECE 改善幅度（越高越好）")
     ax.set_ylim(0, max(max(temp), max(iso)) * 1.28)
     ax.yaxis.set_major_formatter(lambda v, p: f"{v:.0f}%")
     ax.set_title("新鲜数据量对校准效果的影响（ML-1M 时序漂移）",
-                 fontsize=12, pad=12)
+                 fontsize=19.2, pad=12)
     ax.legend(loc="upper left", frameon=False)
     ax.grid(axis="y", alpha=0.28, lw=0.6, color="#C9D1D8")
     ax.set_axisbelow(True)
     fig.tight_layout()
 
     out = out_dir / "fresh_data_sweep.png"
-    fig.savefig(out, dpi=200)
+    fig.savefig(out, dpi=150)
     plt.close(fig)
     print(f"  已生成 {out.name}")
 
@@ -444,12 +444,12 @@ def fig_calibration_workflow(out_dir):
     """按原图结构重绘流程图，无数据依赖。"""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
-    fig, ax = plt.subplots(figsize=(8.2, 5.4))
+    fig, ax = plt.subplots(figsize=(12.0, 7.9))
     ax.set_xlim(0, 10)
     ax.set_ylim(0, 8.4)
     ax.axis("off")
 
-    def box(x, y, w, h, text, fc, ec, fs=9.2):
+    def box(x, y, w, h, text, fc, ec, fs=15.0):
         p = FancyBboxPatch((x, y), w, h,
                            boxstyle="round,pad=0.02,rounding_size=0.10",
                            linewidth=0.9, facecolor=fc, edgecolor=ec)
@@ -494,7 +494,7 @@ def fig_calibration_workflow(out_dir):
         arrow(CX + CW / 2, ya, CX + CW / 2, yb)
     # 「是」标在 ③ 到 ④ 的箭头上
     ax.text(CX + CW / 2 + 0.20, (y3 + y4 + CH) / 2, "是",
-            fontsize=9.5, color=C_RAW, va="center", ha="left")
+            fontsize=15.2, color=C_RAW, va="center", ha="left")
 
     # 右侧分支：不校准
     RW, RH = 2.25, 0.92
@@ -502,19 +502,19 @@ def fig_calibration_workflow(out_dir):
     box(RX, y1, RW, RH, "不校准", C_PINK, E_PINK)
     arrow(CX + CW, y1 + CH / 2, RX, y1 + CH / 2)
     ax.text((CX + CW + RX) / 2, y1 + CH / 2 + 0.20, "否",
-            fontsize=9.5, color=C_RAW, ha="center")
+            fontsize=15.2, color=C_RAW, ha="center")
 
     box(RX, y3, RW, RH, "不校准\n直接输出", C_PINK, E_PINK)
     arrow(CX + CW, y3 + CH / 2, RX, y3 + CH / 2)
     ax.text((CX + CW + RX) / 2, y3 + CH / 2 + 0.20, "否",
-            fontsize=9.5, color=C_RAW, ha="center")
+            fontsize=15.2, color=C_RAW, ha="center")
 
-    ax.text(0.15, 7.95, "校准方法的使用流程", fontsize=12.5,
+    ax.text(0.15, 7.95, "校准方法的使用流程", fontsize=20.0,
             ha="left", va="bottom")
     fig.tight_layout()
 
     out = out_dir / "calibration_workflow.png"
-    fig.savefig(out, dpi=200)
+    fig.savefig(out, dpi=150)
     plt.close(fig)
     print(f"  已生成 {out.name}")
 
@@ -556,3 +556,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
