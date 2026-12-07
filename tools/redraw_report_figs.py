@@ -144,28 +144,43 @@ def fig_reliability(data_dir, out_dir):
 
 # ---------- 图 2：校准器样本效率 ----------
 def fig_calibration_curve(data_dir, out_dir):
-    """校准误差随拟合样本量的变化。
+    """校准误差随拟合样本量的变化（KKBox）。
 
-    数据以论文 6.8 节（报告 7.8 节）的表格为权威来源，
-    归档 bicv_kkbox_fcnv1.json 只有 4 个规模、且缺「分支等渗」一项。
-    表格：拟合样本量 {1k, 5k, 2万, 10万, 30万, 全量} × 4 种方法 + 无校准基线。
+    数据源 calcurve_kkbox_fcnv1.json：6 个拟合规模 × 6 种方法。
+    注意不要用 bicv_kkbox_fcnv1.json —— 那份只有 4 个规模、4 种方法，
+    是另一批实验，与论文表格不符。
     """
-    SIZES = [1000, 5000, 20000, 100000, 300000, 737743]
-    BASELINE = 2.730  # 无校准，百分比
+    src = data_dir / "calcurve_kkbox_fcnv1.json"
+    if not src.is_file():
+        print(f"跳过 calibration（缺 {src.name}）")
+        return
+    d = json.loads(src.read_text(encoding="utf-8"))
+    sizes = d["sizes"]
+    curve = d["curve"]
 
-    # 各方法的 ECE（%），与报告表格逐格对应
+    # 归档键名 → 图例文案，顺序与原图一致
     SERIES = [
-        ("无校准",          [BASELINE] * 6,                                C_GRAY,   "-"),
-        ("温度缩放 (1参数)", [1.078, 1.084, 0.693, 0.726, 0.693, 0.692],    C_TEMP,   "-"),
-        ("线性校准 (3参数)", [1.199, 1.212, 0.689, 0.722, 0.673, 0.669],    "#8E44AD", "-"),
-        ("分支等渗 (新)",    [1.778, 1.307, 0.594, 0.431, 0.375, 0.394],    C_RAW,    "-"),
-        ("等渗回归",        [2.528, 1.535, 0.817, 0.506, 0.296, 0.230],    C_ISO,    "-"),
+        ("none",      "无校准",           C_GRAY,    "-"),
+        ("temp(1p)",  "温度缩放 (1参数)", C_TEMP,    "-"),
+        ("linear(3p)", "线性校准 (3参数)", C_PURPLE, "-"),
+        ("branchIso", "分支等渗 (新)",     C_RAW,     "-"),
+        ("isotonic",  "等渗回归",         C_ISO,     "-"),
     ]
 
     fig, ax = plt.subplots(figsize=(6.4, 4.6))
-    for label, ys, color, ls in SERIES:
-        ax.plot(SIZES, [v / 100.0 for v in ys], marker="o", ms=3.8, lw=1.5,
-                color=color, ls=ls, label=label)
+    for key, label, color, ls in SERIES:
+        if key not in curve:
+            continue
+        ys, es = [], []
+        for s in sizes:
+            cell = curve[key].get(str(s), {})
+            ys.append(cell.get("ece_mean"))
+            es.append(cell.get("ece_std", 0.0))
+        if any(v is None for v in ys):
+            continue
+        ax.errorbar(sizes, ys, yerr=es, marker="o", ms=3.8, lw=1.5,
+                    color=color, ls=ls, capsize=2.5, elinewidth=0.9,
+                    label=label)
 
     ax.set_xscale("log")
     ax.set_xlabel("拟合样本量（对数刻度）")
@@ -176,15 +191,15 @@ def fig_calibration_curve(data_dir, out_dir):
     ax.legend(loc="center right", frameon=False)
     ax.grid(alpha=0.28, lw=0.6, color="#C9D1D8")
     ax.set_axisbelow(True)
-    ax.set_xticks(SIZES)
-    ax.set_xticklabels(["1k", "5k", "20k", "100k", "300k", "700k"])
+    ax.set_xticks(sizes)
+    ax.set_xticklabels([f"{s//1000}k" if s >= 1000 else str(s) for s in sizes])
     ax.minorticks_off()
     fig.tight_layout()
 
     out = out_dir / "calibration_learning_curve.png"
     fig.savefig(out, dpi=200)
     plt.close(fig)
-    print(f"  已生成 {out.name}（论文表格口径）")
+    print(f"  已生成 {out.name}")
 
 
 # ---------- 图 3：二维扫描热力图 ----------
@@ -258,23 +273,47 @@ def fig_shift_heatmap(data_dir, out_dir):
 def fig_hetero_repair(data_dir, out_dir):
     """分段 vs 全局等渗的 AUC 对照（三组独立实验）。
 
-    数值口径以论文正文与原始配图为权威来源，不取 experiments 归档：
-    experiments/results.tar.gz 中 hetero_ml1m_hetage_fcnv1.json 的
-    分段等渗读数为 0.7367，与论文的 0.7661 不符，该归档已过时。
-    其余两组归档与论文一致，可交叉核对。
+    数据源（注意文件名的细微差别，选错会得到相反结论）：
+      gender  hetero_ml1m_het_fcnv1.json       键「等渗（不知 w）」/「分段等渗（各段各自校准）」
+      age     hetage_ml1m_hetage_fcnv1.json    键「等渗（全局，不知 w）」/「分段等渗（young/old 各自）」
+      city    kkboxhet_kkbox_het_fcnv1.json    键「等渗（全局）」/「分段等渗（A/B 各自）」
+    不要用 hetero_ml1m_hetage_fcnv1.json —— 那是早期一批实验，
+    分段等渗为 0.7367，与论文的 0.7661 不符。
     """
-    # (标签, 全局等渗 AUC, 分段等渗 AUC, 提升量) —— 论文口径
-    # 提升量沿用原图标注值（原图对 age 组取 0.7661-0.7370 后写成 +0.0290）
-    DATA = [
-        ("ML-1M / gender", 0.7424, 0.7711, 0.0287),
-        ("ML-1M / age", 0.7370, 0.7661, 0.0290),
-        ("KKBox / city", 0.7365, 0.7648, 0.0283),
+    SPECS = [
+        ("ML-1M / gender", "hetero_ml1m_het_fcnv1.json",
+         ("等渗（不知 w）", "等渗（全局，不知 w）"),
+         ("分段等渗（各段各自校准）", "分段等渗（young/old 各自）")),
+        ("ML-1M / age", "hetage_ml1m_hetage_fcnv1.json",
+         ("等渗（全局，不知 w）", "等渗（不知 w）"),
+         ("分段等渗（young/old 各自）", "分段等渗（各段各自校准）")),
+        ("KKBox / city", "kkboxhet_kkbox_het_fcnv1.json",
+         ("等渗（全局）", "等渗（不知 w）"),
+         ("分段等渗（A/B 各自）", "分段等渗（各段各自校准）")),
     ]
 
-    labels = [d[0] for d in DATA]
-    base_vals = [d[1] for d in DATA]
-    seg_vals = [d[2] for d in DATA]
-    gains = [d[3] for d in DATA]
+    labels, base_vals, seg_vals = [], [], []
+    for label, fname, gkeys, skeys in SPECS:
+        src = data_dir / fname
+        if not src.is_file():
+            print(f"  跳过 {label}（缺 {fname}）")
+            continue
+        d = json.loads(src.read_text(encoding="utf-8"))
+        rows = d.get("rows", d)
+        b = next((rows[k] for k in gkeys if k in rows), None)
+        s = next((rows[k] for k in skeys if k in rows), None)
+        if not b or not s:
+            print(f"  跳过 {label}（键不匹配）")
+            continue
+        labels.append(label)
+        base_vals.append(b["auc"])
+        seg_vals.append(s["auc"])
+
+    if not labels:
+        print("跳过 hetero_auc_repair（无可用数据）")
+        return
+
+    gains = [round(s - b, 4) for s, b in zip(seg_vals, base_vals)]
 
     fig, ax = plt.subplots(figsize=(7.0, 4.2))
     x = np.arange(len(labels))
@@ -291,7 +330,6 @@ def fig_hetero_repair(data_dir, out_dir):
                     f"{r.get_height():.4f}", ha="center", va="bottom",
                     fontsize=9)
 
-    deltas = gains
     lo = min(min(base_vals), min(seg_vals))
     hi = max(max(base_vals), max(seg_vals))
     span = hi - lo
@@ -311,18 +349,15 @@ def fig_hetero_repair(data_dir, out_dir):
     ax.grid(axis="y", alpha=0.28, lw=0.6, color="#C9D1D8")
     ax.set_axisbelow(True)
 
-    # 脚注区间与原图口径一致：按三次实验的最小/最大效应量取三位小数
-    dmin = min(deltas)
-    dmax = max(deltas)
     fig.text(0.5, 0.008,
-             f"三次独立实验，效应量稳定在 +{dmin:.3f} ~ +{dmax:.3f}",
+             f"三次独立实验，效应量稳定在 +{min(gains):.3f} ~ +{max(gains):.3f}",
              ha="center", fontsize=9.5, color="#444444")
     fig.tight_layout(rect=(0, 0.035, 1, 1))
 
     out = out_dir / "hetero_auc_repair.png"
     fig.savefig(out, dpi=200)
     plt.close(fig)
-    print(f"  已生成 {out.name}（论文口径）")
+    print(f"  已生成 {out.name}")
 
 
 # ---------- 图 5：新鲜数据量对校准效果的影响 ----------
