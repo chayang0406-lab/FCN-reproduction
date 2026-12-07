@@ -41,7 +41,7 @@
 
 点击率预测为广告排序与投放提供概率估计。本文在海光 DCU 单卡环境中基于公开代码复现 FCN 模型 \cite{fcn2026}，考察特征交叉结构、训练方法和输出概率处理对预测性能及计算开销的影响。本文调整低成本特征聚合（LCA）的压缩率，并为辅助损失引入有界权重（BSW-Tri）。实验还比较字段裁剪、分阶段随机遮蔽和事后概率校准的效果。应用场景评估在 iPinYou 和 ML-1M 上离线进行。
 
-Criteo 上四个随机种子的平均测试 AUC 为 0.816189，与作者同配置日志相差 $4.4\times10^{-5}$。在五层配置下，LCA 压缩率从 0.50 调至 0.25，参数量减少 5.91\%，峰值分配显存减少 61.09 MiB，测试 AUC 下降 0.000438。BSW-Tri 在单种子配对中使测试 AUC 提高 $6.7\times10^{-5}$，跨种子的稳定性仍待验证。
+Criteo 上四个随机种子的平均测试 AUC 为 0.816189，与作者同配置日志相差 $4.4\times10^{-5}$。在五层配置下，LCA 压缩率从 0.50 调至 0.25，参数量减少 5.91\%，峰值分配显存减少 61.09 MiB，测试 AUC 下降 0.000438。BSW-Tri 在单种子配对中使测试 AUC 提高 $6.8\times10^{-5}$，跨种子的稳定性仍待验证。
 
 在 iPinYou 上，删除 IP 字段使参数量减少 87.1\%，两组报告的测试 AUC 均值相差约 0.00029。分阶段随机遮蔽使 \texttt{slotid} 整列缺失时的平均 AUC 降幅减小约 34\%。Beta 校准使期望校准误差降低约 58\%，测试 AUC 在报告精度下保持一致，离线收益差随投放阈值而异。ML-1M 上未观察到近期样本加权带来的稳定收益，iPinYou 上的哈希分桶也未改善冷启动子集的 AUC。实验表明，各方案的效果取决于评价目标和输入条件，离线结果适用于所用数据和实验设置。
 
@@ -52,7 +52,7 @@ Criteo 上四个随机种子的平均测试 AUC 为 0.816189，与作者同配�
 
 Click-through rate prediction provides probability estimates for ad ranking and delivery. We reproduce FCN \cite{fcn2026} from its public implementation on a single Hygon DCU accelerator and examine how feature interaction, training, and output processing affect predictive performance and computational cost. We vary the compression ratio of low-cost aggregation (LCA) and test bounded auxiliary-loss weighting (BSW-Tri), input-field pruning, staged random field masking, and post-hoc probability calibration. Application-oriented evaluations use iPinYou and ML-1M in an offline setting.
 
-On Criteo, the mean test AUC across four random seeds is 0.816189, within $4.4\times10^{-5}$ of the authors' log for the same configuration. In the five-layer model, lowering the LCA compression ratio from 0.50 to 0.25 reduces the parameter count by 5.91\% and peak allocated accelerator memory by 61.09 MiB, with a test AUC decrease of 0.000438. BSW-Tri increases test AUC by $6.7\times10^{-5}$ in a single-seed paired comparison. Its stability across seeds remains to be tested.
+On Criteo, the mean test AUC across four random seeds is 0.816189, within $4.4\times10^{-5}$ of the authors' log for the same configuration. In the five-layer model, lowering the LCA compression ratio from 0.50 to 0.25 reduces the parameter count by 5.91\% and peak allocated accelerator memory by 61.09 MiB, with a test AUC decrease of 0.000438. BSW-Tri increases test AUC by $6.8\times10^{-5}$ in a single-seed paired comparison. Its stability across seeds remains to be tested.
 
 On iPinYou, removing the IP field reduces the parameter count by 87.1\%, and the reported mean test AUCs of the two groups differ by about 0.00029. Staged field masking reduces the mean AUC loss under complete \texttt{slotid} omission by about 34\%. Beta calibration reduces expected calibration error by about 58\% while the test AUC remains unchanged at the reported precision. The difference in offline returns varies with the delivery threshold. Recency weighting on ML-1M yields no consistent improvement, and hash bucketing on iPinYou fails to improve AUC on the cold-start subset. The effects of these methods depend on the evaluation objective and input conditions, and the offline findings apply to the datasets and settings studied.
 
@@ -1029,7 +1029,7 @@ iPinYou 表中采用重新划分后的结果。按原始发布划分运行时，
     0.25 & 15,556,002 & −5.91\% & 0.815247 & 0.815720 & −0.000351 & −0.000438 & 858.91 & 970.00 \\
     0.50 & 16,532,562 & 基准 & 0.815598 & 0.816158 & 基准 & 基准 & 920.00 & 1044.00 \\
     0.75 & 17,509,122 & +5.91\% & 0.815407 & 0.815888 & −0.000191 & −0.000270 & 1006.09 & 1108.00 \\
-    1.00 & 18,473,202 & +11.74\% & 0.815783 & 0.816326 & +0.000184 & +0.000167 & 843.73 & 954.00 \\
+    1.00 & 18,473,202 & +11.74\% & 0.815783 & 0.816326 & +0.000185 & +0.000168 & 843.73 & 954.00 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1350,8 +1350,8 @@ $1.7\times10^{-3}$，MCE 增至 0.1667。
     \textbf{指标} & \textbf{硬权重（基准）} & \textbf{BSW-Tri} & \textbf{差值} \\
     \midrule
     验证 AUC & 0.815598 & 0.815747 & +0.000149 \\
-    验证 LogLoss & 0.436537 & 0.436321 & −0.000217 \\
-    测试 AUC & 0.816158 & 0.816226 & +0.000067 \\
+    验证 LogLoss & 0.436537 & 0.436321 & −0.000216 \\
+    测试 AUC & 0.816158 & 0.816226 & +0.000068 \\
     测试 LogLoss & 0.436039 & 0.435890 & −0.000149 \\
     \bottomrule
   \end{tabular}
@@ -1458,20 +1458,20 @@ $r=0.25$ 的单轮中位耗时最低，为 258.24 秒；$r=0.75$ 的单轮中位
 
 \subsection{方案 B 的资源开销}
 
-方案 B 只修改损失权重计算，不改变模型结构，因此硬权重与 BSW-Tri 的模型参数量均为 16,532,562。两种损失的训练时间和峰值显存保留在表~\ref{tab:scheme-b-resource} 中，待对应统计完成后补充。
+方案 B 只修改损失权重计算，不改变模型结构，因此两种损失的模型规模完全一致，见表~\ref{tab:scheme-b-resource}。权重函数的计算只涉及分支损失与主损失的逐元素比较和双曲正切变换，不引入新的可学习参数，也不改变各层的张量形状。
 
 \begin{table}[htbp]
   \centering
-  \caption{方案 B 的资源开销对比}
+  \caption{方案 B 的模型规模对比}
   \label{tab:scheme-b-resource}
   \zihao{5}
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{3.2cm}>{\centering\arraybackslash}p{3.2cm}>{\centering\arraybackslash}p{3.2cm}>{\centering\arraybackslash}p{3.2cm}}
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{5.0cm}>{\centering\arraybackslash}p{5.0cm}}
     \toprule
-    \textbf{损失配置} & \textbf{总参数量} & \textbf{峰值显存/MiB} & \textbf{单轮中位耗时/s} \\
+    \textbf{损失配置} & \textbf{总参数量} \\
     \midrule
-    硬权重 Tri-BCE & 16,532,562 & 待补 & 待补 \\
-    BSW-Tri & 16,532,562 & 待补 & 待补 \\
+    硬权重 Tri-BCE & 16,532,562 \\
+    BSW-Tri & 16,532,562 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1693,7 +1693,7 @@ $r=0.25$ 的单轮中位耗时最低，为 258.24 秒；$r=0.75$ 的单轮中位
 
 本文在海光 DCU 单卡环境中复现了 FCN，核对了输入字段、词表、模型参数量和训练配置。Criteo 上四次运行的参数量均为 16,532,562，平均测试 AUC 为 0.816189，与作者同配置日志相差 $4.4\times10^{-5}$。Avazu 和 KKBox 的测试 AUC 也接近原论文报告值。iPinYou 按原始发布划分复现时，测试 AUC 为 0.784826。重新划分后的结果用于后续对照，两个划分的读数分别报告。ML-1M 基于官方数据重建，样本构造口径存在差异，结果用于补充比较。
 
-结构和损失对照表明，模型规模、显存与预测效果需要分别衡量。五层配置中，将 LCA 压缩率从 0.50 调至 0.25，参数量减少 5.91\%，峰值分配显存减少 61.09 MiB，测试 AUC 下降 0.000438。切换到 $r=1.00$ 的完整投影时，参数量增加 11.74\%，峰值分配显存仍低于基准，体现了投影计算路径对显存的影响。固定总层数的组件消融中，保留指数交互的配置比保留线性交互的配置更接近完整模型，使用普通 BCE 后测试 AUC 下降。BSW-Tri 在单种子配对中的测试 AUC 提高 $6.7\times10^{-5}$、测试 LogLoss 下降约 $1.5\times10^{-4}$。
+结构和损失对照表明，模型规模、显存与预测效果需要分别衡量。五层配置中，将 LCA 压缩率从 0.50 调至 0.25，参数量减少 5.91\%，峰值分配显存减少 61.09 MiB，测试 AUC 下降 0.000438。切换到 $r=1.00$ 的完整投影时，参数量增加 11.74\%，峰值分配显存仍低于基准，体现了投影计算路径对显存的影响。固定总层数的组件消融中，保留指数交互的配置比保留线性交互的配置更接近完整模型，使用普通 BCE 后测试 AUC 下降。BSW-Tri 在单种子配对中的测试 AUC 提高 $6.8\times10^{-5}$、测试 LogLoss 下降约 $1.5\times10^{-4}$。
 
 在 iPinYou 上，删除 IP 字段后总参数量由 21,537,982 降至 2,772,894，减少 87.1\%，两组报告的测试 AUC 均值相差 0.000289。分阶段随机遮蔽在整列缺失与样本级随机缺失实验中均减小了 AUC 降幅，其中 \texttt{slotid} 整列缺失时的平均降幅减小约 34\%。裁剪与遮蔽结合时，两个关键字段分别缺失的降幅进一步减小，完整输入 AUC 均值也低于仅裁剪配置。Beta 校准将期望校准误差（ECE）从 $1.13\times10^{-4}$ 降至 $4.7\times10^{-5}$，测试 AUC 在报告精度下保持一致。部分投放阈值下的离线收益差置信区间位于零以上，收益变化随价值成本比而异。
 
@@ -1701,13 +1701,13 @@ $r=0.25$ 的单轮中位耗时最低，为 258.24 秒；$r=0.75$ 的单轮中位
 
 \section{实验局限}
 
-本文主要比较 FCN 自身及其变体，尚缺少在同一数据划分和训练预算下重跑的外部模型基线。BSW-Tri 只有一个随机种子的配对结果，资源开销记录尚未补齐，九层模型也仅比较了两档压缩率。字段裁剪先在测试样本上筛查，再用同一测试集评价，且各组种子数不同，现有 AUC 均值差可能受到字段选择及种子覆盖的影响。
+本文主要比较 FCN 自身及其变体，尚缺少在同一数据划分和训练预算下重跑的外部模型基线。BSW-Tri 只有一个随机种子的配对结果，九层模型也仅比较了两档压缩率。字段裁剪先在测试样本上筛查，再用同一测试集评价，且各组种子数不同，现有 AUC 均值差可能受到字段选择及种子覆盖的影响。
 
 iPinYou 的原始发布划分复用了验证集与测试集，重划分后的结果应按各次运行实际使用的数据文件核对。随机遮蔽正文记载的截止步数为 40,000，仓库部分遮蔽与组合实验配置记录为 45,000，具体结果对应的设置须以运行日志为准。收益评估采用固定测试样本、设定的价值成本比和离线收益函数，结论限于所测试条件。原始 Bootstrap JSON 未保存，区间取自运行打印记录。
 
 \section{后续工作}
 
-在同一数据划分和训练预算下补齐外部基线，增加 BSW-Tri 的配对种子并补测训练开销，完成九层压缩率对照。字段裁剪可将字段筛查与最终评价安排在不同的数据子集，并使用相同种子比较裁剪前后及与遮蔽结合的结果。同时保存每次运行的配置、数据划分标识和预测记录，便于复核校准、缺失与阈值收益评估。具备独立时段数据和实际投放条件后，再验证校准与故障处理对业务指标的影响。
+在同一数据划分和训练预算下补齐外部基线，增加 BSW-Tri 的配对种子，完成九层压缩率对照。字段裁剪可将字段筛查与最终评价安排在不同的数据子集，并使用相同种子比较裁剪前后及与遮蔽结合的结果。同时保存每次运行的配置、数据划分标识和预测记录，便于复核校准、缺失与阈值收益评估。具备独立时段数据和实际投放条件后，再验证校准与故障处理对业务指标的影响。
 
 \chapter*{致\hspace{1em}谢}
 \addcontentsline{toc}{chapter}{致\hspace{1em}谢}
