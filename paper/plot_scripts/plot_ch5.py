@@ -142,9 +142,15 @@ def fig04(out):
              lw=1.2, label="框架预留显存")
     ax1.plot(params, mem, "o-", color=C_BLUE, ms=6, lw=1.4,
              label="实际分配显存")
+    offsets_a = {
+        "r=0.25": (0, -14),
+        "r=0.50": (12, -13),
+        "r=0.75": (0, 8),
+        "r=1.00": (0, -14),
+    }
     for x, y, t in zip(params, mem, lbl):
         ax1.annotate(t, (x, y), textcoords="offset points",
-                     xytext=(0, -14), ha="center", fontsize=8.5,
+                     xytext=offsets_a[t], ha="center", fontsize=8.5,
                      color=C_BLUE)
     ax1.set_xlabel("模型总参数（百万）")
     ax1.set_ylabel("峰值显存（MiB）")
@@ -152,7 +158,11 @@ def fig04(out):
     ax1.legend(loc="upper left", frameon=False)
     ax1.grid(alpha=0.28, lw=0.6, color="#C9D1D8")
     ax1.set_axisbelow(True)
-    ax1.set_xlim(min(params) - 0.25, max(params) + 0.45)
+    ax1.set_xlim(min(params) - 0.30, max(params) + 0.45)
+    mem_lo = min(mem)
+    res_hi = max(res)
+    mem_span = res_hi - mem_lo
+    ax1.set_ylim(mem_lo - mem_span * 0.22, res_hi + mem_span * 0.14)
 
     # (b) 精度与种子带
     sigma = 9.76e-5
@@ -162,11 +172,15 @@ def fig04(out):
     ax2.axhline(base, color="#7B8794", ls="--", lw=0.9)
     ax2.plot(range(4), va, "o-", color=C_BLUE, ms=6, lw=1.4, label="验证 AUC")
     ax2.plot(range(4), ta, "^--", color=C_RED, ms=6, lw=1.3, label="测试 AUC")
+    va_offsets = [(0, -14), (0, 9), (0, -14), (0, 8)]
+    ta_offsets = [(-4, 8), (0, 9), (0, -14), (0, 9)]
+    va_ha = ["center", "center", "center", "center"]
+    ta_ha = ["right", "center", "center", "center"]
     for i, (v, t) in enumerate(zip(va, ta)):
         ax2.annotate(f"{v:.6f}", (i, v), textcoords="offset points",
-                     xytext=(0, -14), ha="center", fontsize=8, color=C_BLUE)
+                     xytext=va_offsets[i], ha=va_ha[i], fontsize=8, color=C_BLUE)
         ax2.annotate(f"{t:.6f}", (i, t), textcoords="offset points",
-                     xytext=(0, 8), ha="center", fontsize=8, color=C_RED)
+                     xytext=ta_offsets[i], ha=ta_ha[i], fontsize=8, color=C_RED)
     ax2.set_xticks(range(4))
     ax2.set_xticklabels([f"r={r}" for r in ("0.25", "0.50", "0.75", "1.00")])
     ax2.set_xlabel("压缩率 r")
@@ -175,11 +189,11 @@ def fig04(out):
     ax2.legend(loc="lower right", frameon=False, ncol=3)
     ax2.grid(alpha=0.28, lw=0.6, color="#C9D1D8")
     ax2.set_axisbelow(True)
-    ax2.set_xlim(-0.35, 3.35)
+    ax2.set_xlim(-0.58, 3.42)
     lo = min(min(va), min(ta))
     hi = max(max(va), max(ta))
-    pad = (hi - lo) * 0.30
-    ax2.set_ylim(lo - pad, hi + pad * 0.9)
+    pad = (hi - lo) * 0.34
+    ax2.set_ylim(lo - pad * 1.15, hi + pad * 0.95)
 
     fig.tight_layout()
     fig.savefig(out / "fig04.png", dpi=200)

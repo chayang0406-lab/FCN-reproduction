@@ -1,3 +1,4 @@
+{\songti
 \begin{tikzpicture}[font=\footnotesize, >={Stealth[length=1.5mm]}, line width=0.4pt,
     block/.style={align=center,inner sep=4pt,minimum height=0.68cm},
     stage/.style={font=\small\bfseries,anchor=west}]
@@ -41,4 +42,4 @@
 \draw (missing.east) -| (join);
 \draw[->] (join) -- (predict.west);
 \draw[->] (predict.east) -- node[above,font=\scriptsize] {$\hat p$} (auc.west);
-\end{tikzpicture}
+\end{tikzpicture}}

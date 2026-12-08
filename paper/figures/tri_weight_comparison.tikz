@@ -1,3 +1,4 @@
+{\songti
 \begin{tikzpicture}[font=\footnotesize, >={Stealth[length=1.5mm]},
     line width=0.4pt, block/.style={align=center,inner sep=4pt,minimum height=0.70cm}]
 \definecolor{inputFill}{HTML}{DCE9F5}
@@ -39,4 +40,4 @@
 
 \node[font=\scriptsize] at (7,-4.14)
   {$\Delta_j=\mathcal L_j-\mathcal L$，$j\in\{\mathrm{exp},\mathrm{lin}\}$。融合主损失在两种方法中的系数均为 1。};
-\end{tikzpicture}
+\end{tikzpicture}}

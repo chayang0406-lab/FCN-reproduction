@@ -1,5 +1,6 @@
 %% 图 2-1  CTR 输入特征表示与嵌入过程（TikZ，矢量）
 %% 由 \input{figures/embedding.tikz} 引入，外层已套 figure 环境
+{\songti
 \begin{tikzpicture}[font=\footnotesize,
     >={Stealth[length=1.5mm]},
     line width=0.4pt,
@@ -70,4 +71,4 @@
 \draw[->] (5.94,2.00) -- (7.10,2.00);
 \draw[->] (9.95,2.00) -- (11.70,2.00);
 
-\end{tikzpicture}
+\end{tikzpicture}}

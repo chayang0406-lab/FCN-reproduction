@@ -1,10 +1,11 @@
 %% 图 3-1 FCN 模型复现实验流程
+{\songti
 \begin{tikzpicture}[font=\footnotesize,
     >={Stealth[length=1.5mm]},
     line width=0.4pt,
     stage/.style={font=\small\bfseries},
-    block/.style={align=center, minimum width=3.05cm,
-                  minimum height=1.58cm, inner sep=3pt}]
+    block/.style={align=center, minimum width=3.24cm,
+                  minimum height=1.58cm, inner sep=4pt}]
 
 \definecolor{fillA}{HTML}{E4EEF9}
 \definecolor{fillB}{HTML}{FAEADC}
@@ -29,4 +30,4 @@
 \draw[->] (config.east) -- (training.west);
 \draw[->] (training.east) -- (result.west);
 
-\end{tikzpicture}
+\end{tikzpicture}}

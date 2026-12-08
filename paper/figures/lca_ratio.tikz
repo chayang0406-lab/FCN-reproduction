@@ -1,4 +1,5 @@
 %% 图 3-2 不同压缩率下的 LCA 投影与宽度恢复过程
+{\songti
 \begin{tikzpicture}[font=\footnotesize,
     >={Stealth[length=1.5mm]},
     line width=0.4pt,
@@ -44,4 +45,4 @@
 \node[font=\scriptsize] at (7.15,-3.84)
   {图中维度关系对应本实验配置。宽度恢复不增加可学习参数。};
 
-\end{tikzpicture}
+\end{tikzpicture}}

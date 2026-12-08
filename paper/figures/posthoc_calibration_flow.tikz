@@ -1,3 +1,4 @@
+{\songti
 \begin{tikzpicture}[font=\footnotesize, >={Stealth[length=1.5mm]}, line width=0.4pt,
     block/.style={align=center,inner sep=4pt,minimum height=0.78cm}]
 \definecolor{inputFill}{HTML}{DCE9F5}
@@ -35,4 +36,4 @@
 \draw[->] (branch |- metric.west) -- (metric.west);
 \draw[->] (branch |- decision.west) -- (decision.west);
 
-\end{tikzpicture}
+\end{tikzpicture}}
