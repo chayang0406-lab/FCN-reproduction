@@ -53,8 +53,8 @@ family = font_manager.FontProperties(fname=files[0]).get_name()
 plt.rcParams["font.family"] = [family, "DejaVu Serif"]
 plt.rcParams["mathtext.fontset"] = "stix"
 print(f"Figure typeface: {family}; math: STIX")
-plt.rcParams.update({"font.size": 8, "axes.titlesize": 9, "axes.labelsize": 8,
-    "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7,
+plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9,
+    "xtick.labelsize": 8, "ytick.labelsize": 8, "legend.fontsize": 8,
     "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#657583",
     "axes.linewidth": .65, "xtick.major.width": .6, "ytick.major.width": .6,
     "axes.unicode_minus": False, "pdf.fonttype": 42, "svg.fonttype": "none"})
@@ -161,7 +161,7 @@ unique(vocab_rows, "field")
 vocab = {r["field"]: r["vocab_size"] for r in vocab_rows}
 require(all(v > 0 for v in vocab.values()), "Nonpositive vocabulary size")
 require(set(vocab) <= {r["field"] for r in scan}, "Unknown vocabulary field")
-fig,(ax,bx)=plt.subplots(1,2,figsize=(5.8,4.25),sharey=True,layout="constrained")
+fig,(ax,bx)=plt.subplots(1,2,figsize=(6.55, 4.8),sharey=True,layout="constrained")
 values = [r["auc_full"]-r["auc_missing"] for r in scan]
 key_fields = {"slotid","useragent"}
 other = "#A7BDCD"
@@ -179,12 +179,12 @@ for i,(row,value,color) in enumerate(zip(scan,values,colors)):
             ax.scatter(value,i,s=12,color=TRIM,zorder=4)
         ax.annotate(f"{value:.6f}" if field=="IP" else f"{value:.4f}",(value,i),
                     xytext=(4,0),textcoords="offset points",va="center",
-                    fontsize=7,color=color if field=="IP" else "#253746")
+                    fontsize=7.9,color=color if field=="IP" else "#253746")
     if field in vocab:
         size=vocab[field]
         bx.barh(i,size/1000,color=color,height=.58,zorder=3)
         bx.annotate(f"{size:,}",(size/1000,i),xytext=(-4,0),textcoords="offset points",
-                    ha="right",va="center",fontsize=7.2,color="#192633")
+                    ha="right",va="center",fontsize=8.1,color="#192633")
     else:
         bx.text(.055,i,"—",transform=bx.get_yaxis_transform(),ha="left",va="center",color="#81909A")
 ax.set(yticks=indices,yticklabels=[r["field"] for r in scan],ylim=(len(scan)-.5,-.5),
@@ -197,7 +197,7 @@ for label,row in zip(ax.get_yticklabels(),scan):
         label.set_color(TRIM)
 for panel in (ax,bx):
     grid(panel,"x")
-fig.supxlabel("词表栏中的横线表示暂无对应记录",fontsize=7,color="#52636E")
+fig.supxlabel("词表栏中的横线表示暂无对应记录",fontsize=7.9,color="#52636E")
 save(fig, "field_importance", 5)
 
 random = data["random_missing"]
@@ -205,7 +205,7 @@ unique(random, "model", "seed", "q")
 require(all(0 <= r["q"] <= 1 for r in random), "Invalid missing probability")
 q_grid = sorted({r["q"] for r in random})
 require(q_grid[0] == 0, "Missing full-input baseline")
-fig, (ax, bx) = plt.subplots(1, 2, figsize=(5.8, 3.05), sharey=True, layout="constrained")
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(6.55, 3.44), sharey=True, layout="constrained")
 models = ("clean_base", "clean_drop")
 fields = ("slotid", "useragent")
 means = {}
@@ -263,7 +263,7 @@ require(baseline_window and baseline_window == baseline_decay, "Full-history ali
 print("Baseline aliases match exactly per seed: ml1m_w08 / ml1m_u80")
 configurations = sorted({(r["train_start_frac"], r["train_end_frac"], r["config"]) for r in window},
                         key=lambda v: (v[1]-v[0],v[0],v[1]))
-fig, ax = plt.subplots(figsize=(5.8, 2.12), layout="constrained")
+fig, ax = plt.subplots(figsize=(6.55, 2.39), layout="constrained")
 windows = []
 for y,(start,end,config) in enumerate(configurations):
     require(0 <= start < end <= .8, "Unexpected window bounds")
@@ -272,11 +272,11 @@ for y,(start,end,config) in enumerate(configurations):
     ax.barh(y,1,color=GRAY,height=.55)
     for left,right,color,key in [(start,end,MASK,"训练"),(.8,.9,TRIM,"验证"),(.9,1,COMBO,"测试")]:
         ax.barh(y,right-left,left=left,color=color,height=.55,label=key if y == 0 else None)
-    ax.text((start+end)/2,y,f'{windows[-1][1][0]["n_train"]:,}', ha="center",va="center",color="white",fontsize=7)
+    ax.text((start+end)/2,y,f'{windows[-1][1][0]["n_train"]:,}', ha="center",va="center",color="white",fontsize=7.9)
 
 ax.set(yticks=range(len(windows)),yticklabels=[name for name,_ in windows],xlim=(0,1),
        xlabel="按时间排序后的样本分位")
-ax.set_xticks([0,.2,.4,.6,.8,.9,1])
+ax.set_xticks([0,.2,.4,.6,.8,1])
 ax.xaxis.set_major_formatter(PercentFormatter(xmax=1,decimals=0))
 ax.invert_yaxis()
 ax.legend(handles=[Rectangle((0,0),1,1,color=color,label=label)
@@ -284,7 +284,7 @@ ax.legend(handles=[Rectangle((0,0),1,1,color=color,label=label)
           ncols=4, frameon=False, loc="lower center", bbox_to_anchor=(.5,1.01))
 save(fig, "temporal_window")
 
-fig, (ax,bx) = plt.subplots(1,2,figsize=(5.8,2.55),layout="constrained")
+fig, (ax,bx) = plt.subplots(1,2,figsize=(6.55, 2.88),layout="constrained")
 keys = sorted({r["decay_lambda"] for r in decay},key=lambda x: -1 if x=="boot" else x)
 keys = [0.0, "boot"] + [key for key in keys if key not in (0.0,"boot")]
 labels = ["全历史\n等权","等权\n重采样"] + [f"$\\lambda={key:g}$" for key in keys[2:]]
@@ -307,7 +307,7 @@ for x,((label,rows),color) in enumerate(zip(groups,colors)):
     approximate="约 " if keys[x]=="boot" else ""
     bx.bar(x,pct,width=.62,color=color,alpha=.82)
     percent = f"{approximate}{pct:.0f}%" if approximate else f"{pct:.1f}%"
-    bx.text(x,pct+2,f"{percent}\n{count:,}",ha="center",va="bottom",fontsize=6.8)
+    bx.text(x,pct+2,f"{percent}\n{count:,}",ha="center",va="bottom",fontsize=7.7)
 bx.set(ylim=(0,122),xticks=range(len(groups)),xticklabels=labels,ylabel="不同样本覆盖率",title="(b) 不同样本覆盖率")
 bx.yaxis.set_major_formatter(PercentFormatter(xmax=100,decimals=0))
 grid(bx)
@@ -319,7 +319,7 @@ for r in profits:
     require(math.isclose(r["diff"],r["calib_profit"]-r["raw_profit"],abs_tol=.01),"Inconsistent profit difference")
     require(r["diff_ci_low"] <= r["diff_ci_high"],"Reversed confidence interval")
 rho=[r["rho"] for r in profits]
-fig,(ax,bx)=plt.subplots(1,2,figsize=(5.8,2.8),layout="constrained")
+fig,(ax,bx)=plt.subplots(1,2,figsize=(6.55, 3.16),layout="constrained")
 for key,label,col,marker,style in [("raw_profit","校准前",BASE,"o","--"),("calib_profit","Beta 校准后",BETA,"s","-")]:
     ax.plot(rho,[r[key]/1000 for r in profits],color=col,marker=marker,linestyle=style,markersize=3,lw=1,label=label)
 ax.set(title="(a) 累计离线收益",ylabel="离线收益（千投放成本单位）")
@@ -349,7 +349,7 @@ seeds=sorted(pairs["clean_base"])
 require(len(seeds)==5 and set(seeds)==set(pairs["clean_drop"]),"Expected five matched seeds")
 subset_names={"single_mean":"单模型\n均值","ensemble2_mean":"2 种子","ensemble3_mean":"3 种子","ensemble5":"5 种子"}
 require({r["model"] for r in subset}==set(subset_names),"Unexpected 800k subset rows")
-fig,(ax,bx,cx)=plt.subplots(1,3,figsize=(5.8,3.1),layout="constrained")
+fig,(ax,bx,cx)=plt.subplots(1,3,figsize=(6.55, 3.5),layout="constrained")
 for panel,metric,title in [(ax,"auc","(a) 全量 AUC"),(bx,"logloss","(b) 全量 LogLoss")]:
     for seed in seeds:
         vals=[pairs[model][seed][metric] for model in pairs]
@@ -382,7 +382,7 @@ require(all(r["n"]>=50000 and 0<r["n_pos"]<r["n"] and
 pooled = pairs["clean_base"][2024]["auc"]
 require(all(abs(r["auc"]-r["auc_gap_vs_overall"]-pooled)<1.1e-6 for r in group),
         "Inconsistent overall AUC beyond export precision")
-fig=plt.figure(figsize=(5.8,4.8),layout="constrained")
+fig=plt.figure(figsize=(6.55, 5.42),layout="constrained")
 gs=fig.add_gridspec(2,4,width_ratios=(2.2,1.45,2.2,1.45))
 for idx,(dimension,rows) in enumerate(group_rows(group,"field",dimensions)):
     row,col=divmod(idx,2)
@@ -398,25 +398,25 @@ for idx,(dimension,rows) in enumerate(group_rows(group,"field",dimensions)):
     note.title.set_fontsize(6.6)
     note.axis("off")
     for y,r in enumerate(rows):
-        note.text(0,y,f'{r["n"]/10000:.1f} 万 · {r["ctr_pct"]:.4f}%',ha="left",va="center",fontsize=6.2)
+        note.text(0,y,f'{r["n"]/10000:.1f} 万 · {r["ctr_pct"]:.4f}%',ha="left",va="center",fontsize=7.0)
     grid(ax,"x")
 save(fig,"group_performance")
 
 def scene_box(ax,x,y,w,h,text,fill=PALE_BLUE):
     ax.add_patch(Rectangle((x,y),w,h,facecolor=fill,edgecolor="#8495A3",linewidth=.7))
-    ax.text(x+w/2,y+h/2,text,ha="center",va="center",fontsize=7.6,linespacing=1.4)
+    ax.text(x+w/2,y+h/2,text,ha="center",va="center",fontsize=8.6,linespacing=1.4)
 
 def arrow(ax,start,end):
     ax.add_patch(FancyArrowPatch(start,end,arrowstyle="-|>",mutation_scale=9,
                                 linewidth=.75,color="#445967",shrinkA=0,shrinkB=0))
 
 def scene():
-    fig,ax=plt.subplots(figsize=(5.8,2.48),layout="constrained")
+    fig,ax=plt.subplots(figsize=(6.55, 2.8),layout="constrained")
     ax.set(xlim=(0,14),ylim=(0,5.7))
     ax.axis("off")
     return fig,ax
 
-fig,ax=plt.subplots(figsize=(5.8,3.22),layout="constrained")
+fig,ax=plt.subplots(figsize=(6.55, 3.64),layout="constrained")
 ax.set(xlim=(0,14),ylim=(0,8))
 ax.axis("off")
 scene_box(ax,.59,6.78,3.35,.78,"广告请求")
@@ -430,7 +430,7 @@ titles = ("(a) 正常输入", "(b) 整列缺失", "(c) 样本级随机缺失")
 masks = (set(), {(row,1) for row in range(5)}, {(0,2),(1,0),(2,3),(3,1),(4,0),(4,2)})
 for x,title,mask in zip((2.26,7,11.74),titles,masks):
     arrow(ax,(x,6.42),(x,6.03))
-    ax.text(x,5.76,title,ha="center",va="center",fontsize=8.5)
+    ax.text(x,5.76,title,ha="center",va="center",fontsize=9.6)
     for col in range(4):
         cell_x=x-1.35+.70*col
         ax.text(cell_x+.27,5.20,f"$F_{col+1}$",ha="center",va="center")
@@ -442,13 +442,13 @@ for x,title,mask in zip((2.26,7,11.74),titles,masks):
     scene_box(ax,x-1.42,1.09,2.84,.67,"FCN 预测",PALE_GREEN)
 for x,color,label in [(4.15,"#AECAE1","有效字段"),(7.57,"#E8BC9F","缺失 / OOV")]:
     ax.add_patch(Rectangle((x,.30),.39,.31,facecolor=color,edgecolor="#8DA3B5",linewidth=.38))
-    ax.text(x+.54,.455,label,va="center",fontsize=7.5)
+    ax.text(x+.54,.455,label,va="center",fontsize=8.5)
 save(fig,"scene_missing_features")
 
 cold=data["coldstart_summary"]
 unique(cold,"field")
 require(all(0 < r["oov_pct"] < 100 for r in cold),"Invalid OOV fraction")
-fig,(ax,bx)=plt.subplots(2,1,figsize=(5.8,4.55),height_ratios=(1,1.1),layout="constrained")
+fig,(ax,bx)=plt.subplots(2,1,figsize=(6.55, 5.14),height_ratios=(1,1.1),layout="constrained")
 ax.set(xlim=(0,14),ylim=(0,4.15),title="(a) 未见与低频取值的编码方式")
 ax.axis("off")
 scene_box(ax,.25,1.58,3.48,.86,"训练中未见或低频")
@@ -465,7 +465,7 @@ for y,r in enumerate(cold):
     for value,color,marker,label,dy in [(left,TRIM,"o","OOV 子集",6),(right,BASE,"s","其余样本",-8)]:
         bx.scatter(value,y,color=color,marker=marker,s=23,label=label if y==0 else None,zorder=3)
         bx.annotate(f"{value:.3f}",(value,y),xytext=(0,dy),textcoords="offset points",
-                    ha="center",va="bottom" if dy>0 else "top",fontsize=7,color=color)
+                    ha="center",va="bottom" if dy>0 else "top",fontsize=7.9,color=color)
 bx.set(yticks=range(len(cold)),yticklabels=[f'{r["field"]}（OOV {r["oov_pct"]:.2f}%）' for r in cold],
        xlim=(.57,.83),ylim=(len(cold)-.38,-.57),xlabel="测试 AUC",title="(b) OOV 子集与其余样本的 AUC")
 bx.legend(loc="lower left",frameon=False,ncol=2)
