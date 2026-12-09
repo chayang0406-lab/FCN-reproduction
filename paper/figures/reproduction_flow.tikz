@@ -1,33 +1,40 @@
-%% 图 3-1 FCN 模型复现实验流程
+%% 图 3-1 总体实验框架
 {\songti
 \begin{tikzpicture}[font=\footnotesize,
     >={Stealth[length=1.5mm]},
     line width=0.4pt,
-    stage/.style={font=\small\bfseries},
-    block/.style={align=center, minimum width=3.24cm,
-                  minimum height=1.58cm, inner sep=4pt}]
+    stage/.style={font=\small\bfseries,anchor=east},
+    block/.style={align=center, minimum width=3.05cm,
+                  minimum height=1.22cm, inner sep=4pt}]
 
 \definecolor{fillA}{HTML}{E4EEF9}
 \definecolor{fillB}{HTML}{FAEADC}
 \definecolor{edgeA}{HTML}{7E99B8}
 \definecolor{edgeB}{HTML}{BE946E}
 
-\node[stage] at (1.60,1.25) {数据准备};
-\node[stage] at (5.35,1.25) {配置核对};
-\node[stage] at (9.10,1.25) {训练与选模};
-\node[stage] at (12.85,1.25) {结果比较};
+\node[stage] at (0.30,1.65) {数据处理实验};
+\node[block,draw=edgeA,fill=fillA] (raw) at (2.30,1.65)
+  {iPinYou 原始训练集\\16 个特征字段};
+\node[block,draw=edgeA,fill=fillA] (engines) at (7.00,1.65)
+  {Spark 与 pandas\\并行词表统计};
+\node[block,draw=edgeA,fill=fillA] (dataresult) at (11.70,1.65)
+  {一致性、耗时与吞吐量\\线程数和 Shuffle 分区数};
 
-\node[block,draw=edgeA,fill=fillA] (data) at (1.60,0)
+\node[stage] at (0.30,-0.45) {FCN 研究主线};
+\node[block,draw=edgeB,fill=fillB] (data) at (2.30,-0.45)
   {读取数据与特征映射\\核对字段和词表};
-\node[block,draw=edgeA,fill=fillA] (config) at (5.35,0)
-  {沿用公开训练配置\\核对交叉层与参数量};
-\node[block,draw=edgeB,fill=fillB] (training) at (9.10,0)
-  {在训练集上训练\\按验证集 AUC 早停\\保留最佳模型};
-\node[block,draw=edgeB,fill=fillB] (result) at (12.85,0)
-  {计算验证与测试指标\\汇总多种子结果\\与已有记录对照};
+\node[block,draw=edgeB,fill=fillB] (config) at (5.45,-0.45)
+  {核对公开配置\\模型结构与参数量};
+\node[block,draw=edgeB,fill=fillB] (training) at (8.60,-0.45)
+  {训练与模型选择\\改进及消融实验};
+\node[block,draw=edgeB,fill=fillB] (result) at (11.75,-0.45)
+  {预测效果与资源开销\\实际场景离线评估};
 
+\draw[->] (raw.east) -- (engines.west);
+\draw[->] (engines.east) -- (dataresult.west);
 \draw[->] (data.east) -- (config.west);
 \draw[->] (config.east) -- (training.west);
 \draw[->] (training.east) -- (result.west);
+\draw[dashed,edgeA] (0.30,0.55) -- (13.30,0.55);
 
 \end{tikzpicture}}

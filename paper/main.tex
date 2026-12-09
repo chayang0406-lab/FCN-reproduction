@@ -15,18 +15,28 @@
 %% ==================== 封面 ====================
 \begin{titlepage}
 \centering
-\vspace*{2.0cm}
+\vspace*{1.2cm}
 {\heiti\zihao{2} 课外开放实验与设计报告\par}
-\vspace{0.9cm}
+\vspace{0.5cm}
 {\heiti\zihao{-2} 面向大规模广告点击率预测的\\[0.3em] FCN 模型复现与特征交互优化\par}
-\vspace{1.4cm}
+\vspace{0.7cm}
 {\zihao{4}
-\renewcommand{\arraystretch}{2.0}
+\renewcommand{\arraystretch}{1.6}
 \begin{tabular}{|>{\heiti}p{4.2cm}<{\centering}|p{9.2cm}|}
 \hline
 设计课题： & 面向大规模广告点击率预测的 FCN 模型复现与特征交互优化 \\
 \hline
-学生姓名： & 陈艳\quad 264711104 \qquad 黄海军\quad 264712142 \\
+学生姓名： & 陈艳 \\
+\hline
+学\hspace{2em}号： & 264711104 \\
+\hline
+专业班级： & 计算机科学与技术 2602 班 \\
+\hline
+学生姓名： & 黄海军 \\
+\hline
+学\hspace{2em}号： & 264712142 \\
+\hline
+专业班级： & 电子信息 2604 班 \\
 \hline
 指导教师： & 余腊生 \\
 \hline
@@ -39,24 +49,24 @@
 \chapter*{摘\hspace{1em}要}
 \addcontentsline{toc}{chapter}{摘\hspace{1em}要}
 
-点击率预测为广告排序与投放提供概率估计。本文在海光 DCU 单卡环境中基于公开代码复现 FCN 模型 \cite{fcn2026}，考察特征交叉结构、训练方法和输出概率处理对预测性能及计算开销的影响。本文调整低成本特征聚合（LCA）的压缩率，并为辅助损失引入有界权重（BSW-Tri）。实验还比较字段裁剪、分阶段随机遮蔽和事后概率校准的效果。应用场景评估在 iPinYou 和 ML-1M 上离线进行。
+点击率预测为广告排序与投放提供概率估计，其训练同时涉及大规模稀疏数据处理与特征交互建模。本文在海光 DCU 单卡环境中基于公开代码复现 FCN 模型 \cite{fcn2026}，考察交叉结构、训练方法与输出处理对性能及开销的影响：模型侧调整低成本特征聚合（LCA）的压缩率并引入有界辅助损失权重（BSW-Tri），同时比较字段裁剪、分阶段随机遮蔽与事后概率校准；数据侧用 Apache Spark 在单机 local 模式下实现 iPinYou 词表的并行统计，并与 pandas 实现比较一致性与耗时。
 
-Criteo 上四个随机种子的平均测试 AUC 为 0.816189，与作者同配置日志相差 $4.4\times10^{-5}$。在五层配置下，LCA 压缩率从 0.50 调至 0.25，参数量减少 5.91\%，峰值分配显存减少 61.09 MiB，测试 AUC 下降 0.000438。BSW-Tri 在单种子配对中使测试 AUC 提高 $6.8\times10^{-5}$，跨种子的稳定性仍待验证。
+Criteo 上四个种子的平均测试 AUC 为 0.816189，与作者同配置日志相差 $4.4\times10^{-5}$。五层配置下，压缩率由 0.50 降至 0.25 使参数量减少 5.91\%、峰值显存减少 61.09 MiB，测试 AUC 下降 0.000438；BSW-Tri 在单种子配对中使测试 AUC 提高 $6.8\times10^{-5}$，跨种子稳定性待验证。
 
-在 iPinYou 上，删除 IP 字段使参数量减少 87.1\%，两组报告的测试 AUC 均值相差约 0.00029。分阶段随机遮蔽使 \texttt{slotid} 整列缺失时的平均 AUC 降幅减小约 34\%。Beta 校准使期望校准误差降低约 58\%，测试 AUC 在报告精度下保持一致，离线收益差随投放阈值而异。ML-1M 上未观察到近期样本加权带来的稳定收益，iPinYou 上的哈希分桶也未改善冷启动子集的 AUC。实验表明，各方案的效果取决于评价目标和输入条件，离线结果适用于所用数据和实验设置。
+iPinYou 上删除 IP 字段使参数量减少 87.1\%，两组测试 AUC 均值相差约 0.00029；分阶段随机遮蔽把 \texttt{slotid} 整列缺失时的平均 AUC 降幅减小约 34\%；Beta 校准使期望校准误差降低约 58\%，测试 AUC 在报告精度下不变。五档数据规模下 Spark 与 pandas 的词表条目总数一致，但 Spark 端到端耗时为 pandas 的 3.6--8.4 倍，且 4 线程、32 分区后继续增加线程不再缩短时间。
 
-\keywords{点击率预测；FCN；特征交叉；字段缺失；概率校准；离线评估}
+\keywords{点击率预测；FCN；特征交叉；Apache Spark；并行数据处理；离线评估}
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 
-Click-through rate prediction provides probability estimates for ad ranking and delivery. We reproduce FCN \cite{fcn2026} from its public implementation on a single Hygon DCU accelerator and examine how feature interaction, training, and output processing affect predictive performance and computational cost. We vary the compression ratio of low-cost aggregation (LCA) and test bounded auxiliary-loss weighting (BSW-Tri), input-field pruning, staged random field masking, and post-hoc probability calibration. Application-oriented evaluations use iPinYou and ML-1M in an offline setting.
+Click-through rate prediction supplies probability estimates for ad ranking and delivery, and its training involves both large-scale sparse-data processing and feature-interaction modeling. We reproduce FCN \cite{fcn2026} on a single Hygon DCU accelerator and examine how cross structure, training method and output processing affect accuracy and cost. On the model side we vary the compression ratio of low-cost aggregation (LCA) and introduce a bounded auxiliary-loss weight (BSW-Tri); on the input and output side we compare field pruning, staged random masking and post-hoc calibration. At the data layer, Apache Spark in single-machine local mode counts the iPinYou vocabularies in parallel and is compared with a pandas implementation.
 
-On Criteo, the mean test AUC across four random seeds is 0.816189, within $4.4\times10^{-5}$ of the authors' log for the same configuration. In the five-layer model, lowering the LCA compression ratio from 0.50 to 0.25 reduces the parameter count by 5.91\% and peak allocated accelerator memory by 61.09 MiB, with a test AUC decrease of 0.000438. BSW-Tri increases test AUC by $6.8\times10^{-5}$ in a single-seed paired comparison. Its stability across seeds remains to be tested.
+On Criteo, four seeds give a mean test AUC of 0.816189, within $4.4\times10^{-5}$ of the authors' log for the same configuration. In the five-layer model, lowering the compression ratio from 0.50 to 0.25 cuts parameters by 5.91\% and peak allocated memory by 61.09 MiB, at a test AUC cost of 0.000438. BSW-Tri raises test AUC by $6.8\times10^{-5}$ in a single-seed paired run, whose stability across seeds awaits verification.
 
-On iPinYou, removing the IP field reduces the parameter count by 87.1\%, and the reported mean test AUCs of the two groups differ by about 0.00029. Staged field masking reduces the mean AUC loss under complete \texttt{slotid} omission by about 34\%. Beta calibration reduces expected calibration error by about 58\% while the test AUC remains unchanged at the reported precision. The difference in offline returns varies with the delivery threshold. Recency weighting on ML-1M yields no consistent improvement, and hash bucketing on iPinYou fails to improve AUC on the cold-start subset. The effects of these methods depend on the evaluation objective and input conditions, and the offline findings apply to the datasets and settings studied.
+On iPinYou, dropping the IP field removes 87.1\% of the parameters with a mean test-AUC gap of about 0.00029, and staged masking cuts the AUC loss under complete \texttt{slotid} omission by about 34\%. Beta calibration lowers the expected calibration error by about 58\% while test AUC is unchanged at the reported precision. Across five data scales Spark and pandas agree on vocabulary counts, yet Spark takes 3.6--8.4 times as long end to end, and its gain saturates beyond four threads with 32 shuffle partitions.
 
-\keywordsEN{click-through rate prediction; FCN; feature interaction; missing fields; probability calibration; offline evaluation}
+\keywordsEN{click-through rate prediction; FCN; feature interaction; Apache Spark; parallel data processing; offline evaluation}
 
 \clearpage
 \tableofcontents
@@ -70,17 +80,19 @@ On iPinYou, removing the IP field reduces the parameter count by 87.1\%, and the
 
 点击率（Click-Through Rate，CTR）预测是计算广告和推荐系统中的基本任务。模型根据用户、广告及上下文特征估计点击概率，预测结果可用于后续的广告排序、出价和流量分配。预测偏高可能增加无效曝光和预算消耗，预测偏低则可能错过潜在点击，因此模型的排序能力和概率估计精度都会影响系统效果。
 
-广告点击数据通常规模较大，并包含大量用户、广告位和物料等类别特征。这些特征经过编码后形成高维稀疏输入，不同字段之间还可能存在复杂的组合关系。从大数据处理体系来看，千万级乃至上亿条广告点击日志已超出单机传统分析工具（如单机 scikit-learn）的内存与计算承载范围。实际计算广告系统往往先依托 Hadoop（HDFS 分布式文件系统、MapReduce 与 YARN）、Hive 列式存储、Apache Spark（Spark SQL 与 MLlib Pipeline）或 Apache Flink 等大数据框架完成日志存储、特征抽取与流水线转换，再在 GPU 或加速卡计算节点上利用 PyTorch、TensorFlow 等深度学习框架执行小批量随机梯度优化。因此，CTR 模型需要在高维稀疏数据上学习有效的特征交互，同时依托高效的存储与特征流水线工具控制参数规模和计算开销，以适应实际训练和推理需求。
+广告点击数据通常规模较大，并包含大量用户、广告位和物料等类别特征。这些特征经过编码后形成高维稀疏输入，不同字段之间还可能存在复杂的组合关系。模型训练前需要完成日志读取、字段选择、低频取值统计和词表构建等操作；当样本规模增长时，单进程处理容易受到内存容量和执行时间的限制。Apache Spark 等数据处理框架通过数据分区、任务调度和跨分区聚合处理大规模数据，为 CTR 数据预处理提供了并行实现方式。因此，大规模 CTR 预测不仅需要研究特征交互模型，也需要考察数据处理方法的正确性、效率和扩展能力。
 
 \section{大规模广告点击率预测面临的挑战}
 
-CTR 模型需要在特征交互能力、训练稳定性和计算开销之间进行权衡，主要面临以下三个问题。
+大规模 CTR 预测主要面临以下四个问题。
 
 第一，高阶显式交互会增加模型开销。深度交叉网络（Deep \& Cross Network，DCN）及其矩阵形式通过逐层计算构造高阶特征组合，但矩阵交叉层的参数量随输入维度的平方增长。当字段数量较多、拼接后的特征维度较高时，继续增加交叉层会明显增加参数量和显存占用。
 
 第二，不同交叉方式适合建模的交互阶数不同。线性交叉网络以原始一阶特征作为交互输入，交互阶数随网络深度线性增加；指数交叉网络使用当前层特征继续交叉，可以在较少层数内得到更高阶的组合。单独使用其中一种结构，往往难以同时兼顾低阶和高阶特征交互。
 
 第三，多分支模型需要合理设置辅助损失。FCN 分别计算融合输出以及两个交叉分支的损失，并根据分支损失与主损失的差异调整辅助权重。原有权重函数没有设置上界，当分支损失差异较大时，辅助项在总损失中的占比可能过高，因此有必要考察其他权重计算方式。
+
+第四，数据处理效率会影响模型实验的整体成本。CTR 训练集通常包含大量记录，预处理需要完成字段切分、低频取值合并、数值分桶和词表统计。并行框架能够将数据划分为多个分区处理，但也会引入启动、调度和跨分区数据交换开销。如何在保证统计结果正确的前提下选择处理工具、并行度和分区数，是数据层面需要回答的问题。
 
 \section{国内外相关研究现状}
 
@@ -90,28 +102,32 @@ CTR 模型需要在特征交互能力、训练稳定性和计算开销之间进�
 
 在提高交互能力的同时，模型的参数量和计算开销也受到关注。DCNv2 将 DCN 的向量权重扩展为矩阵，并使用低秩分解降低参数开销 \cite{wang2021dcnv2}；EDCN 加强了交叉网络与深层网络之间的信息交换 \cite{chen2021edcn}；MaskNet 使用特征掩码调整交互表示 \cite{wang2021masknet}；EulerNet 在复数空间中建模高阶交互 \cite{tian2023eulernet}；FinalMLP 通过双流结构和特征选择模块学习特征组合 \cite{mao2023finalmlp}。FCN \cite{fcn2026} 在此基础上并联线性交叉网络（LCN）和指数交叉网络（ECN），分别处理不同阶数的显式特征交互，并通过低成本特征聚合（Low-cost Aggregation，LCA）减少交叉层参数。模型还使用三路二元交叉熵（Tri-BCE）对融合结果和两个分支分别进行监督。
 
+大规模数据处理中的 MapReduce 模型将计算划分为映射和归并阶段，为分布式聚合提供了通用方法 \cite{dean2004mapreduce}。Spark 在此基础上提出弹性分布式数据集（RDD），通过记录数据依赖关系支持分区数据的并行计算和故障恢复 \cite{zaharia2012rdd}；Spark SQL 进一步以 DataFrame 和查询优化器支持结构化数据处理 \cite{armbrust2015sparksql}。字段去重和词表统计需要在不同分区之间合并相同取值，因此会涉及 Shuffle。与 pandas 等单机内存工具相比，Spark 的优势主要体现在数据分区管理和跨节点扩展能力，但在单机且数据能够装入内存时，框架启动、任务调度和数据交换也可能使其耗时更长。本文据此将 Spark 作为数据处理层的对照实验，而不是替代 FCN 的完整预处理流程。
+
 \section{研究内容与目标}
 
-本文的工作分为三个部分。
+本文从数据处理、模型复现、模型优化和应用评估四个层次开展研究。
 
-第一部分复现 FCN 模型。本文根据作者公开代码和配置，在海光 DCU 上重新训练模型，核对数据处理方式、模型参数量和训练设置，并使用多个随机种子考察复现结果的波动。基线实验按相同的数据划分与评价指标设计，用于比较 FCN 与其他 CTR 模型。
+第一部分考察大规模 CTR 数据的处理方法。本文以 iPinYou 的 16 个字段为对象，使用 Spark 实现并行词表统计，并与 pandas 结果比较；随后改变数据规模、工作线程数和 Shuffle 分区数，观察单机环境下的处理时间和并行表现。
 
-第二部分考察 FCN 中两项固定设计。本文将 LCA 的投影压缩率由固定值 $0.5$ 改为可配置参数，比较不同压缩率和网络层数下的预测指标、参数量、显存和训练时间；同时调整 Tri-BCE 的辅助损失权重，比较原权重函数与有界软权重损失（BSW-Tri）的实验结果。组件消融实验用于分析两类交叉网络和辅助损失的作用。
+第二部分复现 FCN 模型。本文根据作者公开代码和配置，在海光 DCU 上重新训练模型，核对数据处理方式、模型参数量和训练设置，并使用多个随机种子考察复现结果的波动。
 
-第三部分在 iPinYou 和 ML-1M 上进行补充实验，分析概率校准、字段缺失、训练数据时间范围、冷启动和随机种子波动等问题。其中，随机遮蔽训练用于减小关键字段缺失造成的性能下降；时间衰减和低频值哈希分桶作为探索性方法，按实测结果判断其是否有效。
+第三部分对 FCN 进行改进和消融分析。本文调整 LCA 压缩率和 Tri-BCE 辅助损失权重，并比较字段裁剪、训练期随机遮蔽和事后概率校准。组件消融和参数实验用于分析各项改动对预测性能、模型规模和计算开销的影响。
+
+第四部分在 iPinYou 和 ML-1M 上进行离线应用评估，分析字段缺失、训练数据时间范围、冷启动、概率校准和随机种子波动等问题，并区分有效改进与未获得预期收益的探索性方法。
 
 \section{论文结构}
 
 全文共分为七章，各章内容如下。
 
-第 1 章介绍研究背景、相关 CTR 模型以及本文的研究内容。第 2 章说明 FCN 的输入表示、低成本特征聚合、线性与指数交叉网络、双分支结构和 Tri-BCE 损失。
+第 1 章介绍研究背景、相关工作和本文的研究内容。第 2 章说明 FCN 的输入表示、特征交互结构和损失函数，并介绍 Spark 分区计算、转换与动作、Shuffle 和并行度等数据处理原理。
 
-第 3 章给出模型复现、基线对比、改进方案和消融实验的设计。第 4 章介绍实验环境、数据集、数据预处理方法以及模型的具体实现。
+第 3 章依次给出总体实验设计、并行词表统计实验、FCN 改进方案、消融实验和应用场景评估。第 4 章介绍实验环境与数据准备、Spark 并行词表统计实现、FCN 训练配置及模型改进方法。
 
-第 5 章报告 FCN 复现、压缩率实验、损失权重实验、组件消融和资源开销。第 6 章讨论特征缺失、时间变化、冷启动、校准和模型稳定性等补充实验。
+第 5 章报告 FCN 复现与改进结果，并分析模型资源开销以及 Spark 词表统计的正确性、处理效率和并行表现。第 6 章讨论输入鲁棒性、数据适应性、业务决策能力和模型可靠性。
 
 第 7 章总结本文的主要实验结果，并说明尚未完成的实验和后续可继续研究的问题。
-\chapter{FCN 模型原理}
+\chapter{相关技术与 FCN 模型原理}
 
 \section{点击率预测任务与特征嵌入}
 \label{sec:ctr-embedding}
@@ -429,20 +445,34 @@ Tri-BCE 的总损失为
 
 图~\ref{fig:2-7} 给出 Tri-BCE 的计算流程：中间是融合预测 $\hat{y}$ 及其主损失 $\mathcal{L}$，左右两侧分别是 ECN 与 LCN 的预测与辅助损失。两个辅助损失先与主损失作差并取正部，得到各自的权重，再乘回辅助损失计入总损失。因此只有分支表现劣于融合结果时才会获得额外监督；两个辅助项只在训练阶段使用，不改变推理过程。
 
+\section{Apache Spark 并行数据处理原理}
+
+点击率数据通常以日志形式存储，字段多、取值稀疏。模型训练前需要读取原始记录，并统计各字段的不同取值，为低频取值处理和特征编号提供依据。Spark 以 RDD 表示可并行处理的分区数据 \cite{zaharia2012rdd}，Spark SQL 则在其上提供 DataFrame 和结构化查询优化 \cite{armbrust2015sparksql}。本文使用 Spark 对 iPinYou 的 16 个字段进行并行词表统计，主要涉及 DataFrame、延迟计算、数据分区和 Shuffle 等机制。
+
+Spark DataFrame 将数据按分区组织。\texttt{select} 和 \texttt{distinct} 等转换操作只描述计算过程，不立即执行；\texttt{count} 属于行动操作，会触发前述转换。Spark 根据这些操作生成执行计划，再将任务分配到各分区。对于字段 $j$，设第 $p$ 个分区内的不同取值集合为 $U_{j,p}$，则该字段的词表规模为
+\begin{equation}
+V_j=\left|\bigcup_{p=1}^{P}U_{j,p}\right|,
+\end{equation}
+其中，$P$ 为分区数。各分区先完成局部读取和去重，随后需要重新组织跨分区的相同取值，最后得到全局不同取值数量。该过程可以用 MapReduce 的映射、数据交换和归并过程理解 \cite{dean2004mapreduce}，但实际阶段划分仍由 Spark 的优化器和物理执行计划决定。
+
+并行度和 Shuffle 分区数共同影响执行时间。并行度过低时，部分 CPU 资源无法充分利用；分区过多时，任务调度、数据交换和结果合并的开销会增加。因此，提高线程数或分区数并不一定带来同比例加速，需要结合数据规模和硬件条件进行比较。
+
 
 
 \chapter{实验方案设计}
 
 \section{实验目标与总体设计}
 
-本文围绕 FCN 模型的复现、优化及实际应用开展实验。首先，在 Criteo、Avazu、iPinYou 和 KKBox 四个数据集上分别复现 FCN，检查模型实现和训练结果。在此基础上，从模型结构、损失函数、输入特征、训练过程和预测概率等方面设计五种优化方案，并通过组件消融和参数实验分析不同改动的作用。此外，还通过特征缺失、冷启动、训练窗口和时间衰减等实验，考察模型在不同数据条件下的预测表现，并分析概率校准对广告决策的影响。
+本文从数据处理、模型复现、模型优化和实际应用评估四个层次开展实验。数据处理实验比较 Spark 与 pandas 在 iPinYou 词表统计任务上的结果和效率；模型复现实验在 Criteo、Avazu、iPinYou 和 KKBox 上检查 FCN 的实现与训练结果；模型优化实验分别调整模型结构、损失函数、输入特征、训练过程和预测概率；实际应用评估则考察特征缺失、冷启动、训练窗口、时间衰减和概率校准等问题。FCN 复现与改进仍是全文的主要研究内容，Spark 实验用于补充分析大规模 CTR 数据的处理方式。
 
-四个数据集分别进行数据处理、模型训练和结果评估。复现时，模型结构和训练参数尽量沿用原论文及公开代码中的配置。训练前检查数据字段、特征词表和模型参数量，训练过程中根据验证集 AUC 选择模型并进行早停，最终使用选定模型计算测试集指标。对于验证集与测试集存在样本重合的情况，在相应实验中单独说明。图~\ref{fig:fcn-reproduction-flow} 展示了 FCN 模型复现的主要流程，具体的数据处理方式、模型结构及训练配置见第 4 章。
+四个数据集分别进行数据处理、模型训练和结果评估。复现时，模型结构和训练参数尽量沿用原论文及公开代码中的配置。训练前检查数据字段、特征词表和模型参数量，训练过程中根据验证集 AUC 选择模型并进行早停，最终使用选定模型计算测试集指标。图~\ref{fig:fcn-reproduction-flow} 展示全文的技术路线：Spark 与 pandas 构成独立的数据处理对照；FCN 复现得到统一基准，在此基础上开展方案 A--E、消融与参数实验，最后进行离线应用评估。具体实现见第 4 章。
 
 \begin{figure}[htbp]
   \centering
-  \input{figures/reproduction_flow.tikz}
-  \caption{FCN 复现流程}
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.1\textwidth]{figures/overall_research_roadmap.pdf}%
+  }
+  \caption{全文整体技术路线}
   \label{fig:fcn-reproduction-flow}
 \end{figure}
 
@@ -469,6 +499,9 @@ Tri-BCE 的总损失为
     计算开销 & 峰值显存、训练吞吐量、单轮训练时间
     & 比较不同实验配置的计算资源消耗。 \\
 
+    数据处理 & 键集合、取值频次、处理时间、吞吐量、相对加速比
+    & 检查统计结果的一致性，并比较数据规模、工作线程数和 Shuffle 分区数的影响。 \\
+
     特征缺失与冷启动 & AUC、AUC 变化
     & 评价字段缺失或出现未见特征取值时的预测表现。 \\
 
@@ -485,6 +518,18 @@ Tri-BCE 的总损失为
 \end{table}
 
 AUC 越高，模型区分正负样本的能力越强；LogLoss 越低，预测误差越小。ECE 和 MCE 分别反映各概率区间内的加权平均校准误差和最大校准误差，数值越低表示预测概率与实际发生频率越接近。参数量、峰值显存和训练时间用于衡量模型规模及计算开销。对于多随机种子实验，报告各次结果的均值和标准差；对于采用相同随机种子的对照实验，还比较对应种子下的指标差值。
+
+\section{大规模 CTR 数据处理实验设计}
+
+本实验依次考察三个问题：Spark 与 pandas 对同一字段能否得到相同的键集合和取值频次；两种实现在不同数据规模下的处理时间和吞吐量如何变化；工作线程数和 Shuffle 分区数对 Spark 运行时间有何影响。
+
+第一组实验从 iPinYou 原始训练集中取前 200 万条记录，对 \texttt{slotid} 字段分别执行分组计数。实验逐项比较两种实现输出的键集合和每个键的频次，用于验证字段读取、分组和聚合口径是否一致。
+
+第二组实验统计 iPinYou 16 个特征字段的不同取值数量，分别使用全量数据的 10\%、25\%、50\%、75\% 和 100\%，记录 Spark 作业耗时、Spark 端到端耗时、pandas 耗时及对应吞吐量。相同数据规模下，两种实现的各字段不同取值数量及其总和应一致；该比较不涉及低频合并和特征编号。
+
+第三组实验固定使用全量数据，将 2、4、8 个工作线程与 8、32 个 Shuffle 分区交叉组合，比较不同配置下的运行时间。由于缺少单线程结果，本文以相同 Shuffle 分区数下的 2 线程配置为参照，报告相对加速关系，不计算以单线程为基准的并行效率。各组目前只运行一次，因此结果用于描述本机环境下观察到的差异，不用于确定普遍适用的最优配置。
+
+三组实验均在 Spark local 模式下完成，评价范围限于单机并行统计；低频取值合并、特征编号映射和 FCN 训练对接不属于本次实验。
 
 \section{模型优化方案设计}
 
@@ -507,7 +552,7 @@ P_{\mathrm{LCA}}=L(Dd+2d+D)+(D+1),
 \begin{equation}
 P_{\mathrm{full}}=L(D^2+D)+(D+1).
 \end{equation}
-其中，$D+1$ 为单支路输出层的参数量。对于采用堆叠并行结构（两个交叉分支各含 $L$ 层）的完整 FCN 模型，总交叉网络参数为上述单支路参数量的 2 倍（见第~\ref{sec:params-impl} 节式~\ref{eq:params}）。上述公式用于估算对应结构的参数规模，具体参数量还通过模型实例化后的参数统计进行核对。
+其中，$D+1$ 为单支路输出层的参数量。对于采用独立并行结构（FCN$_p$，两个交叉分支各含 $L$ 层）的完整 FCN 模型，总交叉网络参数为上述单支路参数量的 2 倍（见第~\ref{sec:params-impl} 节式~\ref{eq:params}）。上述公式用于估算对应结构的参数规模，具体参数量还通过模型实例化后的参数统计进行核对。
 
 \begin{figure}[htbp]
   \centering
@@ -592,11 +637,7 @@ w_j=\alpha\tanh\left(
 \subsection{方案 D：训练期随机遮蔽}
 
 字段缺失可能使模型无法获得完整的输入信息。为提高模型对字段缺失的适应能力，本实验在训练阶段随机将部分字段替换为 OOV，使模型在训练过程中接触不同的缺失情况。
-具体设置包括：不进行字段遮蔽；以及先以 $p=0.1$ 的概率遮蔽字段训练 40,000 步，
-再使用完整字段继续训练。后者采用分两段的安排，原因是全程遮蔽会使模型始终在损坏的输入上训练，
-从而拉低完整输入下的精度；曾尝试全程以 $p=0.1$、$p=0.2$ 固定概率遮蔽的两种配置，
-两者均使完整输入 AUC 下降（分别约 $-7\times10^{-4}$ 与 $-3.6\times10^{-3}$，该对照在早期数据划分上测得，
-仅用于说明设计取舍），因此改为分两段训练。
+具体设置包括：不进行字段遮蔽；以及先以 $p=0.1$ 的概率遮蔽字段训练 45,000 步，再使用完整字段继续训练。早期策略选择与重新划分后的主实验均采用这一训练安排，与图~\ref{fig:field-masking-flow} 及实际配置文件保持一致。前期实验还比较了全程以 $p=0.1$ 和 $p=0.2$ 遮蔽的配置：前者与基准接近，后者使完整输入 AUC 下降。为兼顾缺失输入适应能力和完整输入表现，后续采用分阶段训练，具体结果见第~\ref{sec:results-d} 节。
 
 该方案只改变训练阶段的输入处理方式，不改变 FCN 的网络结构。模型推理时不再执行随机遮蔽，仍按照正常输入方式进行预测。实验分别考察完整输入下的预测效果，以及缺少关键字段时的 AUC 变化，以判断训练期随机遮蔽能否减轻字段缺失造成的性能下降。
 图~\ref{fig:field-masking-flow} 给出了随机遮蔽的训练安排及推理时的评价流程。
@@ -697,7 +738,7 @@ BSW-Tri 的参数设置为 $\alpha=1.0$、$\beta=0.45$。实验比较两种方�
     实验组 & 训练设置 \\
     \midrule
     对照组 & 不进行字段遮蔽 \\
-    实验组 & 前 40,000 步以 $p=0.1$ 遮蔽，随后使用完整字段微调 \\
+    实验组 & 前 45,000 步以 $p=0.1$ 遮蔽，随后使用完整字段微调 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -770,11 +811,11 @@ BSW-Tri 的参数设置为 $\alpha=1.0$、$\beta=0.45$。实验比较两种方�
 
 \subsection{硬件与软件环境}
 
-全部实验通过 SSH 远程接入一台海光 DCU 计算节点完成，采用单卡串行运行方式。硬件配置为：K500SM\_AI 加速卡（gfx928 架构），显存 63.98 GiB，CPU 6 核，系统内存约 115 GiB。面对 Criteo（4,584 万条）、Avazu（4,043 万条）和 iPinYou（1,950 万条）等千万级样本规模，单机 CPU 与常规内存工具易遇到吞吐和内存瓶颈，因此高维嵌入查表与交叉网络的前向及反向计算均部署于 DCU 加速卡上执行。
+FCN 训练实验通过 SSH 远程接入海光 DCU 计算节点完成，采用单卡运行方式。硬件配置为 K500SM\_AI 加速卡（gfx928 架构）、63.98 GiB 显存、6 核 CPU 和约 115 GiB 系统内存。高维嵌入查表与交叉网络的前向、反向计算均在 DCU 上执行。Spark 与 pandas 数据处理实验不使用该节点，而是在第 4.2 节所述的本地笔记本电脑上运行。
 
 软件环境包括海光 DTK 26.04 工具链、PyTorch 2.7.1（海光定制版本）、Python 3.11.9 和 FuxiCTR 2.0.1 \cite{zhu2021fuxictr}。此外，实验使用 scikit-learn 1.4.2、NumPy 1.25.0、Pandas、Polars、h5py（HDF5 二进制存储）及 Matplotlib 完成数据格式转换、分桶与校准拟合、指标统计和实验结果可视化。
 
-在系统设计上，本文的工程工具栈与课程大数据处理及云端深度学习框架形成对应：分布式生态中的 Apache Spark MLlib 通过由 \texttt{Transformer} 与 \texttt{Estimator} 构成的 \texttt{Pipeline} 确保训练集与测试集执行完全一致的特征处理，并借助 \texttt{HashingTF} 实现高维稀疏特征的哈希编码，而 Hadoop HDFS 与 Hive 则分别提供容错分布式存储与列式优化格式；在本文的单节点离线实验中，FuxiCTR 的 \texttt{FeatureProcessor} 配合静态特征映射文件 \path{feature_map.json} 承担了同等作用的端到端特征流水线职责，确保训练、验证、测试与裁剪重建数据集遵循统一词表和离散化口径；HDF5 分块存储则承担了高效二进制列式读取角色，避免每轮训练重复解析千万级原始文本；第 6.2.3 节冷启动实验采用的低频取值哈希分桶亦与特征哈希映射一脉相承。在优化与分析环节，模型训练采用小批量 Adam 优化器加快收敛，评估与展示环节则沿用 scikit-learn 与 Matplotlib 完成校准建模与图表绘制。
+模型训练和词表统计在不同设备上完成。两部分实验分别评价模型训练与数据处理，Spark 统计结果不作为 FCN 的训练输入。
 
 \subsection{数据集与划分}
 
@@ -784,7 +825,9 @@ Criteo 包含 45,840,617 条样本和 39 个字段，过滤低频取值后词表
 
 Avazu 包含 40,428,967 条样本和 24 个字段，词表总量为 3,750,999。数据按照 8:1:1 的比例划分为训练集、验证集和测试集，分别包含 32,343,172、4,042,897 和 4,042,898 条样本。
 
-iPinYou 包含 19,495,974 条样本、16 个字段，词表总量为 650,922。检查发现，原始数据中的验证文件与测试文件逐元素相同。为避免验证阶段与最终测试阶段使用相同数据，本文重新划分原始训练集，其中 90\% 用于训练，剩余 10\% 用于验证，原测试集作为最终测试集。重新划分后，训练集、验证集和测试集分别包含 13,855,733、1,539,525 和 4,100,716 条样本，三部分互不重叠。第六章相关实验采用该划分重新训练模型。
+iPinYou 包含 19,495,974 条样本和 16 个特征字段。检查发现，原始数据中的验证文件与测试文件逐元素相同。为避免验证阶段与最终测试阶段使用相同数据，本文重新划分原始训练集，其中 90\% 用于训练，剩余 10\% 用于验证，原测试集作为最终测试集。重新划分后，训练集、验证集和测试集分别包含 13,855,733、1,539,525 和 4,100,716 条样本，三部分互不重叠。第六章相关实验采用该划分重新训练模型。
+
+表~\ref{tab:datasets} 中 iPinYou 的词表量 650,922 是 FCN 预处理后的编码词表规模：词表只根据重新划分后的训练集构建，出现次数少于 2 的取值合并为 OOV。第 5.6 节报告的 937,654 则是 Spark 对原始训练集 15,395,258 条记录直接统计得到的 16 个字段不同取值数量之和，未进行低频合并。二者使用的数据范围和统计规则不同，因此数值不能直接比较。
 
 KKBox 包含 7,377,418 条样本和 13 个字段，词表总量为 91,756。按照 8:1:1 的比例划分为训练集、验证集和测试集，分别包含 5,901,932、737,743 和 737,743 条样本。该数据集的验证集与测试集使用不同的数据文件，分别用于模型选择和最终评估。
 
@@ -832,6 +875,34 @@ d=\left\lfloor(\ln x)^2\right\rfloor
 Criteo、Avazu、KKBox 和 ML-1M 的常规实验采用分层随机抽样。ML-1M 的时效性实验按照交互时间排序，分别使用前 40\%、前 80\% 和 40\%--80\% 三个区间的数据进行训练，验证集固定为 80\%--90\%，测试集为最后 10\%。iPinYou 缺少完整时间戳，因此从原训练集中随机抽取 90\% 作为训练集，其余 10\% 作为验证集，原测试集保持不变，三部分的样本索引互不重叠。划分后三部分的正例率分别为 0.0753\%、0.0728\% 和 0.0734\%。原始数据中约有 0.6\% 的完全重复记录，实验保留原始记录、未做去重，因此训练集与验证集之间仍可能存在内容相同但索引不同的样本。
 
 
+\section{基于 Apache Spark 的并行词表统计实现}
+
+Spark 实验在配备 Intel Core i5-12500H 的笔记本电脑上运行。该处理器为 12 核 16 线程，系统可用内存为 15.7 GiB。软件环境为 Spark 3.5.10、JDK 8 和 pandas 2.3.3，Spark driver 内存设为 6 GiB。实验采用 local 模式，通过 \texttt{local[2]}、\texttt{local[4]} 和 \texttt{local[8]} 控制工作线程数，并将 \texttt{spark.sql.shuffle.partitions} 分别设为 8 和 32。这里改变的是 Shuffle 阶段的分区数，不是 CSV 输入文件的初始分区数。
+
+实验数据为 iPinYou 原始训练集，共 15,395,258 条记录和 16 个特征字段，CSV 文件大小约为 1.54 GB。该文件与 FCN 实验重新划分后的训练集不同：Spark 实验使用完整的原始训练文件，FCN 后续实验使用其中 90\% 作为训练集。
+
+Spark 通过 \texttt{spark.read.csv} 读取 CSV，关闭类型推断；pandas 使用 \texttt{dtype=str} 读取相同字段。两种实现均按字符串比较字段取值。对原始训练文件的分隔符扫描未发现空字段，因此 pandas 与 Spark 对空值和空字符串的默认行为没有影响本次统计结果。数据规模扫描固定使用 8 个工作线程和 32 个 Shuffle 分区，不启用 DataFrame 缓存；pandas 使用 2.3.3 版本。程序选择 16 个特征字段，对每个字段统计不同取值数量。当前实验包含 CSV 读取、字段选择、键频次核对和词表规模统计，具体见表~\ref{tab:spark-impl}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{并行词表统计在 Spark 中的实现}
+  \label{tab:spark-impl}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{7.0cm}>{\raggedright\arraybackslash}p{3.4cm}}
+    \toprule
+    \textbf{处理步骤} & \textbf{Spark 实现} & \textbf{本文是否验证} \\
+    \midrule
+    读入 CSV & \texttt{spark.read.csv(header=True, inferSchema=False)} & 是 \\
+    字段选择 & \texttt{select(字段列表)} & 是 \\
+    键频次统计 & \texttt{groupBy(字段).count()} & 是 \\
+    词表规模统计 & \texttt{select(字段).distinct().count()} & 是 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+实验没有使用 Spark ML 的 \texttt{StringIndexer}，词表统计结果也不参与 FCN 特征编号。
+
 \section{FCN 模型复现与训练配置}
 
 \subsection{代码组织与一致性检查}
@@ -842,7 +913,7 @@ Criteo、Avazu、KKBox 和 ML-1M 的常规实验采用分层随机抽样。ML-1M
 
 为检查改进实现的正确性，在默认配置下对原始实现与改进实现进行对照测试，分别检查模型权重、前向输出、损失值和梯度是否一致。此外，对改进损失的计算结果进行等价性测试，并通过人为引入权重扰动、分支顺序变化、残差偏置缺失、梯度断开和初始化变化等情况，检查测试程序能否识别实现错误。最终，16 项单元测试全部通过，5 项变异测试均被识别。
 
-模型总参数量按第 4.3.1 节式~\ref{eq:params} 由词表总量、嵌入维度与交叉层数计算，并与程序实例化后的参数统计结果核对。以 Criteo 为例，理论参数量为 16,532,562，与程序统计结果一致，其余四个数据集采用相同方法核对。
+模型总参数量按第~\ref{sec:params-impl} 节式~\ref{eq:params} 由词表总量、嵌入维度与交叉层数计算，并与程序实例化后的参数统计结果核对。以 Criteo 为例，理论参数量为 16,532,562，与程序统计结果一致，其余四个数据集采用相同方法核对。
 
 \subsection{模型训练配置与超参数设置}
 
@@ -934,7 +1005,7 @@ Criteo、Avazu、KKBox 和 ML-1M 的常规实验采用分层随机抽样。ML-1M
 
 \path{FCNv1FieldDrop} 继承 \path{FCNv1}，在嵌入查表前处理输入。对每个训练批次，按照 \path{field_drop_prob} 独立抽取字段，将选中字段在本批次的全部取值置为索引 0。遮蔽后的数据仍经原有嵌入层、两条交叉分支和融合模块处理。
 
-当遮蔽概率大于零时，计数器在每次训练前向调用时递增。\path{field_drop_until_step} 为正数时，前向调用计数不超过该值的批次执行遮蔽；其后使用完整输入继续训练。该值为 0 时，只要遮蔽概率大于零，整个训练过程均执行遮蔽。验证和测试直接使用传入的字段。第~\ref{sec:results-d} 节记录的分阶段设置为 $p=0.1$、截止 40,000 步，仓库留存配置（\path{configs_h5_fdrop}、\path{configs_h5_combo}）及图~\ref{fig:field-masking-flow} 记为 45,000 步，结果对应的实际配置以该次运行日志为准。
+当遮蔽概率大于零时，计数器在每次训练前向调用时递增。\path{field_drop_until_step} 为正数时，前向调用计数不超过该值的批次执行遮蔽；其后使用完整输入继续训练。该值为 0 时，只要遮蔽概率大于零，整个训练过程均执行遮蔽。验证和测试直接使用传入的字段。分阶段遮蔽实验采用 $p=0.1$，\path{field_drop_until_step} 设为 45,000；该设置与仓库中的 \path{configs_h5_fdrop}、\path{configs_h5_combo} 配置一致。
 
 \subsection{改进方案 E：事后概率校准}
 
@@ -950,7 +1021,7 @@ Criteo、Avazu、KKBox 和 ML-1M 的常规实验采用分层随机抽样。ML-1M
 \begin{equation}
 p>\frac{1}{\rho}
 \end{equation}
-时投放，单条投放记录的收益为 $\rho y-1$，其中 $y$ 为点击标签。分别累计原始概率和校准概率对应的收益，并以有放回重采样估计收益差的 95\% 置信区间。实验文档记录的收益校准器为 Beta 校准，仓库现有收益评估脚本采用等渗回归。第~\ref{sec:offline-decision} 节报告的收益结果对应 Beta 校准记录，与现存脚本的校准器选择存在版本差异，具体以对应运行记录为准。
+时投放，单条投放记录的收益为 $\rho y-1$，其中 $y$ 为点击标签。分别累计原始概率和校准概率对应的收益，并以有放回重采样估计收益差的 95\% 置信区间。第~\ref{sec:offline-decision} 节的收益分析统一采用 Beta 校准结果；等渗回归仅用于前述校准方法对照，不参与该收益比较。
 
 \chapter{实验结果与分析}
 
@@ -986,7 +1057,7 @@ iPinYou 表中采用重新划分后的结果。按原始发布划分运行时，
 
 \subsection{改进方案 A：LCA 压缩率实验}
 
-低代价聚合压缩率的影响在 5 层与 9 层两种深度下分别考察。同组实验使用相同数据、随机种子和训练配置，以 $r=0.50$ 为原始 LCA 参照，记录参数量、AUC、LogLoss、显存和训练速度。
+低成本特征聚合压缩率的影响在 5 层与 9 层两种深度下分别考察。同组实验使用相同数据、随机种子和训练配置，以 $r=0.50$ 为原始 LCA 参照，记录参数量、AUC、LogLoss、显存和训练速度。
 
 相对 0.50 档，0.25 档参数减少 5.91\%、显存下降 61.09 MiB；0.75 档三项指标同时变差；1.00 档参数增加 11.74\%，显存反而下降 76.27 MiB。逐档读数见表~\ref{tab:5-5}。
 
@@ -1010,7 +1081,7 @@ iPinYou 表中采用重新划分后的结果。按原始发布划分运行时，
   \end{tabular}
 \end{table}
 
-{\zihao{5}\noindent 注：本表的训练批/秒为 tqdm 记录的迭代速度，反映纯训练步骤的吞吐；含每轮验证时间的端到端耗时见 5.6 节表~\ref{tab:5-8}，两表口径不同，数值不可直接比较。\par}
+{\zihao{5}\noindent 注：本表的训练批/秒为 tqdm 记录的迭代速度，反映纯训练步骤的吞吐；含每轮验证时间的端到端耗时见第~\ref{sec:resource-a} 节表~\ref{tab:5-8}，两表口径不同，数值不可直接比较。\par}
 
 跨层数对照给出的量级关系如下。同为 r=0.25，9 层比 5 层多 786,240 个参数（+5.05\%）、多 409.02 MiB 峰值显存（+47.62\%）、单轮耗时从 258.5 秒升至 313.5 秒（+21.28\%），对应验证 AUC 提高 0.000299。
 
@@ -1020,7 +1091,7 @@ iPinYou 表中采用重新划分后的结果。按原始发布划分运行时，
 
 \begin{table}[htbp]
   \centering
-  \caption{5 层结构下低代价聚合压缩率的四档结果}
+  \caption{5 层结构下低成本特征聚合压缩率的四档结果}
   \label{tab:5-5}
   \zihao{-5}
   \setlength{\tabcolsep}{2pt}
@@ -1099,8 +1170,38 @@ $r=1.00$ 取得最高测试 AUC（0.816326 对 0.816158）的方向一致，说�
 因此表~\ref{tab:lca-ml1m} 仅用于验证趋势方向，其数值不与表~\ref{tab:5-4} 合并比较。
 
 \subsection{改进方案 B：Tri-BCE 权重实验}
+\label{sec:results-b-ablation}
 
-方案 B 与原始硬权重采用相同数据、模型结构和随机种子。BSW-Tri 的验证 AUC 与测试 AUC 分别为 0.815747 和 0.816226，验证 LogLoss 与测试 LogLoss 分别为 0.436321 和 0.435890；对应的硬权重结果为 0.815598、0.816158、0.436537 和 0.436039。两项结果为同种子下的单次配对，只能说明本次运行中四项指标同向变化，尚不足以判定稳定收益。损失权重的对比与模型规模分别见第~\ref{sec:results-b-ablation} 节和第~\ref{sec:resource-b} 节。
+方案 B 将原始权重 $w=\max(0,\Delta)$ 改为按相对损失差计算的有界形式。两个配置使用相同的数据、模型结构、训练预算和随机种子 2025，总参数均为 16,532,562。实验结果见表~\ref{tab:scheme-b-results}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{Tri-BCE 与 BSW-Tri 的配对实验结果}
+  \label{tab:scheme-b-results}
+  \zihao{5}
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{3.52cm}>{\centering\arraybackslash}p{3.52cm}>{\centering\arraybackslash}p{3.52cm}>{\centering\arraybackslash}p{3.52cm}}
+    \toprule
+    \textbf{指标} & \textbf{硬权重（基准）} & \textbf{BSW-Tri} & \textbf{差值} \\
+    \midrule
+    验证 AUC & 0.815598 & 0.815747 & +0.000149 \\
+    验证 LogLoss & 0.436537 & 0.436321 & $-0.000216$ \\
+    测试 AUC & 0.816158 & 0.816226 & +0.000068 \\
+    测试 LogLoss & 0.436039 & 0.435890 & $-0.000149$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+本次配对中，BSW-Tri 的验证集和测试集 AUC 均略有提高，LogLoss 均略有下降，图~\ref{fig:5-4} 展示四项指标的配对差值。由于只完成一个随机种子的配对实验，现有结果不能说明该变化在不同随机种子下稳定存在。模型规模对比见第~\ref{sec:resource-b} 节。
+
+\begin{figure}[htbp]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.1\textwidth]{figures/fig07.png}%
+  }
+  \caption{BSW-Tri 的配对指标差值}
+  \label{fig:5-4}
+\end{figure}
 
 \subsection{方案 C：字段裁剪}
 \label{sec:results-c}
@@ -1189,7 +1290,7 @@ LogLoss 基本保持不变。
 上述实验采用早期数据划分，其中验证集与测试集相同，
 结果仅作为训练策略选择的参考，不与重新划分后的实验结果直接比较。
 
-在重新划分的数据集上，采用 $p=0.1$、前 40,000 个训练批次进行遮蔽的配置，
+在重新划分的数据集上，采用 $p=0.1$、前 45,000 个训练批次进行遮蔽的配置，
 使用五个相同的随机种子开展配对实验。
 分阶段遮蔽使平均测试 AUC 由
 $0.782868\pm0.000720$ 提高至 $0.783834\pm0.000560$，
@@ -1291,7 +1392,7 @@ $1.7\times10^{-3}$，MCE 增至 0.1667。
 
 四组配置的参数量相同。前两项只改变指数交叉层与线性交叉层的数量，第三项只改变损失模式。
 
-三项消融与基准的精度对照见表~\ref{tab:5-7}，两支路与补位层的量级差异见图~\ref{fig:5-3}。
+三项消融与基准的精度对照见表~\ref{tab:5-7}，各消融配置相对基准的 AUC 降幅见图~\ref{fig:5-3}。
 
 \begin{table}[htbp]
   \centering
@@ -1315,6 +1416,8 @@ $1.7\times10^{-3}$，MCE 增至 0.1667。
 
 \begin{table}[htbp]
   \centering
+  \caption{组件消融相对基准的验证 AUC 降幅}
+  \label{tab:ablation-relative-drop}
   \zihao{5}
   \setlength{\tabcolsep}{2pt}
   \begin{tabular}{>{\centering\arraybackslash}p{4.75cm}>{\centering\arraybackslash}p{4.75cm}>{\centering\arraybackslash}p{4.75cm}}
@@ -1337,38 +1440,6 @@ $1.7\times10^{-3}$，MCE 增至 0.1667。
   }
   \caption{组件消融的 AUC 降幅}
   \label{fig:5-3}
-\end{figure}
-
-\subsection{改进方案 B 的权重对比}
-\label{sec:results-b-ablation}
-
-方案 B 将原始权重 $w=\max(0,\Delta)$ 改为按相对损失差计算的有界形式。两个配置使用相同数据、模型结构和随机种子 2025，总参数均为 16,532,562。
-
-\begin{table}[htbp]
-  \centering
-  \zihao{5}
-  \setlength{\tabcolsep}{2pt}
-  \begin{tabular}{>{\centering\arraybackslash}p{3.52cm}>{\centering\arraybackslash}p{3.52cm}>{\centering\arraybackslash}p{3.52cm}>{\centering\arraybackslash}p{3.52cm}}
-    \toprule
-    \textbf{指标} & \textbf{硬权重（基准）} & \textbf{BSW-Tri} & \textbf{差值} \\
-    \midrule
-    验证 AUC & 0.815598 & 0.815747 & +0.000149 \\
-    验证 LogLoss & 0.436537 & 0.436321 & −0.000216 \\
-    测试 AUC & 0.816158 & 0.816226 & +0.000068 \\
-    测试 LogLoss & 0.436039 & 0.435890 & −0.000149 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-BSW-Tri 的验证和测试 AUC 均高于硬权重配置，验证和测试 LogLoss 均低于硬权重配置，图~\ref{fig:5-4} 以 $10^{-4}$ 为单位展示配对差值，两组的种子、参数量和训练预算相同。
-
-\begin{figure}[htbp]
-  \centering
-  \makebox[\textwidth][c]{%
-    \includegraphics[width=1.1\textwidth]{figures/fig07.png}%
-  }
-  \caption{BSW-Tri 的配对指标差值}
-  \label{fig:5-4}
 \end{figure}
 
 \section{超参数敏感性分析}
@@ -1412,6 +1483,8 @@ $r=0.25$、0.50 和 0.75 使用 LCA 路径，投影维度随 $r$ 线性增加；
 
 \begin{table}[htbp]
   \centering
+  \caption{不同交叉层数下方案 A 的性能与资源对比}
+  \label{tab:layer-sensitivity}
   \zihao{5}
   \setlength{\tabcolsep}{2pt}
   \begin{tabular}{>{\centering\arraybackslash}p{2.79cm}>{\centering\arraybackslash}p{2.79cm}>{\centering\arraybackslash}p{2.79cm}>{\centering\arraybackslash}p{2.79cm}>{\centering\arraybackslash}p{2.79cm}}
@@ -1434,6 +1507,7 @@ $r=0.25$、0.50 和 0.75 使用 LCA 路径，投影维度随 $r$ 线性增加；
 \section{训练时间与计算资源开销分析}
 
 \subsection{方案 A 的资源开销}
+\label{sec:resource-a}
 
 四档模型的实测参数量均与闭式公式一致。各配置在同一设备上单卡串行运行，表~\ref{tab:5-8} 给出每轮训练耗时和按每轮 4,477 个批次折算的吞吐。
 
@@ -1512,6 +1586,92 @@ $r=0.25$ 的单轮中位耗时最低，为 258.24 秒；$r=0.75$ 的单轮中位
 遮蔽使早停轮数由 15 增加到 20，累计训练时长相应增加约 19\%；
 这部分代价来自收敛变慢，而不是单步计算量变大，单轮时间仅相差约 3\%。
 
+\section{数据处理效率与并行可扩展性分析}
+
+\subsection{词表统计结果一致性}
+
+在前 200 万条记录的字段频次实验中，Spark 与 pandas 均从 \texttt{slotid} 得到 42,474 个不同取值。逐项比较后，两者的键集合完全一致，频次不一致的键为 0。这一结果表明，两种实现在该样本和字段上的字符串读取、分组及计数结果一致。
+
+在五档数据规模实验中，Spark 与 pandas 得到的 16 个字段词表条目总数分别为 450,519、600,408、712,511、789,757 和 937,654，同一规模下的结果一致。200 万条记录上的频次实验验证了单个字段的键和频次，五档实验则验证了全部字段的不同取值数量；全量数据上全部字段的逐键频次仍未进行比较。
+
+\subsection{不同数据规模下的处理效率}
+
+表~\ref{tab:data-scale} 给出五档数据规模下的运行时间。Spark 作业耗时只统计已提交计算任务的执行时间，端到端耗时还包括 Spark 会话启动、数据准备和结果收集等过程；pandas 耗时按同一统计任务记录。
+
+\begin{table}[htbp]
+  \centering
+  \caption{不同数据规模下两套实现的处理时间（iPinYou，16 个字段）}
+  \label{tab:data-scale}
+  \zihao{5}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{1.9cm}>{\centering\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{2.1cm}>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.5cm}}
+    \toprule
+    \textbf{规模} & \textbf{行数} & \textbf{词表条目数} & \textbf{Spark 作业/s} & \textbf{Spark 端到端/s} & \textbf{pandas/s} \\
+    \midrule
+    10\%  & 1,539,526  & 450,519 & 24.8  & 44.6  & 5.3 \\
+    25\%  & 3,848,814  & 600,408 & 34.2  & 45.7  & 8.1 \\
+    50\%  & 7,697,629  & 712,511 & 74.8  & 86.8  & 17.8 \\
+    75\%  & 11,546,444 & 789,757 & 107.5 & 120.2 & 28.5 \\
+    100\% & 15,395,258 & 937,654 & 118.8 & 133.4 & 37.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在当前单机环境中，pandas 在五档数据规模下均快于 Spark。Spark 端到端耗时与 pandas 耗时之比分别为 8.42、5.64、4.88、4.22 和 3.57，说明相对差距随数据规模增加而缩小，但全量数据上 Spark 仍未获得时间优势。
+
+Spark 的端到端耗时比作业耗时多 11.5--19.8 秒，这部分时间包括 Spark 会话启动、数据准备和结果收集。数据规模较小时，这些框架环节对总时间的影响更明显；随着数据规模增加，Spark 的端到端吞吐量由 3.45 万行/秒提高到 11.54 万行/秒。各档吞吐量见表~\ref{tab:data-throughput}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{不同数据规模下的处理吞吐量（万行/秒）}
+  \label{tab:data-throughput}
+  \zihao{5}
+  \setlength{\tabcolsep}{7pt}
+  \begin{tabular}{cccc}
+    \toprule
+    \textbf{规模} & \textbf{Spark 作业} & \textbf{Spark 端到端} & \textbf{pandas} \\
+    \midrule
+    10\%  & 6.21  & 3.45  & 29.05 \\
+    25\%  & 11.25 & 8.42  & 47.52 \\
+    50\%  & 10.29 & 8.87  & 43.25 \\
+    75\%  & 10.74 & 9.61  & 40.51 \\
+    100\% & 12.96 & 11.54 & 41.16 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+pandas 的吞吐量在 29.05--47.52 万行/秒之间，五档数据上均高于 Spark。Spark 端到端吞吐量总体随数据规模增加而提高，但相邻规模之间并非单调变化，单次测量尚不足以区分数据规模效应和运行波动。
+
+\subsection{并行度与分区策略分析}
+
+并行度实验固定使用全量数据。表~\ref{tab:data-parallel} 中的相对加速比以相同 Shuffle 分区数下的 2 线程端到端耗时为基准。由于没有单线程结果，该指标不是以串行执行时间计算的标准并行加速比，也不用于计算并行效率。
+
+\begin{table}[htbp]
+  \centering
+  \caption{工作线程数与 Shuffle 分区数对处理时间的影响（全量数据）}
+  \label{tab:data-parallel}
+  \zihao{5}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.2cm}}
+    \toprule
+    \textbf{工作线程} & \textbf{Shuffle 分区} & \textbf{作业耗时/s} & \textbf{端到端耗时/s} & \textbf{相对加速比} & \textbf{词表条目数} \\
+    \midrule
+    2 & 8  & 138.0 & 152.5 & 1.00 & 937,654 \\
+    2 & 32 & 152.6 & 167.1 & 1.00 & 937,654 \\
+    4 & 8  & 138.0 & 152.8 & 1.00 & 937,654 \\
+    4 & 32 & 92.6  & 104.4 & 1.60 & 937,654 \\
+    8 & 8  & 102.5 & 114.7 & 1.33 & 937,654 \\
+    8 & 32 & 95.8  & 108.7 & 1.54 & 937,654 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在 32 个 Shuffle 分区下，线程数由 2 增至 4 后，端到端耗时降低 37.5\%，相对加速比为 1.60；继续增至 8 线程时，耗时由 104.4 秒增加到 108.7 秒。在 8 个 Shuffle 分区下，4 线程与 2 线程耗时接近，8 线程的相对加速比为 1.33。将 Shuffle 分区数由 8 增至 32 对 4 线程和 8 线程配置有利，对 2 线程配置则增加了耗时。因此，工作线程数与 Shuffle 分区数需要配合设置。
+
+本节各配置仅运行一次，尚未通过重复实验估计运行波动，也未采集 CPU 使用率、磁盘读写、内存峰值和 Shuffle Read/Write 等指标。因此，现有结果只能说明 4 线程、32 分区是本次观测中耗时最低的配置，不能断言它是稳定的最优配置，也不能判断性能瓶颈已经转移到某一硬件环节。
+
+综合三组实验，在当前笔记本电脑和词表统计任务上，Spark 与 pandas 得到了相同的统计结果，但 Spark 没有表现出时间优势。并行度实验同时表明，增加工作线程只有在 Shuffle 分区设置相匹配时才可能缩短运行时间。
+
 \chapter{面向实际应用场景的离线评估}
 
 前文比较了 FCN 的复现结果和各项模型调整。本章以 iPinYou 和 ML-1M 为例，进一步考察输入字段缺失、数据随时间变化以及预测概率用于投放决策时的表现。离线评估从输入鲁棒性、数据适应性、业务决策能力和模型可靠性四个方面展开，整体框架见图~\ref{fig:offline_evaluation}。
@@ -1523,7 +1683,7 @@ $r=0.25$ 的单轮中位耗时最低，为 258.24 秒；$r=0.75$ 的单轮中位
   \label{fig:offline_evaluation}
 \end{figure}
 
-数据划分记录显示，iPinYou 原始发布版的验证文件与测试文件相同。本文记载的重新划分方案为原训练集的 90\% 用于训练，其余 10\% 用于验证，原测试集用于最终评价。验证集约 154 万条，测试集约 410 万条。第~\ref{sec:results-d} 节对前期遮蔽实验仍保留样本重合说明，各结果对应的划分和重跑记录需逐项核对。以下保留原表读数。
+iPinYou 原始发布版将同一份数据同时用于验证和测试。第 5.1 节单独报告该划分下的复现读数；第 5.2 节方案 C、D、E 的正式对照以及本章全部 iPinYou 实验均使用重新划分的数据：原训练集的 90\% 用于训练、10\% 用于验证，原测试集只用于最终评价。训练集、验证集和测试集分别包含 13,855,733、1,539,525 和 4,100,716 条样本。第~\ref{sec:results-d} 节表~\ref{tab:mask-old} 的早期遮蔽实验使用原始划分，仅用于选择训练策略，不参与本章比较。
 
 \section{输入鲁棒性分析}
 \label{sec:offline-robustness}
@@ -1663,7 +1823,7 @@ $r=0.25$ 的单轮中位耗时最低，为 258.24 秒；$r=0.75$ 的单轮中位
 \end{equation}
 其中，$y$ 为实际点击标签，$\mathbb{I}(\cdot)$ 为指示函数。
 
-实验在验证集拟合 Beta 校准器，在 iPinYou 约 410 万条测试样本上比较校准前后的累计离线收益。收益数据来自运行打印记录。六档价值成本比的收益差以 150 次 Bootstrap 重采样估计 95\% 置信区间。
+实验在验证集拟合 Beta 校准器，在 iPinYou 约 410 万条测试样本上比较校准前后的累计离线收益。六档价值成本比的收益差以 150 次 Bootstrap 重采样估计 95\% 置信区间。
 
 六档配置下，校准后的累计收益均高于原始预测。其中，$\rho=100$、200 和 300 时，收益差的置信区间均位于零以上；其余三档的区间包含零，尚不能区分收益差与抽样波动。
 
@@ -1692,28 +1852,29 @@ $r=0.25$ 的单轮中位耗时最低，为 258.24 秒；$r=0.75$ 的单轮中位
 
 数据适应性实验中，ML-1M 较新窗口的测试 AUC 高于样本量接近的较早窗口，使用前 80\% 的历史交互时 AUC 最高。两种近期样本加权方式均未显示稳定增益。iPinYou 上的哈希分桶减小了模型规模，但整体 AUC 和广告位 OOV 子集 AUC 均下降。上述结果为不同输入条件、计算资源和投放阈值下的模型取舍提供了离线依据。
 
+数据处理方面，本文使用 Spark 3.5.10 在单机上统计 iPinYou 字段取值。在 200 万条记录的 \texttt{slotid} 频次实验中，Spark 与 pandas 均得到 42,474 个键，键集合完全一致且频次不一致项为 0。五档数据规模下，两种实现得到的 16 个字段词表条目总数一致。当前环境中 pandas 在五档规模下均更快，Spark 端到端耗时与 pandas 耗时之比由 8.42 降至 3.57。在并行度实验中，4 线程、32 个 Shuffle 分区是单次观测中耗时最低的配置，说明工作线程数与 Shuffle 分区数需要配合设置。
+
 \section{实验局限}
 
 本文主要比较 FCN 自身及其变体，尚缺少在同一数据划分和训练预算下重跑的外部模型基线。BSW-Tri 只有一个随机种子的配对结果，九层模型也仅比较了两档压缩率。字段裁剪先在测试样本上筛查，再用同一测试集评价，且各组种子数不同，现有 AUC 均值差可能受到字段选择及种子覆盖的影响。
 
-iPinYou 的原始发布划分复用了验证集与测试集，重划分后的结果应按各次运行实际使用的数据文件核对。随机遮蔽正文记载的截止步数为 40,000，仓库部分遮蔽与组合实验配置记录为 45,000，具体结果对应的设置须以运行日志为准。收益评估采用固定测试样本、设定的价值成本比和离线收益函数，结论限于所测试条件。原始 Bootstrap JSON 未保存，区间取自运行打印记录。
+iPinYou 原始划分的验证集与测试集相同，因此该划分只用于复现读数和前期策略选择；正式改进实验与第六章使用重新划分的数据。字段裁剪先在测试样本上筛查，再用同一测试集评价，现有结果可能受到字段选择过程的影响。收益评估基于固定测试样本、设定的价值成本比和 Bootstrap 重采样，不能替代实际线上实验。Spark 实验仅在单机 local 模式下各运行一次，尚未报告重复测量、峰值内存和单线程基准，结论限于当前设备、数据规模和词表统计任务。
 
 \section{后续工作}
 
-在同一数据划分和训练预算下补齐外部基线，增加 BSW-Tri 的配对种子，完成九层压缩率对照。字段裁剪可将字段筛查与最终评价安排在不同的数据子集，并使用相同种子比较裁剪前后及与遮蔽结合的结果。同时保存每次运行的配置、数据划分标识和预测记录，便于复核校准、缺失与阈值收益评估。具备独立时段数据和实际投放条件后，再验证校准与故障处理对业务指标的影响。在大数据与分布式工程扩展方面，当数据规模进一步扩展至 TB 级历史日志或实时流式曝光场景时，可将上游特征离散化、窗口切片与哈希分桶流水线迁移至 Hadoop HDFS、Apache Spark（Spark SQL 与 MLlib Pipeline）或 Apache Flink 集群，并通过 PyTorch 分布式数据并行或 Horovod/MPI（\texttt{MPI\_Allreduce}）将单卡训练扩展至多节点多加速卡环境，同时借助容器化镜像固化框架与底层加速库版本，从而在分布式存储、特征流水线与多卡并行训练之间建立统一的数据与计算链路。
+后续研究可从三个方向展开。数据处理方面，可补充重复测量、单线程基准和资源占用记录，并在更大数据规模或多节点环境中考察 Spark 的扩展能力。模型优化方面，可增加 BSW-Tri 的配对种子和外部模型基线，并将字段筛查与最终评价安排在不同数据子集。实际应用方面，可在独立时段数据和真实投放条件下检验特征缺失处理、概率校准和重训策略的效果。
 
-\chapter*{致\hspace{1em}谢}
-\addcontentsline{toc}{chapter}{致\hspace{1em}谢}
 
-本实验的完成得益于课程提供的计算资源与实验环境。FuxiCTR 框架与 reczoo 数据集为实验提供了基础设施。
-
-感谢指导教师的课程安排与审阅意见。
 
 \clearpage
 \printbibliography[heading=bibintoc, title={参考文献}]
 
 \appendix
 \chapter{项目文件与模块清单}
+
+本文全部代码、配置与实验记录位于仓库 \url{https://github.com/chayang0406-lab/FCN-reproduction}，采用 master 分支。其中 \texttt{code/FCN\_repo} 为作者原仓库，未作改动；\texttt{code/src} 与 \texttt{code/configs} 为改进实现及其配置；\texttt{tools} 为数据转换、训练入口与评估脚本；\texttt{experiments} 为各实验的运行脚本与结果归档；\texttt{report} 与 \texttt{docs} 为实验记录与结果汇总。
+
+代表性命令：基准复现为 \texttt{run\_expid\_fixed.py --expid FCNv2\_C\_base}；Spark 词表统计为 \texttt{spark-submit --master local[4] spark\_vocab.py}。
 
 {\zihao{5}
 \setlength{\tabcolsep}{2pt}
@@ -1754,12 +1915,46 @@ iPinYou 的原始发布划分复用了验证集与测试集，重划分后的结
     tools/retrain\_stability.py & 跨种子排序相关、Top-$K$ 重合与决策翻转率 \\
     tools/seed\_ensemble.py & 多种子集成的收益与开销评估 \\
     tools/ab\_power2.py & A/B 实验样本量估算 \\
+    tools/spark\_vocab\_stats.py & Spark 并行词表统计，支持设置工作线程数与 Shuffle 分区数 \\
+    \path{paper/figures/overall_research_roadmap.drawio} & 全文整体技术路线图的可编辑源文件 \\
 \end{longtable}
 }
 
+\section{Spark 词表统计实验配置}
+
+表~\ref{tab:spark-appendix-config} 汇总第 5.6 节所用的数据文件和运行参数。数据文件均位于项目的 \path{data/raw/} 目录。
+
+\begin{table}[htbp]
+  \centering
+  \caption{Spark 词表统计实验配置}
+  \label{tab:spark-appendix-config}
+  \zihao{5}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\centering\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{9.5cm}}
+    \toprule
+    \textbf{配置项} & \textbf{取值} \\
+    \midrule
+    Spark、Java 与 pandas 版本 & Spark 3.5.10，JDK 8，pandas 2.3.3 \\
+    运行模式 & 单机 local 模式；数据规模实验使用 \texttt{local[8]} \\
+    主机资源 & Intel Core i5-12500H，12 核 16 线程，15.7 GiB 可用内存 \\
+    Driver 内存 & 6 GiB \\
+    工作线程数 & 2、4、8 \\
+    Shuffle 分区数 & 8、32 \\
+    一致性数据 & \path{data/raw/sample_2m.csv}，前 200 万条记录 \\
+    规模实验数据 & \path{data/raw/s10.csv}、\path{s25.csv}、\path{s50.csv}、\path{s75.csv}、\path{train.csv} \\
+    数据规模实验配置 & 8 个工作线程，32 个 Shuffle 分区，不启用 DataFrame 缓存 \\
+    并行度实验配置 & 全量 \path{train.csv}；2、4、8 线程与 8、32 个 Shuffle 分区交叉组合 \\
+    统计字段 & 一致性实验使用 \texttt{slotid}；规模与并行度实验使用 16 个特征字段 \\
+    取值口径 & Spark 和 pandas 均按字符串读取；源文件未发现空字段 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+数据规模实验使用 \texttt{local[8]}、6 GiB driver 内存和 32 个 Shuffle 分区。并行度实验只修改 \texttt{local[n]} 中的工作线程数和 \texttt{spark.sql.shuffle.partitions}，其余统计逻辑保持不变。核心统计脚本为 \path{tools/spark_vocab_stats.py}，可通过命令行设置输入文件、工作线程数、Shuffle 分区数和 Driver 内存；脚本输出各字段不同取值数量、词表总量及作业耗时。
+
 \chapter{补充实验结果}
 
-本附录给出正文未展开的补充读数与两段核心实现代码。
+本附录给出正文未展开的补充读数与三段核心实现代码。
 
 \section{组件消融的完整读数}
 
@@ -1814,6 +2009,34 @@ $n$ 为验证集样本数（1,539,525），$k$ 取不校准 0、温度缩放 1�
 因此仅凭 BIC 不能判断哪一种校准更适合测试分布。
 
 \section{核心实现}
+
+\subsection{Spark 并行词表统计}
+
+\begin{lstlisting}[language=Python]
+def count_vocabularies(spark, csv_path, fields):
+    # 按字符串读取，避免数值推断改变类别字段的统计口径
+    df = (spark.read.option("header", True)
+                    .option("inferSchema", False)
+                    .csv(csv_path))
+
+    vocab_sizes = {}
+    for field in fields:
+        # 各分区先处理本地数据，distinct 通过 Shuffle 完成全局去重
+        values = (df.select(F.col(field).cast("string").alias("value"))
+                    .where(F.col("value").isNotNull()))
+        vocab_sizes[field] = values.distinct().count()
+    return vocab_sizes
+
+
+spark = (SparkSession.builder
+         .master(f"local[{args.workers}]")
+         .config("spark.sql.shuffle.partitions", args.shuffle_partitions)
+         .config("spark.driver.memory", args.driver_memory)
+         .appName("ipinyou-vocabulary-statistics")
+         .getOrCreate())
+\end{lstlisting}
+
+代码使用字符串口径读取类别字段，并通过 \texttt{distinct().count()} 统计全局不同取值数量。\texttt{distinct} 会合并不同分区中的相同取值，因此涉及 Shuffle；工作线程数和 Shuffle 分区数分别由命令行参数控制。完整脚本路径见表~\ref{tab:project-files}。
 
 \subsection{压缩率到投影宽度的换算}
 
@@ -1901,11 +2124,11 @@ def resize_last_dim(x, dst_dim):
     \midrule
     1 & 黄海军 &
       FCN 复现（Criteo、Avazu）；方案 A：LCA 压缩率参数化；方案 B：Tri-BCE 权重调整；
-      组件消融与参数敏感性实验；文档编写 & 已完成 & 100 \\
+      组件消融与参数敏感性实验；文档编写 & 已完成 & 99 \\
     \addlinespace
     2 & 陈艳 &
       FCN 复现（iPinYou、KKBox）；方案 C：字段裁剪；方案 D：训练期随机遮蔽；
-      方案 E：事后概率校准；第六章离线评估；文档编写 & 已完成 & 100 \\
+      方案 E：事后概率校准；第六章离线评估；Apache Spark 并行词表统计；文档编写； & 已完成 & 100 \\
     \bottomrule
   \end{tabular}
 \end{table}
